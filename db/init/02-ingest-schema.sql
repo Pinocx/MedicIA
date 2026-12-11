@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS ingest.documents (
                         CHECK (source_kind IN ('bibliography', 'formulary', 'clinical_record')),
     original_object_key text NOT NULL,
     sha256              text NOT NULL UNIQUE,
+    source_path         text,
+    size_bytes          bigint,
     stage               text NOT NULL DEFAULT 'original'
                         CHECK (stage IN ('original', 'normalized', 'indexed', 'rejected')),
     pii_status          text NOT NULL DEFAULT 'pending'

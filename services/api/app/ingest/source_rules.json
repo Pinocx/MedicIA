@@ -1,0 +1,6 @@
+﻿{
+  "default": {"source_kind": "bibliography", "rights_status": "personal_use"},
+  "rules": [
+    {"match": "PNUME", "source_kind": "formulary"}
+  ]
+}

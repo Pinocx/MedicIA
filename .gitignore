@@ -40,3 +40,9 @@ Thumbs.db
 *.log
 *.dump
 *.sql.gz
+
+# --- Informes locales y restos ---
+reports/*
+!reports/.gitkeep
+data/data.txt
+*.PDF
