@@ -1,0 +1,19 @@
+from fastapi import FastAPI
+
+from .config import get_settings
+from .health import router as health_router
+
+settings = get_settings()  # falla al arrancar si DATA_MODE != synthetic
+
+app = FastAPI(
+    title="Medic IA API",
+    version="0.0.1",
+    description="Apoyo al diagnostico oftalmologico. Solo datos sinteticos (Fase 0).",
+)
+
+app.include_router(health_router)
+
+
+@app.get("/", include_in_schema=False)
+def root() -> dict:
+    return {"service": settings.app_name, "env": settings.app_env, "docs": "/docs"}

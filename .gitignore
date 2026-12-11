@@ -1,0 +1,42 @@
+# --- Originales (bibliografia real, historias clinicas reales): NUNCA al repo ---
+data/incoming_originals/*
+!data/incoming_originals/.gitkeep
+
+# --- Derivados regenerables ---
+data/normalized/*
+!data/normalized/.gitkeep
+
+# --- Red de seguridad: documentos binarios solo si son sinteticos ---
+data/**/*.pdf
+data/**/*.epub
+data/**/*.docx
+data/**/*.djvu
+!data/synthetic/**
+
+# --- Secretos y entorno ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Editor / SO ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Volcados y logs ---
+*.log
+*.dump
+*.sql.gz

@@ -1,0 +1,48 @@
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore")
+
+    app_name: str = "medic-ia-api"
+    app_env: str = "dev"
+    clinical_data_mode: str = "synthetic"
+    bibliography_processing: str = "local"
+
+    postgres_host: str = "postgres"
+    postgres_port: int = 5432
+    postgres_db: str = "medic_ia"
+    postgres_user: str = "medic"
+    postgres_password: str
+
+    minio_endpoint: str = "minio:9000"
+    minio_root_user: str
+    minio_root_password: str
+    minio_secure: bool = False
+    minio_bucket_originals: str = "originals"
+    minio_bucket_normalized: str = "normalized"
+
+    @field_validator("clinical_data_mode")
+    @classmethod
+    def solo_sinteticos(cls, v: str) -> str:
+        if v != "synthetic":
+            raise ValueError(
+                "CLINICAL_DATA_MODE debe ser 'synthetic'. "
+                "Cambiarlo requiere un ADR y revision de privacidad."
+            )
+        return v
+
+    @field_validator("bibliography_processing")
+    @classmethod
+    def bibliografia_local(cls, v: str) -> str:
+        if v not in {"local", "external_allowed"}:
+            raise ValueError("BIBLIOGRAPHY_PROCESSING debe ser 'local' o 'external_allowed'.")
+        return v
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

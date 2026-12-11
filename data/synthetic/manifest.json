@@ -1,0 +1,9 @@
+{
+  "dataset": "medic-ia-synthetic-v0",
+  "synthetic": true,
+  "files": [
+    {"path": "casos/CASO-SYN-0001.json", "source_kind": "clinical_record"},
+    {"path": "bibliografia/guia-glaucoma-sintetica.md", "source_kind": "bibliography"},
+    {"path": "pii_negative_tests/historia_con_pii_falsa.txt", "source_kind": "clinical_record", "expect_pii": true}
+  ]
+}

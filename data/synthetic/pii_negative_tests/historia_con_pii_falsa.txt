@@ -1,0 +1,8 @@
+HISTORIA CLINICA (DATOS FALSOS - PRUEBA DE DETECCION DE PII)
+Paciente: Juan Ejemplo Prueba
+Documento de identidad: 00000000
+Telefono: +00 000 000 000
+Correo: paciente.falso@example.invalid
+Direccion: Calle Inventada 123, Ciudad Ficticia
+Fecha de nacimiento: 01/01/1900
+Motivo: control de presion intraocular.

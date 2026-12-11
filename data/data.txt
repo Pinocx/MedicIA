@@ -1,0 +1,114 @@
+ Volume in drive D is DATA
+ Volume Serial Number is EAE7-1C15
+
+ Directory of D:\Docker\Medic IA\data
+
+12/11/2026  01:00 PM    <DIR>          .
+12/11/2026  12:54 PM    <DIR>          ..
+12/11/2026  01:00 PM                 0 data.txt
+12/11/2026  12:50 PM    <DIR>          incoming_originals
+12/11/2026  12:50 PM    <DIR>          normalized
+12/11/2026  12:52 PM    <DIR>          synthetic
+               1 File(s)              0 bytes
+
+ Directory of D:\Docker\Medic IA\data\incoming_originals
+
+12/11/2026  12:50 PM    <DIR>          .
+12/11/2026  01:00 PM    <DIR>          ..
+12/11/2026  12:50 PM                 0 .gitkeep
+05/31/2009  08:24 PM        18,513,936 Bradford Cynthia - Oftalmologia Basica.PDF
+11/06/2026  04:35 PM         2,391,182 Constitucion-web_2026.pdf
+11/14/2026  01:28 PM    <DIR>          de Felipe
+04/13/2026  09:23 PM         6,776,765 Eguia Martinez Frank - Manual De Diagnostico Y Tratamiento En Oftalmologia.pdf
+01/25/2009  08:34 AM        10,983,955 Francisco Loayza Villar - Atlas De Anatomia Ocular.PDF
+02/18/2017  08:35 PM        65,351,190 Graue Wiechers Enrique - Oftalmologia En La Practica De La Medicina General.comp.pdf
+08/13/2026  05:21 AM        16,549,926 Kanski Jack - Signos en Oftalmologia(opt).pdf
+11/05/2026  03:32 PM         1,376,588 PIIS0161642025008140.pdf
+11/05/2026  03:32 PM         2,389,528 PIIS0161642025008152.pdf
+11/05/2026  03:32 PM         1,552,952 PIIS0161642025008164.pdf
+11/05/2026  03:31 PM         1,255,333 PIIS0161642025008176.pdf
+11/05/2026  03:26 PM        14,248,436 PNUME - RM 633-2023-MINSA.pdf
+09/27/2026  05:33 AM        63,585,040 Varios - Atlas De Oftalmologia Clinica (3ed) ocr-opt.pdf
+09/06/2016  08:27 PM         3,224,213 Varios - Optometria - Manual De Examenes Clinicos.pdf
+09/25/2014  10:09 PM        19,955,184 Varios - Vaughan y Asbury Oftalmologia General 18Ed.pdf
+              15 File(s)    228,154,228 bytes
+
+ Directory of D:\Docker\Medic IA\data\incoming_originals\de Felipe
+
+11/14/2026  01:28 PM    <DIR>          .
+12/11/2026  12:50 PM    <DIR>          ..
+11/14/2026  01:26 PM         2,867,215 01.Examination Techniques.pdf
+11/14/2026  01:26 PM         7,021,940 02.Eyelids.pdf
+11/14/2026  01:26 PM         1,431,219 03.Lacrimal Drainage System.pdf
+11/14/2026  01:26 PM         4,124,810 04.Orbit.pdf
+11/14/2026  01:26 PM           900,181 05.Dry Eye.pdf
+11/14/2026  01:26 PM         2,943,686 06. Conjunctiva..pdf
+11/14/2026  01:26 PM         5,263,745 07.Cornea.pdf
+11/14/2026  01:26 PM         1,310,262 08.Corneal and Refractive Surgery.pdf
+11/14/2026  01:26 PM         1,522,913 09.Episclera and Sclera..pdf
+11/14/2026  01:26 PM         2,858,532 10.Lens.pdf
+11/14/2026  01:26 PM         6,251,544 11.Glaucoma.pdf
+11/14/2026  01:26 PM         5,452,064 12.Uveitis.pdf
+11/14/2026  01:27 PM         5,184,548 13.Retinal Vascular Disease.pdf
+11/14/2026  01:27 PM         5,550,876 14.Acquired Macular Disorders.pdf
+11/14/2026  01:27 PM         3,456,741 15.Inherited Retinal Degenerations.pdf
+11/14/2026  01:27 PM         3,178,551 16.Retinal Detachment.pdf
+11/14/2026  01:26 PM           559,393 17.Vitreous Opacities.pdf
+11/14/2026  01:27 PM         3,784,971 18.Strabismus.pdf
+11/14/2026  01:27 PM         6,148,062 19.Neuro-Ophthalmology.pdf
+11/14/2026  01:27 PM         5,148,534 20.Ocular Tumours.pdf
+11/14/2026  01:27 PM           840,836 21.Ophthalmic Side Effects of Systemic Medication.pdf
+11/14/2026  01:27 PM         2,523,085 22.Trauma.pdf
+11/14/2026  01:25 PM         1,807,434 AAO 2024 Cornea Subspecialty Day.pdf
+11/14/2026  01:26 PM         1,271,591 AAO 2024 Neuro-Ophthalmology Subspecialty Day.pdf
+11/14/2026  01:26 PM         1,910,376 AAO 2024 Uveitis Subspecialty Day.pdf
+11/14/2026  01:27 PM        10,819,857 Esquemas Clinicos Visuales en Oftlamologia -Sergio Bonafonte.pdf
+11/14/2026  01:26 PM       111,054,021 FACO SEIBEL .pdf
+11/14/2026  01:26 PM       465,648,404 John_F_Salmon_Kanski_Oftalmolog¡a_Cl¡nica_Un_Enfoque_Sistem tico.pdf
+11/14/2026  01:27 PM        52,572,752 Manual de Retina - Rojas Juarez.pdf
+11/14/2026  01:27 PM        26,256,504 Mastering Intraocular Lenses IOLs.pdf
+11/14/2026  01:27 PM        19,676,103 Multifocal Intraocular Lenses The Art and the Practice.pdf
+              31 File(s)    769,340,750 bytes
+
+ Directory of D:\Docker\Medic IA\data\normalized
+
+12/11/2026  12:50 PM    <DIR>          .
+12/11/2026  01:00 PM    <DIR>          ..
+12/11/2026  12:50 PM                 0 .gitkeep
+               1 File(s)              0 bytes
+
+ Directory of D:\Docker\Medic IA\data\synthetic
+
+12/11/2026  12:52 PM    <DIR>          .
+12/11/2026  01:00 PM    <DIR>          ..
+12/11/2026  12:51 PM    <DIR>          bibliografia
+12/11/2026  12:51 PM    <DIR>          casos
+12/11/2026  12:50 PM               367 manifest.json
+12/11/2026  12:52 PM    <DIR>          pii_negative_tests
+12/11/2026  12:57 PM               605 README.md
+               2 File(s)            972 bytes
+
+ Directory of D:\Docker\Medic IA\data\synthetic\bibliografia
+
+12/11/2026  12:51 PM    <DIR>          .
+12/11/2026  12:52 PM    <DIR>          ..
+12/11/2026  12:51 PM               662 guia-glaucoma-sintetica.md
+               1 File(s)            662 bytes
+
+ Directory of D:\Docker\Medic IA\data\synthetic\casos
+
+12/11/2026  12:51 PM    <DIR>          .
+12/11/2026  12:52 PM    <DIR>          ..
+12/11/2026  12:51 PM               750 CASO-SYN-0001.json
+               1 File(s)            750 bytes
+
+ Directory of D:\Docker\Medic IA\data\synthetic\pii_negative_tests
+
+12/11/2026  12:52 PM    <DIR>          .
+12/11/2026  12:52 PM    <DIR>          ..
+12/11/2026  12:52 PM               315 historia_con_pii_falsa.txt
+               1 File(s)            315 bytes
+
+     Total Files Listed:
+              53 File(s)    997,497,677 bytes
+              23 Dir(s)  623,528,341,504 bytes free

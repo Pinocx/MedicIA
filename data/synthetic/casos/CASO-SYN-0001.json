@@ -1,0 +1,18 @@
+{
+  "id": "CASO-SYN-0001",
+  "synthetic": true,
+  "edad_rango": "60-69",
+  "sexo": "F",
+  "motivo_consulta": "Perdida gradual de campo visual periferico, sin dolor.",
+  "antecedentes": ["hipertension arterial", "miopia moderada"],
+  "examen": {
+    "agudeza_visual": {"OD": "20/30", "OI": "20/25"},
+    "presion_intraocular_mmHg": {"OD": 26, "OI": 24},
+    "excavacion_papilar": {"OD": 0.7, "OI": 0.6},
+    "gonioscopia": "angulo abierto en ambos ojos"
+  },
+  "estudios": ["campimetria con defecto arqueado superior en OD", "OCT con adelgazamiento de capa de fibras nerviosas"],
+  "diagnostico_confirmado": "Glaucoma primario de angulo abierto",
+  "plan": "Tratamiento hipotensor topico y control en 6-8 semanas.",
+  "imagenes": []
+}
