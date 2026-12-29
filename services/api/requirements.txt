@@ -5,3 +5,4 @@ psycopg[binary]>=3.2,<4.0
 minio>=7.2,<8.0
 pypdf>=5.0,<7.0
 ocrmypdf>=16,<18
+pypdfium2>=5,<6

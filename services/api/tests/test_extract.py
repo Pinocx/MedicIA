@@ -2,6 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 from minio.error import S3Error
+from pypdf import PageObject
+from pypdf.errors import LimitReachedError
 
 from app.ingest.extract import DERECHOS_CONFIRMADOS, leer_paginas, limpiar, pendientes, procesar
 from app.migrate import apply_migrations
@@ -67,7 +69,35 @@ def test_conserva_la_numeracion_con_paginas_vacias(tmp_path):
     assert leer_paginas(f) == ["uno", "", "tres"]
 
 
+def test_pagina_que_supera_el_limite_se_lee_con_pdfium(tmp_path, monkeypatch):
+    f = tmp_path / "x.pdf"
+    f.write_bytes(pdf("uno", "dos", "tres"))
+    original = PageObject.extract_text
+
+    def limitado(self, *args, **kwargs):
+        texto = original(self, *args, **kwargs)
+        if texto == "dos":
+            raise LimitReachedError("limite")
+        return texto
+
+    monkeypatch.setattr(PageObject, "extract_text", limitado)
+    assert leer_paginas(f) == ["uno", "dos", "tres"]
+
+
+def test_otro_error_de_pagina_no_se_oculta(tmp_path, monkeypatch):
+    f = tmp_path / "x.pdf"
+    f.write_bytes(pdf("uno"))
+
+    def falla(self, *args, **kwargs):
+        raise ValueError("danada")
+
+    monkeypatch.setattr(PageObject, "extract_text", falla)
+    with pytest.raises(ValueError):
+        leer_paginas(f)
+
+
 def test_limpia_lo_que_postgres_no_admite():
+    assert limpiar("orbita\x02ria\r\nuna\tb\x0c") == "orbitaria\nuna\tb"
     assert limpiar(" a\x00b\ud800 ñ ") == "ab ñ"
 
 

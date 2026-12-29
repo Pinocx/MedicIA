@@ -8,11 +8,14 @@ Uso (dentro del contenedor):
     python -m app.ingest.extract --include-personal-use   # tras confirmar los derechos
 """
 import argparse
+import re
 import tempfile
 from pathlib import Path
 
 import psycopg
+import pypdfium2 as pdfium
 from pypdf import PdfReader
+from pypdf.errors import LimitReachedError
 
 from ..config import get_settings
 from ..db import get_conn
@@ -23,20 +26,35 @@ DERECHOS_CONFIRMADOS = ["open_access", "licensed"]
 
 
 def limpiar(texto: str) -> str:
-    """Quita lo que PostgreSQL no admite: caracteres nulos y sustitutos sueltos."""
-    return texto.replace("\x00", "").encode("utf-8", "ignore").decode("utf-8").strip()
+    """Unifica saltos de linea y quita caracteres de control y sustitutos sueltos."""
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", texto).encode("utf-8", "ignore").decode("utf-8").strip()
+
+
+def leer_con_pdfium(path: Path, indice: int) -> str:
+    """Texto de una pagina con PDFium. Marca con U+0002 el guion de fin de linea."""
+    with pdfium.PdfDocument(str(path)) as doc:
+        return doc[indice].get_textpage().get_text_bounded()
 
 
 def leer_paginas(path: Path) -> list[str]:
     """Un texto por pagina; las vacias se conservan para no alterar la numeracion.
 
     Si falla una pagina falla el documento: una ausencia silenciosa pareceria
-    una pagina sin texto.
+    una pagina sin texto. Las paginas con dibujos vectoriales enormes superan el
+    limite de seguridad de pypdf: solo esas se leen con PDFium.
     """
     reader = PdfReader(str(path))
     if reader.is_encrypted:
         reader.decrypt("")
-    return [limpiar(p.extract_text() or "") for p in reader.pages]
+    paginas = []
+    for i, pagina in enumerate(reader.pages):
+        try:
+            texto = pagina.extract_text() or ""
+        except LimitReachedError:
+            texto = leer_con_pdfium(path, i)
+        paginas.append(limpiar(texto))
+    return paginas
 
 
 def pendientes(conn: psycopg.Connection, derechos: list[str], force: bool = False) -> list[tuple]:
