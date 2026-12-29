@@ -39,4 +39,4 @@ unos 15 minutos solo en leerse con `qwen3.8:27b`.
   como otro proveedor. Sus repositorios indican licencia CC BY-NC 4.0, solo para uso no comercial.
 
 ## Para resolver D-04
-Hacen falta imágenes de prueba (D-02), saber si el proyecto será comercial y una evaluación de calidad.
+Hacen falta imágenes de prueba (D-02) y una evaluación de calidad. El uso futuro será comercial: ver ADR-0008.

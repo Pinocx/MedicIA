@@ -33,6 +33,7 @@ Ante una contradicción, avisar; no elegir en silencio.
 
 ## Otras restricciones
 - **Costo cero.** Preferir software libre y servicios locales; avisar antes de proponer algo de pago.
+- **Uso futuro comercial.** Modelos, datos y dependencias del producto deben permitirlo; avisar si alguno no lo hace (ADR-0008, propuesto).
 - **MVP en Python/FastAPI.** Symfony solo después y mediante ADR.
 - **Cambios de arquitectura -> ADR** en `docs/adr/` (stack, modos de datos, modelo/dimensión de embeddings, política de proveedores de IA).
 - Ninguna imagen o texto clínico sale a un proveedor externo sin pasar por la política de datos del gateway.

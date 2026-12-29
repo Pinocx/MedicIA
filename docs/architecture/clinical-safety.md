@@ -17,6 +17,7 @@
 | La base de casos está desequilibrada | Informar de su composición; no deducir frecuencias |
 | Un caso anterior tiene un diagnóstico incorrecto | Exigir diagnóstico confirmado y registrar cómo se confirmó |
 | Imagen deficiente o de otro ojo | Control de calidad y ojo obligatorio |
+| Una similitud o un vector se lee como diagnóstico | Tipos de salida separados y nivel de validación visible (ADR-0008) |
 | Cita o caso inventado | Verificación automática antes de mostrar la respuesta |
 | Resultado tranquilizador en una urgencia | Nunca descartar enfermedad ni aconsejar demorar la atención |
 
@@ -29,7 +30,7 @@ El médico puede ver los datos, las imágenes, los casos y las fuentes; aceptar,
 3. Derechos sobre los datos y las imágenes confirmados.
 4. Evaluación independiente por condición, equipo y población.
 5. Revisión por oftalmólogos.
-6. Evaluación regulatoria en el país de uso.
+6. Evaluación regulatoria en el país de uso, también como producto comercial.
 7. Procedimiento para informar de incidentes y desactivar un modelo.
 
 Un ingeniero no puede aprobar por sí solo la activación clínica.

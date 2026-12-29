@@ -6,17 +6,18 @@
 
 | Componente | Función | Estado |
 |---|---|---|
-| API FastAPI | Punto de entrada único | Solo endpoints de salud |
+| API FastAPI | Punto de entrada único | Salud, búsqueda bibliográfica y casos similares |
 | PostgreSQL + pgvector | Documentos, casos, fragmentos, vectores y revisiones | Documentos, páginas, casos e imágenes de casos |
 | MinIO | PDF, OCR e imágenes | Buckets para originales y normalizados |
 | Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta vectores |
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
 | Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
+| Modelos de imagen | Registro, orquestador y adaptadores | Pendiente (ADR-0008, propuesto) |
 | Asistente | Reunir el contexto y generar diferenciales | Pendiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 
-Es una sola aplicación modular. No se separan servicios sin un ADR.
+Es una sola aplicación modular. No se separan servicios sin un ADR. El ADR-0008 propone una excepción: un servicio local y sin red para los modelos de imagen.
 
 ## Flujo de una consulta
 1. El médico introduce los datos y las imágenes.
@@ -30,7 +31,7 @@ Es una sola aplicación modular. No se separan servicios sin un ADR.
 
 ## Reglas
 - La interfaz nunca llama directamente a un proveedor de IA.
-- Toda llamada a un modelo pasa por el gateway.
+- Toda llamada a un modelo pasa por el gateway; los modelos de imagen aplican su misma política y quedan registrados.
 - Las imágenes y los PDF se guardan en MinIO; la base guarda su referencia y SHA-256.
 - Casos y bibliografía son colecciones separadas.
 - Los servicios locales solo escuchan en `127.0.0.1`.

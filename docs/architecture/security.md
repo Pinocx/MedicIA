@@ -17,6 +17,7 @@
 - Validación de tipo y tamaño de los archivos.
 - Registros sin contenido clínico innecesario.
 - Protección frente a instrucciones ocultas en documentos o casos.
+- Pesos de modelos: origen oficial, SHA-256 comprobado y formato `safetensors`; un `.pth` puede ejecutar código al abrirse.
 
 ## Antes de usar casos reales anonimizados
 - ADR nuevo que modifique ADR-0002.

@@ -19,6 +19,7 @@
 | `consultation_images` | Imágenes del caso actual | Propuesta |
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
 | `ai.run_sources` | Casos y fragmentos enviados en cada uso | Existe |
+| `ai.vision_runs` | Imagen, modalidad, ojo, tarea, modelo, checkpoint, estado, tipo de salida y nivel de validación | Propuesta (ADR-0008) |
 | `reviews` | Decisión, cambios y diagnóstico final | Propuesta |
 
 ## Reglas

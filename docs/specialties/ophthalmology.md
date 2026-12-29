@@ -29,6 +29,8 @@ El formato exacto está en `services/api/app/cases/schema.py`, y el ejemplo en `
 2. Imágenes de OCT: segunda modalidad.
 3. Campo visual: inicialmente como texto o informe.
 
+Otras modalidades (angiografía, lámpara de hendidura, ecografía, ojo externo, resonancia y UBM) están fuera del MVP.
+
 ## Condiciones iniciales
 - Glaucoma.
 - Retinopatía diabética.

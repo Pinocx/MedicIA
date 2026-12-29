@@ -1,6 +1,6 @@
 # Medic IA: requisitos del producto
 
-**Versión:** 0.3
+**Versión:** 0.4
 **Fecha:** 2026-12-29
 **Reemplaza:** `docs/futuro/PRD-v0.2.md`
 
@@ -24,8 +24,9 @@ Un médico oftalmólogo que consulta un caso. En el MVP hay un solo usuario, en 
 ### 3.2 Imágenes
 - **RF-04** Admitir primero fotografía de fondo de ojo; después, imágenes de OCT.
 - **RF-05** Conservar siempre el original y su SHA-256. Todo derivado apunta a su original.
-- **RF-06** Enviar las imágenes a un modelo multimodal a través del gateway y obtener hallazgos descriptivos, separados de las hipótesis diagnósticas.
+- **RF-06** Analizar las imágenes con un modelo multimodal o especializado, siempre bajo la política de datos del gateway, y obtener hallazgos descriptivos, separados de las hipótesis diagnósticas.
 - **RF-07** Abstenerse si la imagen es de mala calidad o de una modalidad no admitida.
+- **RF-27** Distinguir características, similitud y clasificación, e indicar el nivel de validación de cada resultado (ADR-0008).
 
 ### 3.3 Casos anteriores
 - **RF-08** Cargar casos anonimizados con diagnóstico confirmado y, si las hay, sus imágenes.
@@ -64,6 +65,7 @@ Glaucoma, retinopatía diabética y degeneración macular asociada a la edad. De
 
 - **Datos clínicos:** solo sintéticos (ADR-0002).
 - **Bibliografía:** procesamiento local y revisión de derechos por documento.
+- **Uso previsto:** comercial en el futuro. Modelos, datos y dependencias del producto necesitan derechos que lo permitan (ADR-0008).
 - **Costo:** cero; software libre y servicios locales de preferencia.
 - **Stack:** Python 3.12/FastAPI, PostgreSQL con pgvector, MinIO y Docker Compose.
 - **Idioma:** interfaz y respuestas en español; fuentes en español e inglés.

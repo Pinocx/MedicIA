@@ -23,6 +23,9 @@ Con un caso sintético que incluya una imagen de fondo de ojo:
 - Toda imagen tiene modalidad y ojo (OD/OI).
 - Los formatos no admitidos se rechazan.
 - Una imagen de mala calidad produce una abstención.
+- Un modelo sin derechos comerciales verificados no arranca en modo comercial.
+- Una similitud nunca aparece como probabilidad ni como clasificación.
+- Si un modelo falla, los demás continúan y el fallo queda registrado.
 
 ## 4. Bibliografía
 - Una cita inexistente invalida la respuesta.

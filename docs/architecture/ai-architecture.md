@@ -24,6 +24,26 @@ Búsqueda híbrida (texto completo y vectores) sobre una jerarquía documento > 
 - No genera un diagnóstico: sus hallazgos alimentan el paso siguiente.
 - Un modelo multimodal general no está validado para diagnóstico. Sus resultados son experimentales.
 
+### Modelos especializados (ADR-0008, propuesto)
+
+```text
+imagen + modalidad + ojo + tarea
+        |
+        v
+política de datos (la misma del gateway)
+        |
+        v
+orquestador  <--- registro de modelos (modalidades, tareas, licencia, versión)
+        |
+        v
+un adaptador por modelo ---> contrato único de salida ---> registro de la ejecución
+```
+
+- El orquestador elige por configuración entre los modelos compatibles, disponibles y con licencia válida.
+- Ejecuta de a uno; si un modelo falla, los demás continúan. No repite una inferencia ya hecha.
+- Comparar varios modelos es solo para investigación: no se votan ni se promedian.
+- Características, similitud y clasificación son tipos distintos y no se convierten entre sí.
+
 ## 4. Diagnósticos diferenciales
 Entrada: caso actual, hallazgos de imagen, casos similares y bibliografía.
 

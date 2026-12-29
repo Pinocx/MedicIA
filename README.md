@@ -2,7 +2,7 @@
 
 Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clínicos y las imágenes del paciente, propone diagnósticos diferenciales preliminares, apoyados en casos anteriores anonimizados con diagnóstico confirmado y en bibliografía citada. **El médico siempre revisa y decide.**
 
-> **En desarrollo.** Hoy el repositorio solo contiene la ingesta local de bibliografía. No es una aplicación clínica ni está lista para usarse con pacientes.
+> **En desarrollo.** Hoy contiene la base de bibliografía y de casos sintéticos, sus búsquedas y el gateway de IA. No es una aplicación clínica ni está lista para usarse con pacientes.
 
 ## Estado actual
 
@@ -10,11 +10,12 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | Pendiente |
-| Diagnósticos diferenciales y gateway de IA | Pendiente |
+| Imágenes | Pendiente; factibilidad comprobada y primer modelo propuesto ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Gateway de IA | Política de datos y registro, solo con Ollama local |
+| Diagnósticos diferenciales | Pendiente |
 | Interfaz y revisión médica | Pendiente |
 
-La infraestructura local ya incluye una API FastAPI con endpoints de salud, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
+La infraestructura local ya incluye una API FastAPI, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
 
 ## Requisitos
 
@@ -157,7 +158,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, el registro, el OCR, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, el registro, el OCR, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar.
 
 ## Detener servicios
 
