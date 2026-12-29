@@ -19,7 +19,7 @@ Read and reconcile:
 
 Inspect the existing repository and Docker environment. Do not assume files, services, versions or credentials exist.
 
-If a conflict, missing requirement or unsafe assumption is found, stop the affected work and report it. Do not invent clinical requirements.
+If a conflict, missing requirement or unsafe assumption is found, follow the newest accepted ADR for technical decisions, preserve the PRD as product intent, and report unresolved issues. Do not invent clinical requirements or treat aspirational scope as implemented.
 
 ## 2. Product context
 
@@ -35,10 +35,13 @@ Medicia IA:
 - Uses a provider-neutral AI gateway.
 - Is a clinical decision-support platform, not an autonomous diagnostic or treatment system.
 
-## 3. Proposed technology baseline
+These are product goals, not current repository capabilities. The present implementation is summarized in the README and roadmap.
+
+## 3. Technology baseline
+
+The current MVP decision is Python/FastAPI, recorded in `docs/adr/0001-mvp-python-fastapi.md`. Symfony in older product documents is not the active backend baseline; do not implement it without a new ADR. The code currently provides a local health API and PDF inventory/registration/OCR pipeline only. Product requirements below are future goals unless the repository proves otherwise.
 
 Validate versions and compatibility before implementation:
-- PHP 8.4+ and Symfony 7.4 LTS for the main backend.
 - Python 3.12+ for AI, ingestion and image services.
 - PostgreSQL and pgvector.
 - RabbitMQ or compatible asynchronous queue.
@@ -52,21 +55,10 @@ Do not change the baseline without documenting technical evidence and proposing 
 
 ## 4. Architecture boundaries
 
-Symfony owns:
-- Identity, organizations and permissions.
-- Tenant and patient authorization.
-- Patient context and clinical workflow.
-- Encounters, notes and clinical records.
-- EHR connector configuration and orchestration.
-- Consent, audit, subscriptions and API.
-
-Python owns:
-- AI provider adapters and inference orchestration.
-- Medical document ingestion.
-- OCR and extraction.
-- RAG and hierarchical STAIR retrieval.
-- Image preprocessing and analysis orchestration.
-- Evaluation and model registry integrations.
+The current FastAPI service is the MVP application/API. The domain boundaries below are target responsibilities, not implemented services. Keep future modules modular until an ADR approves service separation:
+- Identity, clinical workflows, connectors, consent and audit: future application capabilities.
+- Ingestion/OCR: current Python tools cover PDF inventory, original registration and local OCR only.
+- AI gateway, RAG/STAIR, image analysis and model registry: future capabilities.
 
 Do not give Python services unrestricted access to the clinical database. Use authenticated, scoped service APIs or explicitly designed data contracts.
 
@@ -88,7 +80,7 @@ Never silently merge patient records or overwrite conflicting source values.
 
 ## 6. Image requirements
 
-Image management is first-release scope. Implement:
+Image management is target first-release scope. It is not implemented yet. When its backlog work is authorized, implement:
 - Secure upload and ingestion.
 - File validation and malware scanning integration point.
 - Private object storage.
@@ -110,7 +102,7 @@ Do not assume all image formats or devices are supported. Declare supported inpu
 
 ## 7. Clinical model governance
 
-Image AI technical workflows must exist in the first release, but clinical activation is disabled until the specific model and intended use pass:
+Image AI technical workflows are a first-release goal, but are not implemented. Clinical activation must remain disabled until the specific model and intended use pass:
 - Intended-use definition.
 - Dataset provenance and usage rights.
 - Independent validation.

@@ -1,8 +1,10 @@
 # Specialty Specification: Dermatology
 
+> **Especificación futura.** El repositorio todavía no contiene flujos de dermatología, registro de lesiones ni análisis de imágenes. Los criterios de abajo son metas sujetas a implementación y validación clínica/regulatoria.
+
 ## Scope
 
-Dermatology is a first-release specialty using shared patient, encounter, image and AI infrastructure.
+Dermatology is a target first-release specialty using shared patient, encounter, image and AI infrastructure. That infrastructure is not implemented yet.
 
 ## Clinical workflow
 - Capture dermatological history.

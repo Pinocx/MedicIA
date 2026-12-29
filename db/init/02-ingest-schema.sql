@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS ingest.documents (
     id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     source_kind         text NOT NULL
                         CHECK (source_kind IN ('bibliography', 'formulary', 'clinical_record')),
+    doc_profile         text NOT NULL DEFAULT 'textbook'
+                        CHECK (doc_profile IN ('textbook', 'chapter', 'guideline', 'slides', 'atlas', 'formulary')),
     original_object_key text NOT NULL,
     sha256              text NOT NULL UNIQUE,
     source_path         text,

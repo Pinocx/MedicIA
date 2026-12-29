@@ -1,5 +1,7 @@
 # Deployment Architecture
 
+> **Estado actual:** solo existe un entorno de desarrollo local con Docker Compose (FastAPI, PostgreSQL/pgvector y MinIO). SaaS, despliegue privado de producción e híbrido son objetivos de producto; no están empaquetados ni verificados como despliegues soportados.
+
 ## 1. Supported modes
 
 - SaaS multi-tenant.

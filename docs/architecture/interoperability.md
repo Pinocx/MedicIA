@@ -1,5 +1,7 @@
 # Interoperability and EHR Integration
 
+> **Diseño objetivo.** No hay conectores FHIR, HL7, DICOM ni integraciones EHR implementados en el código actual. Estos requisitos orientan el producto y requieren historias, pruebas y acuerdos de integración antes de considerarse disponibles.
+
 ## 1. Strategy
 
 Integration with existing EHR/HIS systems is a priority. Medicia IA should complement existing systems and avoid forcing migration or replacement.

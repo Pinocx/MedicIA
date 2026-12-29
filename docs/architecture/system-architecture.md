@@ -1,5 +1,7 @@
 # System Architecture
 
+> **Arquitectura objetivo.** El sistema actual es un MVP de ingesta local con FastAPI, PostgreSQL/pgvector y MinIO. No hay todavía los componentes clínicos, de integración, IA ni imagen descritos aquí. Para el stack vigente del MVP, consultar `docs/adr/0001-mvp-python-fastapi.md`; la sección Symfony de abajo es una propuesta de plataforma futura, no una descripción del código actual.
+
 ## 1. Architecture goals
 
 - Support SaaS and private deployment from one codebase.
@@ -11,7 +13,7 @@
 
 ## 2. Logical components
 
-### Application core — Symfony
+### Future application core — Symfony (proposed, not implemented)
 Owns authentication, authorization, organizations, patient identity, encounter workflows, clinical records authored in Medicia IA, integration configuration, consent, audit, subscriptions and API orchestration.
 
 ### Integration hub

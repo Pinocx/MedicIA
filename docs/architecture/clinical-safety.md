@@ -1,5 +1,7 @@
 # Clinical Safety and Model Governance
 
+> **Gobernanza objetivo.** No existe funcionalidad clínica ni modelo de IA activado en el código actual. Este documento define las barreras que deben completarse antes de habilitar usos clínicos; no constituye validación clínica o regulatoria del MVP.
+
 ## 1. Safety principles
 
 - Clinicians retain responsibility for clinical decisions.

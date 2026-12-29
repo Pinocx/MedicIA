@@ -8,21 +8,23 @@
 - `docs/acceptance-tests.md`
 - `docs/decisions/ADR/`
 
-If documents conflict, stop and report the conflict. Do not silently choose.
+`docs/adr/0001-mvp-python-fastapi.md` is the current MVP stack decision and supersedes the older Symfony baseline in `docs/decisions/ADR/0001-product-and-architecture-baseline.md`. The PRD and architecture/specialty documents describe product goals; read their status notes and do not infer implementation from them. Current implemented scope is summarized in `README.md` and `docs/implementation/roadmap.md`.
+
+If documents conflict, follow the newest accepted ADR for technical decisions, preserve the PRD as product intent, and report any unresolved conflict. Do not silently treat an aspirational requirement as implemented.
 
 ## Working rules
 1. Work in small, reviewable increments.
 2. Inspect the repository and current environment before changing files.
 3. Do not assume a framework, package or version is installed.
-4. Validate current compatibility for PHP, Symfony, Python, PostgreSQL and Docker dependencies.
+4. Validate current compatibility for the approved Python/FastAPI MVP, PostgreSQL and Docker dependencies. Do not introduce Symfony without a new ADR.
 5. Record architectural changes as ADRs.
 6. Update backlog and tests with each implemented story.
 7. Prefer simple modular architecture over premature microservices.
-8. Keep Symfony responsible for business rules and authorization.
+8. Keep the current MVP in Python/FastAPI. Do not introduce Symfony without a new ADR.
 9. Keep Python responsible for AI, ingestion and image-processing workloads.
 10. Do not allow AI services unrestricted access to the clinical database.
 11. Enforce tenant and patient authorization server-side.
-12. Use synthetic data only in development and automated tests.
+12. Use synthetic clinical data only in development and automated tests. Bibliography originals may be real only under the local-processing and rights-review rules in `CLAUDE.md` and ADR-0002.
 13. Never commit secrets, real patient data, licensed documents or production indexes.
 14. Do not call external AI providers with clinical data until provider policy is implemented and approved.
 15. Do not enable unvalidated image models for clinical use.

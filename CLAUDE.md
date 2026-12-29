@@ -13,7 +13,7 @@ salida es preliminar y exige revision humana.
    - Vive solo en `data/incoming_originals/` y MinIO local; nunca se commitea.
    - Procesamiento (extraccion, embeddings) **local** (`BIBLIOGRAPHY_PROCESSING=local`).
      Enviar texto a APIs externas requiere cambiar el flag y dejarlo en un ADR.
-   - Cada documento lleva `rights_status` (por defecto `unreviewed`).
+   - El registro actual asigna `rights_status=personal_use` por defecto según `source_rules.json`; esto no verifica derechos. Confirmarlos manualmente antes de procesar o compartir cada fuente.
    - No pegar fragmentos largos de bibliografia en chats; usar los sinteticos de `data/synthetic/`.
 
 ## Otras restricciones
@@ -22,9 +22,9 @@ salida es preliminar y exige revision humana.
 - **Cambios de arquitectura -> ADR** en `docs/adr/` (stack, modos de datos, modelo/dimension de embeddings, politica de proveedores de IA).
 - Ninguna imagen o texto clinico sale a un proveedor externo sin pasar por la politica de datos del gateway.
 
-## Pipeline (Etapa 01)
-original -> normalizado -> indexado. Chunking jerarquico (documento > seccion > subseccion > chunk).
-Verificacion de PII antes de indexar; ante duda, `pii_status = 'flagged'` y no se indexa.
+## Pipeline (estado actual)
+Implementado: inventario PDF -> registro de original por SHA-256 en MinIO/PostgreSQL -> OCR opcional local hacia MinIO `normalized/`.
+Pendiente: extracción de texto normalizado, revisión PII automatizada, chunking, embeddings e indexación. No afirmar que los documentos están indexados ni que existe un detector PII hasta implementar esos pasos.
 
 ## Estilo de trabajo
 - Responder en espanol.

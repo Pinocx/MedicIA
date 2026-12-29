@@ -1,5 +1,7 @@
 # Acceptance Tests — Initial Release
 
+> **Estado:** criterios objetivo de aceptación, no pruebas que ya estén implementadas ni evidencia de que el producto los cumpla. Hoy la suite solo incluye verificaciones básicas de salud de la API; los dominios listados siguen pendientes salvo indicación explícita en el README.
+
 ## 1. Identity and tenancy
 - A user from Organization A cannot read, update, export or infer the existence of Organization B records.
 - Tenant isolation applies to database, API, object storage, vector search, full-text search, queues, caches and AI context.

@@ -40,23 +40,34 @@ def main() -> None:
     print(f"{len(pdfs)} PDFs en {root}{'  [DRY RUN]' if args.dry_run else ''}\n")
 
     client = get_client(s, fast=False)
-    new = skipped = failed = 0
+    new = existing = failed = 0
 
     with get_conn(s) as conn:
         for p in pdfs:
             rel = str(p.relative_to(root)).replace("\\", "/")
             try:
                 digest = sha256_of(p)
+                meta = classify(rel, cfg)
                 with conn.cursor() as cur:
                     cur.execute("SELECT 1 FROM ingest.documents WHERE sha256 = %s", (digest,))
-                    if cur.fetchone():
-                        print(f"  = ya registrado  {rel}")
-                        skipped += 1
-                        continue
+                    is_known = cur.fetchone() is not None
 
-                meta = classify(rel, cfg)
+                tag = f"{meta['source_kind']}/{meta['doc_profile']}"
+                if is_known:
+                    if not args.dry_run:
+                        with conn.cursor() as cur:
+                            cur.execute(
+                                "UPDATE ingest.documents SET source_kind = %s, doc_profile = %s, "
+                                "updated_at = now() WHERE sha256 = %s",
+                                (meta["source_kind"], meta["doc_profile"], digest),
+                            )
+                        conn.commit()
+                    print(f"  = {tag:<22} {rel}")
+                    existing += 1
+                    continue
+
                 if args.dry_run:
-                    print(f"  + {meta['source_kind']:<12} {rel}")
+                    print(f"  + {tag:<22} {rel}")
                     new += 1
                     continue
 
@@ -68,23 +79,23 @@ def main() -> None:
                     cur.execute(
                         """
                         INSERT INTO ingest.documents
-                            (source_kind, original_object_key, sha256, source_path,
-                             size_bytes, is_synthetic, rights_status)
-                        VALUES (%s, %s, %s, %s, %s, false, %s)
+                            (source_kind, doc_profile, original_object_key, sha256,
+                             source_path, size_bytes, is_synthetic, rights_status)
+                        VALUES (%s, %s, %s, %s, %s, %s, false, %s)
                         ON CONFLICT (sha256) DO NOTHING
                         """,
-                        (meta["source_kind"], key, digest, rel, p.stat().st_size,
-                         meta["rights_status"]),
+                        (meta["source_kind"], meta["doc_profile"], key, digest, rel,
+                         p.stat().st_size, meta["rights_status"]),
                     )
                 conn.commit()
-                print(f"  + {meta['source_kind']:<12} {rel}")
+                print(f"  + {tag:<22} {rel}")
                 new += 1
             except Exception as exc:  # noqa: BLE001
                 conn.rollback()
                 print(f"  ! ERROR {rel}: {type(exc).__name__}: {exc}")
                 failed += 1
 
-    print(f"\nNuevos: {new}  Ya registrados: {skipped}  Con error: {failed}")
+    print(f"\nNuevos: {new}  Reclasificados/existentes: {existing}  Con error: {failed}")
 
 
 if __name__ == "__main__":

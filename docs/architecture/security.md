@@ -1,5 +1,7 @@
 # Security, Privacy and Tenant Isolation
 
+> **Controles objetivo, no certificación del estado actual.** El MVP local restringe los registros clínicos a datos sintéticos y configura procesamiento bibliográfico local. Aún no implementa autenticación, permisos por paciente/organización, aislamiento multi-tenant, auditoría clínica, cifrado de producción ni gateway de política externa. No usar con datos de pacientes.
+
 ## 1. Security objectives
 
 Protect confidentiality, integrity and availability of clinical and personal data across SaaS, private and hybrid deployments.

@@ -5,6 +5,8 @@
 **Status:** Initial product definition  
 **Product:** Medicia IA — Clinical Intelligence, Medical Knowledge & Decision Support Platform
 
+> **Estado del documento:** visión y requisitos objetivo; no representa funcionalidades ya disponibles. El código actual es un MVP técnico de ingesta local descrito en `README.md`. La decisión técnica vigente para el MVP está en `docs/adr/0001-mvp-python-fastapi.md` y prevalece sobre propuestas previas en este PRD.
+
 ## 1. Product vision
 
 Medicia IA is a modular platform for healthcare professionals that connects to existing electronic health record (EHR) systems, organizes clinical context, supports evidence-based clinical reasoning, manages medical images, and provides AI-assisted analysis and documentation.
@@ -31,8 +33,9 @@ Medicia IA is a clinical decision-support platform. It does not replace professi
 | EHR strategy | Prioritize integration with existing EHR/HIS systems; do not require replacement |
 | Knowledge | Central Medicia IA repository plus organization-private knowledge sources |
 | AI models | External providers and locally hosted models |
-| Backend | PHP 8.4+ / Symfony 7.4 LTS proposed |
-| AI services | Python 3.12+ proposed |
+| Backend MVP vigente | Python 3.12+ / FastAPI (ADR-0001, 2026-12-11) |
+| Backend de plataforma a futuro | Symfony/PHP fue una propuesta inicial; requiere ADR nuevo para adoptarse |
+| AI and ingestion services | Python 3.12+; alcance futuro sujeto a implementación |
 | Data | PostgreSQL + pgvector; private object storage |
 | Initial orchestration | Docker Compose |
 
@@ -288,7 +291,8 @@ Prefer reusable clinical entities with controlled specialty extensions. Preserve
 
 | Component | Proposed technology |
 |---|---|
-| Backend | PHP 8.4+ / Symfony 7.4 LTS |
+| MVP API | Python 3.12+ / FastAPI (decisión vigente para el prototipo) |
+| Future business application | Symfony/PHP, propuesta previa no implementada ni vigente para el MVP |
 | AI and imaging services | Python 3.12+ |
 | Database | PostgreSQL |
 | Vector search | pgvector |

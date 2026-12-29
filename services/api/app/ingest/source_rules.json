@@ -1,6 +1,14 @@
 ﻿{
-  "default": {"source_kind": "bibliography", "rights_status": "personal_use"},
+  "default": {"source_kind": "bibliography", "rights_status": "personal_use", "doc_profile": "textbook"},
   "rules": [
-    {"match": "PNUME", "source_kind": "formulary"}
+    {"match": "PNUME", "source_kind": "formulary", "doc_profile": "formulary"},
+    {"match": "PIIS0161642025", "doc_profile": "guideline"},
+    {"match": "Subspecialty Day", "doc_profile": "slides"},
+    {"match": "de Felipe/0", "doc_profile": "chapter"},
+    {"match": "de Felipe/1", "doc_profile": "chapter"},
+    {"match": "de Felipe/2", "doc_profile": "chapter"},
+    {"match": "Atlas", "doc_profile": "atlas"},
+    {"match": "Signos en Oftalmologia", "doc_profile": "atlas"},
+    {"match": "Esquemas Clinicos", "doc_profile": "atlas"}
   ]
 }

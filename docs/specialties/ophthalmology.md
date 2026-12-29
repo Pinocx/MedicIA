@@ -1,8 +1,10 @@
 # Specialty Specification: Ophthalmology
 
+> **Especificación futura.** El repositorio todavía no contiene flujos de consulta, imágenes oftalmológicas ni análisis de IA. Los criterios de abajo son metas sujetas a implementación y validación clínica/regulatoria.
+
 ## Scope
 
-Ophthalmology is a first-release specialty. It uses the shared patient, encounter, clinical observation, imaging and AI infrastructure.
+Ophthalmology is a target first-release specialty. The shared patient, encounter, clinical observation, imaging and AI infrastructure described here is not implemented yet.
 
 ## Clinical workflow
 - Capture or import ophthalmology history.

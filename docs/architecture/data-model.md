@@ -1,5 +1,7 @@
 # Data Model and Data Governance
 
+> **Modelo objetivo, no esquema implementado.** El esquema PostgreSQL actual está limitado a extensiones e ingesta documental. Las entidades clínicas, tenancy, identidad, auditoría y AI de este documento son propuestas para etapas futuras; consultar `db/init/` para el alcance real de la base.
+
 ## 1. Design principles
 
 - Use a normalized relational clinical core.

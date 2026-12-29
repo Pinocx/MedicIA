@@ -1,6 +1,6 @@
 # ADR-0001: Product and Architecture Baseline
 
-**Status:** Proposed baseline approved for PRD v0.2; technical validation still required  
+**Status:** Historical product baseline; technical stack decision superseded for MVP by `docs/adr/0001-mvp-python-fastapi.md`
 **Date:** 2026-11-04
 
 ## Context
@@ -22,6 +22,8 @@ Medicia IA starts in Peru with ophthalmology and dermatology, supports physician
 
 ## Consequences
 The first release has more integration and governance complexity than a standalone clinical application. The architecture must include connector lifecycle, provenance, patient matching, imaging metadata, model governance and tenant-aware retrieval from the beginning.
+
+This document records the initial product/architecture proposal, not the current implementation. The MVP decision made on 2026-12-11 selects Python/FastAPI; Symfony is not the active backend baseline. PostgreSQL/pgvector and MinIO are present in the local development foundation, while the other capabilities above remain future requirements.
 
 ## Revisit when
 A target EHR partner, imaging infrastructure, regulatory assessment or deployment customer requires a materially different technical choice.

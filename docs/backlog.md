@@ -3,6 +3,8 @@
 **Version:** 0.2  
 **Priorities:** P0 = foundation/blocker; P1 = first clinical workflows; P2 = AI/knowledge; P3 = specialty and imaging AI; P4 = expansion.
 
+> **Estado:** este backlog es trabajo por hacer, no un registro de entregas. El repositorio solo cubre parte de la base local y el inicio de ingesta PDF (API de salud, Compose/PostgreSQL/MinIO, inventario, registro y OCR local). Ninguna historia debe considerarse completa por existir documentación o infraestructura parcial; validar código y criterios de aceptación antes de cerrar cada historia. La decisión de stack actual es FastAPI para el MVP (ADR `docs/adr/0001-mvp-python-fastapi.md`), por lo que MED-003/Symfony requiere refinamiento antes de tratarlo como trabajo vigente.
+
 ## Epic A — Architecture and platform foundation
 
 | ID | Story / Deliverable | Priority | Acceptance summary |

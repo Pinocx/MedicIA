@@ -1,5 +1,7 @@
 # AI Architecture
 
+> **Diseño objetivo.** El código actual aún no implementa gateway de modelos, RAG/STAIR, embeddings ni análisis de imágenes. El pipeline existente se limita a inventario PDF, registro del original y OCR local. Las secciones siguientes son requisitos futuros y no describen capacidades activas.
+
 ## 1. Responsibilities
 
 The AI platform consists of distinct capabilities:
@@ -76,7 +78,7 @@ Evidence ranking should consider evidence type, study design, population, risk o
 
 ## 6. Image AI
 
-Image AI is a first-release architectural capability.
+Image AI is a first-release architectural goal. No image-AI workflow is implemented in the current repository.
 
 Required components:
 - Modality and file validation.
