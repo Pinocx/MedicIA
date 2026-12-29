@@ -1,6 +1,6 @@
 # Arquitectura de IA
 
-> Diseño pendiente de implementación.
+> Existen las dos búsquedas (secciones 1 y 2). El resto es diseño pendiente.
 
 Hay cuatro funciones distintas, que se prueban por separado.
 

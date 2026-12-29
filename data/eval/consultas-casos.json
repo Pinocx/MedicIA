@@ -1,0 +1,818 @@
+[
+ {
+  "id": "si-01",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0001",
+   "CASO-SYN-0002"
+  ],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "F",
+   "motivo_consulta": "Choca con los marcos de las puertas y se le escapan cosas a los costados.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/30",
+     "OI": "20/40"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 27,
+     "OI": 29
+    },
+    "excavacion_papilar": {
+     "OD": 0.7,
+     "OI": 0.8
+    },
+    "gonioscopia": "Ángulos amplios"
+   },
+   "evolucion": "Lenta, a lo largo de meses."
+  }
+ },
+ {
+  "id": "si-02",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0003"
+  ],
+  "datos": {
+   "edad_rango": "50-59",
+   "sexo": "F",
+   "motivo_consulta": "Dolor muy fuerte en el ojo derecho con vómitos y visión nublada.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/160",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 50,
+     "OI": 17
+    },
+    "segmento_anterior": {
+     "OD": "Córnea turbia, pupila fija semidilatada",
+     "OI": "Cámara poco profunda"
+    }
+   },
+   "sintomas": [
+    "ve arcoíris en las lámparas"
+   ],
+   "evolucion": "Comenzó de golpe esta noche."
+  }
+ },
+ {
+  "id": "si-03",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0004"
+  ],
+  "datos": {
+   "edad_rango": "50-59",
+   "sexo": "F",
+   "motivo_consulta": "Zona borrosa al lado del punto que mira.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/25"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 13,
+     "OI": 14
+    },
+    "excavacion_papilar": {
+     "OD": 0.7,
+     "OI": 0.8
+    },
+    "fondo_de_ojo": {
+     "OD": "Anillo adelgazado",
+     "OI": "Pequeña hemorragia en el margen del disco"
+    }
+   },
+   "antecedentes": [
+    "jaquecas"
+   ]
+  }
+ },
+ {
+  "id": "si-04",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0005",
+   "CASO-SYN-0007"
+  ],
+  "datos": {
+   "edad_rango": "60-69",
+   "sexo": "M",
+   "motivo_consulta": "Control de su diabetes; ve bien.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/25"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 16,
+     "OI": 16
+    },
+    "fondo_de_ojo": {
+     "OD": "Hemorragias en punto y algún exudado",
+     "OI": "Microaneurismas dispersos"
+    }
+   },
+   "antecedentes": [
+    "diabetes de 15 años de evolución"
+   ]
+  }
+ },
+ {
+  "id": "si-05",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0006"
+  ],
+  "datos": {
+   "edad_rango": "30-39",
+   "sexo": "M",
+   "motivo_consulta": "De pronto ve telarañas y casi nada con el ojo izquierdo.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "percibe movimiento de manos"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 15,
+     "OI": 14
+    },
+    "fondo_de_ojo": {
+     "OD": "Hemorragias retinianas y venas irregulares",
+     "OI": "Sangre en el vítreo, retina no visible"
+    }
+   },
+   "antecedentes": [
+    "diabetes desde la infancia"
+   ]
+  }
+ },
+ {
+  "id": "si-06",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0009"
+  ],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "F",
+   "motivo_consulta": "Las baldosas se le ven deformadas con el ojo derecho.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/100",
+     "OI": "20/30"
+    },
+    "fondo_de_ojo": {
+     "OD": "Sangrado bajo la mácula",
+     "OI": "Drusas"
+    }
+   },
+   "evolucion": "Desde hace pocos días.",
+   "estudios": [
+    "OCT: líquido bajo la retina y membrana neovascular"
+   ]
+  }
+ },
+ {
+  "id": "si-07",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0008"
+  ],
+  "datos": {
+   "edad_rango": "60-69",
+   "sexo": "M",
+   "motivo_consulta": "Le cuesta leer con poca luz.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/30"
+    },
+    "fondo_de_ojo": {
+     "OD": "Depósitos amarillentos en la mácula",
+     "OI": "Depósitos amarillentos en la mácula"
+    }
+   },
+   "estudios": [
+    "OCT: drusas sin líquido"
+   ]
+  }
+ },
+ {
+  "id": "si-08",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0017"
+  ],
+  "datos": {
+   "edad_rango": "30-39",
+   "sexo": "M",
+   "motivo_consulta": "Ve una mancha oscura en el centro y los objetos más pequeños con el ojo derecho.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/30",
+     "OI": "20/20"
+    },
+    "fondo_de_ojo": {
+     "OD": "Levantamiento seroso macular",
+     "OI": "Normal"
+    }
+   },
+   "estudios": [
+    "OCT: líquido bajo la retina, coroides gruesa"
+   ]
+  }
+ },
+ {
+  "id": "si-09",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0016"
+  ],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "F",
+   "motivo_consulta": "Dejó de ver bien la mitad de abajo con el ojo izquierdo de un día para otro.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/60"
+    },
+    "fondo_de_ojo": {
+     "OD": "Normal",
+     "OI": "Hemorragias en llama en un solo sector y vena dilatada"
+    }
+   },
+   "antecedentes": [
+    "hipertensión arterial"
+   ]
+  }
+ },
+ {
+  "id": "si-10",
+  "grupo": "ajuste",
+  "relevantes": [
+   "CASO-SYN-0014"
+  ],
+  "datos": {
+   "edad_rango": "40-49",
+   "sexo": "F",
+   "motivo_consulta": "En un control le encontraron la presión del ojo elevada, sin síntomas.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 25,
+     "OI": 27
+    },
+    "excavacion_papilar": {
+     "OD": 0.3,
+     "OI": 0.3
+    }
+   },
+   "estudios": [
+    "Campo visual y OCT normales"
+   ]
+  }
+ },
+ {
+  "id": "no-01",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "0-9",
+   "sexo": "F",
+   "motivo_consulta": "Ojo rojo con lagañas y picazón desde hace dos días.",
+   "examen": {
+    "segmento_anterior": {
+     "OD": "Conjuntiva enrojecida con secreción",
+     "OI": "Conjuntiva enrojecida con secreción"
+    }
+   },
+   "sintomas": [
+    "picazón",
+    "secreción"
+   ]
+  }
+ },
+ {
+  "id": "no-02",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "20-29",
+   "sexo": "M",
+   "motivo_consulta": "Le entró una esquirla de metal en el ojo derecho mientras amolaba.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/20"
+    },
+    "segmento_anterior": {
+     "OD": "Cuerpo extraño metálico en la córnea con anillo de óxido",
+     "OI": "Normal"
+    }
+   },
+   "sintomas": [
+    "lagrimeo",
+    "sensación de arenilla"
+   ]
+  }
+ },
+ {
+  "id": "no-03",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "0-9",
+   "sexo": "M",
+   "motivo_consulta": "Los padres notan que desvía un ojo hacia adentro.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/60"
+    }
+   },
+   "estudios": [
+    "Prueba de oclusión: endotropía del ojo izquierdo"
+   ]
+  }
+ },
+ {
+  "id": "no-04",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "30-39",
+   "sexo": "F",
+   "motivo_consulta": "Bulto doloroso en el párpado superior.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    },
+    "segmento_anterior": {
+     "OD": "Nódulo inflamado en el borde palpebral",
+     "OI": "Normal"
+    }
+   }
+  }
+ },
+ {
+  "id": "no-05",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "40-49",
+   "sexo": "F",
+   "motivo_consulta": "Ojo rojo profundo y dolor que la despierta por la noche.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 15,
+     "OI": 15
+    },
+    "segmento_anterior": {
+     "OD": "Enrojecimiento escleral difuso violáceo",
+     "OI": "Normal"
+    }
+   },
+   "antecedentes": [
+    "artritis reumatoide"
+   ]
+  }
+ },
+ {
+  "id": "no-06",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "20-29",
+   "sexo": "M",
+   "motivo_consulta": "Dolor y luz molesta en un usuario de lentes de contacto que duerme con ellas.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/80"
+    },
+    "segmento_anterior": {
+     "OD": "Normal",
+     "OI": "Infiltrado corneal blanquecino con defecto epitelial"
+    }
+   }
+  }
+ },
+ {
+  "id": "no-07",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "50-59",
+   "sexo": "F",
+   "motivo_consulta": "Párpado caído y visión doble que empeoran al final del día.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    }
+   },
+   "evolucion": "Variable, mejora con el descanso."
+  }
+ },
+ {
+  "id": "no-08",
+  "grupo": "ajuste",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "20-29",
+   "sexo": "F",
+   "motivo_consulta": "Pérdida de visión con dolor al mover el ojo derecho y colores lavados.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/100",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 14,
+     "OI": 14
+    },
+    "fondo_de_ojo": {
+     "OD": "Papila normal",
+     "OI": "Papila normal"
+    }
+   },
+   "estudios": [
+    "Defecto pupilar aferente relativo en OD"
+   ]
+  }
+ },
+ {
+  "id": "cs-01",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0001",
+   "CASO-SYN-0002"
+  ],
+  "datos": {
+   "edad_rango": "60-69",
+   "sexo": "M",
+   "motivo_consulta": "Acude porque su óptico le notó daño en el nervio óptico.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/25"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 28,
+     "OI": 25
+    },
+    "excavacion_papilar": {
+     "OD": 0.8,
+     "OI": 0.7
+    },
+    "gonioscopia": "Abierto 360 grados en ambos ojos"
+   },
+   "estudios": [
+    "Campo visual: escalón nasal en OD"
+   ]
+  }
+ },
+ {
+  "id": "cs-02",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0003"
+  ],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "F",
+   "motivo_consulta": "Ojo izquierdo rojo con dolor que se extiende a la frente.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/30",
+     "OI": "cuenta dedos"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 18,
+     "OI": 58
+    },
+    "gonioscopia": "Cerrado en OI"
+   },
+   "sintomas": [
+    "vómitos"
+   ],
+   "evolucion": "Cuatro horas."
+  }
+ },
+ {
+  "id": "cs-03",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0007"
+  ],
+  "datos": {
+   "edad_rango": "50-59",
+   "sexo": "M",
+   "motivo_consulta": "Lee cada vez peor pese a cambiar los lentes.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/70",
+     "OI": "20/60"
+    },
+    "fondo_de_ojo": {
+     "OD": "Exudados amarillos cerca de la fóvea y hemorragias",
+     "OI": "Mácula engrosada con hemorragias"
+    }
+   },
+   "antecedentes": [
+    "diabetes tipo 2 mal controlada"
+   ],
+   "estudios": [
+    "OCT: líquido intrarretiniano en ambas máculas"
+   ]
+  }
+ },
+ {
+  "id": "cs-04",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0010"
+  ],
+  "datos": {
+   "edad_rango": "80-89",
+   "sexo": "M",
+   "motivo_consulta": "Ya no puede distinguir los rostros de su familia.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/160",
+     "OI": "20/200"
+    },
+    "fondo_de_ojo": {
+     "OD": "Parche atrófico central",
+     "OI": "Parche atrófico central con coroides a la vista"
+    }
+   },
+   "evolucion": "Años de empeoramiento lento."
+  }
+ },
+ {
+  "id": "cs-05",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0015"
+  ],
+  "datos": {
+   "edad_rango": "20-29",
+   "sexo": "M",
+   "motivo_consulta": "Lo envían por copa papilar grande; no nota nada.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 14,
+     "OI": 14
+    },
+    "excavacion_papilar": {
+     "OD": 0.7,
+     "OI": 0.6
+    },
+    "fondo_de_ojo": {
+     "OD": "Disco grande, anillo parejo",
+     "OI": "Disco grande, anillo parejo"
+    }
+   },
+   "estudios": [
+    "Campo visual sin defectos"
+   ]
+  }
+ },
+ {
+  "id": "cs-06",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0018"
+  ],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "F",
+   "motivo_consulta": "Ve cada vez menos con el ojo izquierdo; le dijeron que era catarata.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/40",
+     "OI": "cuenta dedos"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 17,
+     "OI": 36
+    },
+    "segmento_anterior": {
+     "OD": "Catarata leve",
+     "OI": "Escamas blancas en el borde de la pupila y catarata avanzada"
+    }
+   }
+  }
+ },
+ {
+  "id": "cs-07",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0011",
+   "CASO-SYN-0013"
+  ],
+  "datos": {
+   "edad_rango": "30-39",
+   "sexo": "M",
+   "motivo_consulta": "Quiere un control general de la vista.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 13,
+     "OI": 14
+    },
+    "excavacion_papilar": {
+     "OD": 0.2,
+     "OI": 0.3
+    },
+    "segmento_anterior": {
+     "OD": "Normal",
+     "OI": "Normal"
+    },
+    "fondo_de_ojo": {
+     "OD": "Normal",
+     "OI": "Normal"
+    }
+   }
+  }
+ },
+ {
+  "id": "cs-08",
+  "grupo": "control",
+  "relevantes": [
+   "CASO-SYN-0012"
+  ],
+  "datos": {
+   "edad_rango": "40-49",
+   "sexo": "M",
+   "motivo_consulta": "Le pidieron un fondo de ojo porque le diagnosticaron diabetes el año pasado.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 15,
+     "OI": 14
+    },
+    "fondo_de_ojo": {
+     "OD": "Sin lesiones",
+     "OI": "Sin lesiones"
+    }
+   },
+   "antecedentes": [
+    "diabetes tipo 2 reciente"
+   ]
+  }
+ },
+ {
+  "id": "cn-01",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "60-69",
+   "sexo": "F",
+   "motivo_consulta": "Lagrimeo constante del ojo derecho, incluso en interiores.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/25",
+     "OI": "20/25"
+    },
+    "segmento_anterior": {
+     "OD": "Reflujo mucoso al presionar el saco lagrimal",
+     "OI": "Normal"
+    }
+   }
+  }
+ },
+ {
+  "id": "cn-02",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "30-39",
+   "sexo": "M",
+   "motivo_consulta": "Carnosidad que crece hacia la córnea.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/25"
+    },
+    "segmento_anterior": {
+     "OD": "Normal",
+     "OI": "Tejido fibrovascular nasal que invade la córnea"
+    }
+   },
+   "antecedentes": [
+    "trabajo al aire libre"
+   ]
+  }
+ },
+ {
+  "id": "cn-03",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "10-19",
+   "sexo": "F",
+   "motivo_consulta": "Ve borroso de lejos y se acerca al pizarrón.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/80",
+     "OI": "20/70"
+    }
+   },
+   "estudios": [
+    "Refracción: miopía de 2 dioptrías en ambos ojos"
+   ]
+  }
+ },
+ {
+  "id": "cn-04",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "70-79",
+   "sexo": "M",
+   "motivo_consulta": "Dolor de cabeza en la sien, cansancio al masticar y pérdida súbita de visión.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "movimiento de manos",
+     "OI": "20/30"
+    },
+    "presion_intraocular_mmHg": {
+     "OD": 14,
+     "OI": 15
+    },
+    "fondo_de_ojo": {
+     "OD": "Papila pálida e hinchada",
+     "OI": "Normal"
+    }
+   }
+  }
+ },
+ {
+  "id": "cn-05",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "20-29",
+   "sexo": "M",
+   "motivo_consulta": "Le salpicó limpiador de cañerías en ambos ojos.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/60",
+     "OI": "20/80"
+    },
+    "segmento_anterior": {
+     "OD": "Defecto epitelial extenso",
+     "OI": "Defecto epitelial y blanqueamiento del limbo"
+    }
+   }
+  }
+ },
+ {
+  "id": "cn-06",
+  "grupo": "control",
+  "relevantes": [],
+  "datos": {
+   "edad_rango": "40-49",
+   "sexo": "M",
+   "motivo_consulta": "Destellos y una cortina que avanza desde la nariz en el ojo izquierdo.",
+   "examen": {
+    "agudeza_visual": {
+     "OD": "20/20",
+     "OI": "20/30"
+    },
+    "fondo_de_ojo": {
+     "OD": "Normal",
+     "OI": "Retina temporal desprendida con desgarro en herradura"
+    }
+   },
+   "antecedentes": [
+    "miopía alta"
+   ]
+  }
+ }
+]

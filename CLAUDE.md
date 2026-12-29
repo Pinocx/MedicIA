@@ -40,8 +40,8 @@ Ante una contradicción, avisar; no elegir en silencio.
 
 ## Estado actual
 Implementado: inventario PDF -> registro del original por SHA-256 en MinIO/PostgreSQL -> OCR local opcional hacia MinIO `normalized/` -> texto por página en `ingest.pages` (`app.ingest.extract`, por defecto solo fuentes `open_access` o `licensed`) -> detección de datos de pacientes (`app.ingest.pii_scan`); la base impide indexar lo que no esté `clean` -> secciones y fragmentos (`app.ingest.chunk`) -> vectores locales con Ollama (`app.ingest.embed`, ADR-0005) -> búsqueda por significado y palabras con citas (`app/search/`, `POST /bibliography/search`).
-También: descarga de reportes de casos con licencia abierta, migraciones, formato y tablas de casos (`clinical.cases`), 18 casos sintéticos y su cargador (`app.cases.load`, sin imágenes), que usa un detector de datos personales por reglas (`app/privacy/pii.py`).
-Pendiente: revisión manual de documentos marcados, búsqueda de casos, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
+También: descarga de reportes de casos con licencia abierta, migraciones, formato y tablas de casos (`clinical.cases`), 18 casos sintéticos su cargador (`app.cases.load`, sin imágenes) y la búsqueda de casos similares (`app.cases.similar`, `POST /cases/similar`, con pesos provisionales del ADR-0006), que usa un detector de datos personales por reglas (`app/privacy/pii.py`).
+Pendiente: revisión manual de documentos marcados, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
 
 ## Estilo de trabajo
 - Responder en español.

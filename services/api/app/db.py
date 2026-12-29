@@ -1,6 +1,10 @@
-import psycopg
+from collections.abc import Iterator
+from typing import Annotated
 
-from .config import Settings
+import psycopg
+from fastapi import Depends
+
+from .config import Settings, get_settings
 
 
 def get_conn(s: Settings, timeout: int = 5) -> psycopg.Connection:
@@ -12,6 +16,15 @@ def get_conn(s: Settings, timeout: int = 5) -> psycopg.Connection:
         password=s.postgres_password,
         connect_timeout=timeout,
     )
+
+
+def conexion() -> Iterator[psycopg.Connection]:
+    """Dependencia de FastAPI: una conexion por peticion."""
+    with get_conn(get_settings()) as conn:
+        yield conn
+
+
+Conexion = Annotated[psycopg.Connection, Depends(conexion)]
 
 
 def check_db(s: Settings) -> dict:

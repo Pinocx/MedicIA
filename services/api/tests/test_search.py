@@ -15,7 +15,7 @@ from app.main import app  # noqa: E402
 from app.migrate import apply_migrations  # noqa: E402
 from app.search import bibliography  # noqa: E402
 from app.search.bibliography import fusionar, por_palabras  # noqa: E402
-from app.search.router import conexion  # noqa: E402
+from app.db import conexion  # noqa: E402
 from app.tools.evaluate_search import SIN_ACIERTO, primera  # noqa: E402
 
 DIGEST = "a" * 64

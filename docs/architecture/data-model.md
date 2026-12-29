@@ -13,6 +13,7 @@
 | `chunks` | Texto, palabras para buscar, documento, sección y páginas | Existe |
 | `chunk_embeddings` | Vector de cada fragmento, modelo y su identificador | Existe |
 | `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
+| `case_embeddings` | Vector del texto clínico, sin el diagnóstico | Existe |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe, sin cargador |
 | `consultations` | Caso actual introducido por el médico | Propuesta |
 | `consultation_images` | Imágenes del caso actual | Propuesta |

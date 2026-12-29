@@ -25,7 +25,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 1.8 | Formato de caso y tablas de casos e imágenes | Código listo, con tests |
 | 1.9 | Conjunto de casos sintéticos variados | Listo: 18 casos, con tests; falta revisión de un oftalmólogo |
 | 1.10 | Cargador de casos con sus validaciones | Código listo, con tests; rechaza casos con imágenes |
-| 1.11 | Búsqueda de casos similares | Pendiente |
+| 1.11 | Búsqueda de casos similares | Código listo, con tests; pesos y umbral provisionales (ADR-0006) |
 
 **Se completa cuando:** ante un caso sintético, el sistema devuelve casos similares y fragmentos bibliográficos citados.
 
@@ -55,4 +55,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. Con 1.8 a 1.10 terminados, 1.11 requiere resolver antes D-03. En bibliografía faltan la revisión de lo marcado y la indexación de los libros.
+Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía faltan la revisión de lo marcado y la indexación de los libros.

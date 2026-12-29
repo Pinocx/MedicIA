@@ -9,7 +9,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Parte del objetivo | Estado |
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
-| Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
+| Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
 | Interfaz y revisión médica | Pendiente |
@@ -102,6 +102,17 @@ Invoke-RestMethod http://localhost:8000/bibliography/search -Method Post -Conten
 Cada resultado incluye documento, sección, páginas del PDF y el texto guardado; `GET /bibliography/chunks/{chunk_id}` abre la cita. Se omiten las referencias y los apartados administrativos. El orden no expresa probabilidad de enfermedad. Sin Ollama busca solo por palabras y lo avisa.
 
 Para medir la búsqueda: `docker compose exec api python -m app.tools.evaluate_search`.
+
+### Buscar casos similares
+Después de cargar o modificar casos, crea sus vectores:
+
+```powershell
+docker compose exec api python -m app.cases.similar
+```
+
+`POST /cases/similar` recibe un caso **sintético** y devuelve los casos anteriores parecidos, con su diagnóstico confirmado, coincidencias y diferencias, o avisa si no hay ninguno. No reconoce urgencias, y sus pesos son provisionales ([ADR-0006](docs/adr/0006-similitud-entre-casos.md)).
+
+Para medirla: `docker compose exec api python -m app.tools.evaluate_cases`.
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 

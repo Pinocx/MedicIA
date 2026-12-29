@@ -1,24 +1,14 @@
 import uuid
-from collections.abc import Iterator
 from typing import Annotated
 
-import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
 from ..config import get_settings
-from ..db import get_conn
+from ..db import Conexion
 from .bibliography import abrir, buscar
 
 router = APIRouter(prefix="/bibliography", tags=["bibliography"])
-
-
-def conexion() -> Iterator[psycopg.Connection]:
-    with get_conn(get_settings()) as conn:
-        yield conn
-
-
-Conexion = Annotated[psycopg.Connection, Depends(conexion)]
 
 
 class Consulta(BaseModel):
