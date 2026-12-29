@@ -6,7 +6,7 @@
 
 | Entidad | Contenido principal | Estado |
 |---|---|---|
-| `documents` | Origen, SHA-256, etapa, derechos y estado de datos personales | Existe |
+| `documents` | Origen, SHA-256, etapa, derechos, estado del OCR y estado de datos personales | Existe |
 | `pages` | Texto de cada página, documento, número de página y origen (original u OCR) | Existe |
 | `pii_findings` | Página y tipo de cada posible dato de paciente, sin el texto | Existe |
 | `sections` | Jerarquía de secciones, página y origen del título | Existe |

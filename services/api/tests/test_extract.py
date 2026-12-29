@@ -113,6 +113,17 @@ def test_guarda_documento_y_pagina_y_prefiere_el_ocr(db):
     assert pendientes(db, DERECHOS_CONFIRMADOS) == []
 
 
+def test_vuelve_a_extraer_si_el_ocr_llego_despues(db):
+    registrar(db, "a")
+    objetos = {("originals", "a.pdf"): pdf("poco")}
+    procesar(db, FakeMinio(objetos), S, pendientes(db, DERECHOS_CONFIRMADOS))
+    objetos["normalized", "a/ocr.pdf"] = pdf("texto completo")
+    db.execute("UPDATE ingest.documents SET ocr_status = 'done'")
+    procesar(db, FakeMinio(objetos), S, pendientes(db, DERECHOS_CONFIRMADOS))
+    assert paginas(db) == [("a", 1, "texto completo", "ocr")]
+    assert pendientes(db, DERECHOS_CONFIRMADOS) == []
+
+
 def test_forzar_reemplaza_sin_dejar_paginas_viejas(db):
     registrar(db, "a")
     procesar(db, FakeMinio({("originals", "a.pdf"): pdf("a1", "a2")}), S, pendientes(db, DERECHOS_CONFIRMADOS))

@@ -61,7 +61,10 @@ def pendientes(conn: psycopg.Connection, derechos: list[str], force: bool = Fals
     return conn.execute(
         "SELECT id, sha256, original_object_key, source_path FROM ingest.documents d "
         "WHERE rights_status = ANY(%s) AND stage <> 'rejected' AND source_kind <> 'clinical_record' "
-        "AND (%s OR NOT EXISTS (SELECT 1 FROM ingest.pages p WHERE p.document_id = d.id)) "
+        "AND (%s OR NOT EXISTS (SELECT 1 FROM ingest.pages p WHERE p.document_id = d.id) "
+        # El OCR llego despues de extraer: el texto guardado quedo viejo.
+        "OR (ocr_status = 'done' AND EXISTS (SELECT 1 FROM ingest.pages p "
+        "WHERE p.document_id = d.id AND p.text_source = 'original'))) "
         "ORDER BY source_path", (derechos, force)).fetchall()
 
 

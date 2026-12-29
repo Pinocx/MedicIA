@@ -10,8 +10,8 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 1.1 | Inventario de PDF y registro de originales | Código listo; faltan tests completos del registro |
-| 1.2 | OCR local de PDF sin capa de texto | Código listo; falta test |
+| 1.1 | Inventario de PDF y registro de originales | Código listo, con tests |
+| 1.2 | OCR local de PDF sin capa de texto | Código listo, con tests |
 | 1.3 | Extracción de texto por página | Código listo, con tests; las secciones se detectan en 1.5 |
 | 1.4 | Detección de datos personales | Código listo, con tests; falta la revisión manual de lo marcado |
 | 1.5 | División jerárquica en fragmentos | Código listo, con tests; sin marcadores ni encabezados conocidos no detecta secciones |

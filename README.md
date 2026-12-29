@@ -91,6 +91,8 @@ El paso 8 crea fragmentos de hasta 1200 caracteres que nunca mezclan secciones. 
 
 El paso 9 tarda unos 170 segundos por cada 100 fragmentos en un equipo sin GPU. Guarda por lotes: si se interrumpe, al repetirlo continúa. Solo acepta un Ollama local y la versión del modelo evaluada en el ADR-0005. Si Ollama no usa el puerto habitual, indícalo con `OLLAMA_URL` en `.env`.
 
+Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`; el estado del OCR está en `ingest.documents.ocr_status`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
+
 ### Buscar en la bibliografía
 En <http://localhost:8000/docs>, o desde PowerShell:
 
@@ -113,8 +115,6 @@ docker compose exec api python -m app.cases.similar
 `POST /cases/similar` recibe un caso **sintético** y devuelve los casos anteriores parecidos, con su diagnóstico confirmado, coincidencias y diferencias, o avisa si no hay ninguno. No reconoce urgencias, y sus pesos son provisionales ([ADR-0006](docs/adr/0006-similitud-entre-casos.md)).
 
 Para medirla: `docker compose exec api python -m app.tools.evaluate_cases`.
-
-Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 
 ## Reportes de casos publicados
 
@@ -148,7 +148,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, el registro, el OCR, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 
