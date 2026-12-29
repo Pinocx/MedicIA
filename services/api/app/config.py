@@ -3,6 +3,8 @@ from functools import lru_cache
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .embeddings import es_url_local
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
@@ -24,6 +26,15 @@ class Settings(BaseSettings):
     minio_secure: bool = False
     minio_bucket_originals: str = "originals"
     minio_bucket_normalized: str = "normalized"
+
+    ollama_url: str = "http://host.docker.internal:11434"
+
+    @field_validator("ollama_url")
+    @classmethod
+    def ollama_local(cls, v: str) -> str:
+        if not es_url_local(v):
+            raise ValueError("OLLAMA_URL debe apuntar a este equipo (ADR-0002, ADR-0005).")
+        return v
 
     @field_validator("clinical_data_mode")
     @classmethod

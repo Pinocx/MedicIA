@@ -280,7 +280,10 @@ def guardar(conn: psycopg.Connection, document_id, secs: list[Seccion], frags: l
         if not cur.execute("SELECT 1 FROM ingest.documents WHERE id = %s AND pii_status = 'clean' FOR UPDATE",
                            (document_id,)).fetchone():
             raise RuntimeError("el documento ya no esta limpio")
+        # Los fragmentos nuevos aun no tienen vectores.
         cur.execute("DELETE FROM ingest.sections WHERE document_id = %s", (document_id,))
+        cur.execute("UPDATE ingest.documents SET stage = 'normalized', updated_at = now() WHERE id = %s",
+                    (document_id,))
         cur.executemany(
             "INSERT INTO ingest.sections (id, document_id, ordinal, parent_id, level, title, page_number, origin) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
@@ -298,7 +301,7 @@ def procesar(conn: psycopg.Connection, client, s, derechos: list[str], force: bo
     total = {"documentos": 0, "fragmentos": 0, "con error": 0}
     docs = conn.execute(
         "SELECT id, sha256, original_object_key, source_path FROM ingest.documents d "
-        "WHERE stage = 'normalized' AND pii_status = 'clean' AND rights_status = ANY(%s) "
+        "WHERE stage IN ('normalized', 'indexed') AND pii_status = 'clean' AND rights_status = ANY(%s) "
         "AND (%s OR NOT EXISTS (SELECT 1 FROM ingest.chunks c WHERE c.document_id = d.id)) "
         "ORDER BY source_path", (derechos, force)).fetchall()
     conn.commit()

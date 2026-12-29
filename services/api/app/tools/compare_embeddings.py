@@ -11,56 +11,34 @@ Uso (dentro del contenedor, con Ollama en el equipo):
 """
 import argparse
 import json
-import math
 import random
 import re
 import statistics
 import tempfile
 import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 from ..config import get_settings
 from ..db import get_conn
+from ..embeddings import FORMATO_CONSULTA, MODELO, embed, es_url_local
 from ..ingest.chunk import clave, fragmentar, leer_marcadores, secciones
 from ..storage import get_client
 
-TAREA = "Given a clinical question, retrieve ophthalmology passages that answer it"
 # Formato que pide cada modelo para preguntas y documentos.
 MODELOS = {
     "bge-m3": ("{}", "{}"),
-    "qwen3-embedding:0.6b": (f"Instruct: {TAREA}\nQuery:{{}}", "{}"),
+    MODELO: (FORMATO_CONSULTA, "{}"),
     "nomic-embed-text-v2-moe": ("search_query: {}", "search_document: {}"),
 }
-LOCALES = {"localhost", "127.0.0.1", "host.docker.internal"}
 LOTE = 16
 
 
 def comprobar_local(url: str, modelos: list[str]) -> None:
     """La bibliografia no puede salir del equipo (ADR-0002)."""
-    if urllib.parse.urlsplit(url).hostname not in LOCALES:
+    if not es_url_local(url):
         raise SystemExit("La URL de Ollama debe ser local")
     if any("cloud" in m for m in modelos):
         raise SystemExit("Los modelos en la nube de Ollama no estan permitidos")
-
-
-def embed(url: str, modelo: str, textos: list[str]) -> list[list[float]]:
-    # truncate=False: un fragmento que no cabe debe dar error, no recortarse en silencio.
-    cuerpo = json.dumps({"model": modelo, "input": textos, "truncate": False, "keep_alive": "2m"}).encode()
-    req = urllib.request.Request(f"{url}/api/embed", cuerpo, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        vectores = json.load(r)["embeddings"]
-    if len(vectores) != len(textos):
-        raise RuntimeError("respuesta incompleta de Ollama")
-    return [normalizar(v) for v in vectores]
-
-
-def normalizar(v: list[float]) -> list[float]:
-    norma = math.sqrt(sum(x * x for x in v))
-    if not norma:
-        raise ValueError("vector nulo")
-    return [x / norma for x in v]
 
 
 def es_correcto(pregunta: dict, fragmento: dict) -> bool:

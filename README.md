@@ -8,7 +8,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 
 | Parte del objetivo | Estado |
 |---|---|
-| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, y fragmentos con sección y página; falta indexarlo y buscar |
+| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, y vectores locales; falta buscar |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
@@ -19,6 +19,12 @@ La infraestructura local ya incluye una API FastAPI con endpoints de salud, Post
 ## Requisitos
 
 Docker Desktop con Docker Compose. La imagen de la API incluye Python 3.12, Tesseract y OCRmyPDF.
+
+Para los vectores hace falta además [Ollama](https://ollama.com) en el mismo equipo y el modelo del ADR-0005:
+
+```powershell
+ollama pull qwen3-embedding:0.6b
+```
 
 ## Arranque local
 
@@ -71,13 +77,19 @@ docker compose exec api python -m app.ingest.pii_scan
 # 8. Dividir en secciones y fragmentos los documentos limpios
 docker compose exec api python -m app.ingest.chunk --dry-run
 docker compose exec api python -m app.ingest.chunk
+
+# 9. Crear los vectores con Ollama
+docker compose exec api python -m app.ingest.embed --dry-run
+docker compose exec api python -m app.ingest.embed
 ```
 
-La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos. Los pasos 7 y 8 usan los mismos criterios.
+La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos. Los pasos 7, 8 y 9 usan los mismos criterios.
 
 El paso 7 marca cada documento `clean` o `flagged` y guarda página y tipo en `ingest.pii_findings`, nunca el texto. Admite los datos de autores y editoriales; marca los que parecen de un paciente, incluida la fecha exacta de una consulta. La base impide indexar lo que no esté `clean`. Son reglas: `clean` no garantiza que no haya datos personales, no se analizan las imágenes de los PDF y todavía no hay forma de aprobar a mano un documento marcado.
 
 El paso 8 crea fragmentos de hasta 1200 caracteres que nunca mezclan secciones. Las secciones salen de los marcadores del PDF o, si no sirven, de encabezados habituales de artículos; sin ninguno de los dos, los fragmentos quedan en la raíz del documento. Volver a extraer el texto borra los fragmentos, que se crean de nuevo con este paso.
+
+El paso 9 tarda unos 170 segundos por cada 100 fragmentos en un equipo sin GPU. Guarda por lotes: si se interrumpe, al repetirlo continúa. Solo acepta un Ollama local y la versión del modelo evaluada en el ADR-0005. Si Ollama no usa el puerto habitual, indícalo con `OLLAMA_URL` en `.env`.
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 
@@ -113,7 +125,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto, la comparación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 

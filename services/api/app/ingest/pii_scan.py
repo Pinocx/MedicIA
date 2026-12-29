@@ -21,9 +21,8 @@ from .extract import DERECHOS_CONFIRMADOS
 def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
             dry_run: bool = False) -> dict[str, int]:
     total = {"clean": 0, "flagged": 0}
-    # 'indexed' queda fuera: marcarlo exige retirarlo antes del indice.
     docs = conn.execute(
-        "SELECT id, source_path FROM ingest.documents WHERE stage = 'normalized' "
+        "SELECT id, source_path FROM ingest.documents WHERE stage IN ('normalized', 'indexed') "
         "AND rights_status = ANY(%s) AND (%s OR pii_status = 'pending') ORDER BY source_path",
         (derechos, force)).fetchall()
     conn.commit()
@@ -43,10 +42,11 @@ def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
                 with conn.cursor() as cur:
                     cur.executemany("INSERT INTO ingest.pii_findings (document_id, page_number, kind) "
                                     "VALUES (%s, %s, %s)", [(document_id, n, k) for n, k in hallazgos])
-                conn.execute("UPDATE ingest.documents SET pii_status = %s, updated_at = now() WHERE id = %s",
-                             (estado, document_id))
+                conn.execute("UPDATE ingest.documents SET pii_status = %s, "
+                             "stage = CASE WHEN %s THEN 'normalized' ELSE stage END, updated_at = now() WHERE id = %s",
+                             (estado, bool(hallazgos), document_id))
                 if hallazgos:
-                    # Los fragmentos se borran en cascada: no deben quedar listos para indexar.
+                    # Fragmentos y vectores se borran en cascada: no deben quedar listos para indexar.
                     conn.execute("DELETE FROM ingest.sections WHERE document_id = %s", (document_id,))
         total[estado] += 1
         detalle = ", ".join(f"pag. {n} {k}" for n, k in hallazgos)

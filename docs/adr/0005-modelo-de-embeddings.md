@@ -1,8 +1,8 @@
 # ADR-0005: Modelo y dimensión de embeddings
 
-- Estado: Propuesto
+- Estado: Aceptado
 - Fecha: 2026-12-29
-- Resuelve, si se acepta: D-01
+- Resuelve: D-01
 
 ## Contexto
 La búsqueda por significado (MIA-06, MIA-07 y MIA-11) necesita un modelo local, gratuito,
@@ -30,7 +30,7 @@ en inglés y 20 sobre un libro en español. Total: 1133 fragmentos.
 `qwen3.8:27b`, ya instalado, no se comparó: es un modelo de conversación e imágenes, y
 Ollama no le declara la función de embeddings.
 
-## Decisión propuesta
+## Decisión
 1. Usar `qwen3-embedding:0.6b` con 1024 dimensiones, servido por Ollama en el equipo.
 2. Las preguntas llevan la instrucción del modelo (`Instruct: ...\nQuery:...`); los fragmentos, no.
 3. Guardar con cada vector el modelo y su identificador (`ac6da0dfba84`), y no mezclar
@@ -58,7 +58,7 @@ pregunta es aceptable, y la indexación completa se hace una sola vez, por parte
 
 ## Consecuencias
 - Ollama pasa a ser un requisito del proyecto. Funciona sin red una vez descargado el modelo.
-- MIA-06 crea la columna de 1024 dimensiones en una migración nueva.
+- MIA-06 guarda los vectores de 1024 dimensiones en `ingest.chunk_embeddings`.
 - Conviene repetir la prueba al ampliar las preguntas o antes de cambiar de modelo.
 
 ## Repetir la prueba
