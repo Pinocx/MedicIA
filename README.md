@@ -113,7 +113,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto, la comparación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 

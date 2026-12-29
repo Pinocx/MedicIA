@@ -15,7 +15,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 1.3 | Extracción de texto por página | Código listo, con tests; las secciones se detectan en 1.5 |
 | 1.4 | Detección de datos personales | Código listo, con tests; falta la revisión manual de lo marcado |
 | 1.5 | División jerárquica en fragmentos | Código listo, con tests; sin marcadores ni encabezados conocidos no detecta secciones |
-| 1.6 | Embeddings locales e indexación | Pendiente; requiere ADR de modelo y dimensión |
+| 1.6 | Embeddings locales e indexación | Pendiente; ADR-0005 propuesto, sin aceptar |
 | 1.7 | Búsqueda híbrida con citas | Pendiente |
 
 ### B. Casos anteriores

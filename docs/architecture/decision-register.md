@@ -4,7 +4,7 @@ Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 
 | ID | Decisión | Bloquea | Qué hace falta |
 |---|---|---|---|
-| D-01 | Modelo y dimensión de embeddings | MIA-06, MIA-11 | Prueba local en español e inglés, sin GPU dedicada |
+| D-01 | Modelo y dimensión de embeddings | MIA-06, MIA-11 | Prueba hecha; ADR-0005 propone `qwen3-embedding:0.6b` y espera aprobación |
 | D-02 | Origen de las imágenes de prueba | MIA-14, MIA-15 | Elegir entre imágenes sintéticas y conjuntos públicos. Estos últimos proceden de pacientes: exigen revisar licencia y modificar ADR-0002 |
 | D-03 | Peso de datos clínicos y texto en la similitud | MIA-11 | Evaluación con casos sintéticos y criterio de un oftalmólogo |
 | D-04 | Primer modelo multimodal | MIA-12, MIA-15 | Costo, condiciones de uso y calidad |
