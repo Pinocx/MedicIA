@@ -7,10 +7,10 @@
 | Componente | Función | Estado |
 |---|---|---|
 | API FastAPI | Punto de entrada único | Solo endpoints de salud |
-| PostgreSQL + pgvector | Documentos, casos, fragmentos, vectores y revisiones | Solo tabla de documentos |
+| PostgreSQL + pgvector | Documentos, casos, fragmentos, vectores y revisiones | Documentos, páginas, casos e imágenes de casos |
 | MinIO | PDF, OCR e imágenes | Buckets para originales y normalizados |
-| Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta OCR |
-| Ingesta de casos | Validar y cargar casos anteriores e imágenes | Pendiente |
+| Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta texto por página |
+| Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Pendiente |
 | Gateway de IA | Proveedores, política de datos y registro | Pendiente |
 | Asistente | Reunir el contexto y generar diferenciales | Pendiente |

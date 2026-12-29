@@ -10,7 +10,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 |---|---|---|---|---|
 | MIA-01 | Tests de registro y OCR | 1.1, 1.2 | RF-14 | Cubren duplicados, clasificación y errores |
 | MIA-02 | Estado del OCR en la base (la migración de `doc_profile` ya está hecha) | 1.2 | RF-14 | La base refleja qué documentos tienen OCR |
-| MIA-03 | Extracción de texto | 1.3 | RF-15 | Cada texto conserva documento y página |
+| MIA-03 | **Hecha.** Extracción de texto | 1.3 | RF-15 | Cada texto conserva documento y página |
 | MIA-04 | Detección de datos personales | 1.4 | RF-03, RF-09 | Detecta el ejemplo de `pii_negative_tests/`; lo dudoso no se indexa |
 | MIA-05 | División jerárquica | 1.5 | RF-15 | Cada fragmento conoce su sección y página |
 | MIA-06 | Embeddings locales | 1.6 | RF-14 | ADR aprobado; funciona sin red |

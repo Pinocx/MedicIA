@@ -12,7 +12,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 |---|---|---|
 | 1.1 | Inventario de PDF y registro de originales | Código listo; faltan tests completos del registro |
 | 1.2 | OCR local de PDF sin capa de texto | Código listo; falta test |
-| 1.3 | Extracción de texto por página y sección | Pendiente |
+| 1.3 | Extracción de texto por página | Código listo, con tests; las secciones se detectan en 1.5 |
 | 1.4 | Detección de datos personales | Pendiente en bibliografía; las reglas ya se usan con los casos |
 | 1.5 | División jerárquica en fragmentos | Pendiente |
 | 1.6 | Embeddings locales e indexación | Pendiente; requiere ADR de modelo y dimensión |
@@ -55,4 +55,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. Con 1.8 a 1.10 terminados, 1.11 requiere resolver antes D-01 y D-03. Se puede avanzar con 1.3 y 1.4 sin decisiones previas.
+Los bloques A y B pueden avanzar en paralelo. Con 1.8 a 1.10 terminados, 1.11 requiere resolver antes D-01 y D-03. Se puede avanzar con 1.4 y 1.5 sin decisiones previas.
