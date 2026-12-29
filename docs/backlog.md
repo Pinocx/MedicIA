@@ -33,7 +33,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | MIA-13 | **Hecha.** Política de datos del gateway | 2.1 | RF-22 | Lo no permitido se bloquea y se registra |
 | MIA-14 | Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
 | MIA-15 | Hallazgos descriptivos de imágenes | 2.3 | RF-06, RF-07 | Se abstiene con imágenes no aptas |
-| MIA-23 | Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
+| MIA-23 | **Hecha, sin modelos reales** (ADR-0008 sin aceptar). Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
 | MIA-24 | Adaptador de FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |
 | MIA-25 | Modelo para OCT | 2.3.3 | RF-04, RF-06 | D-09 resuelta; evaluado con separación por paciente |
 | MIA-16 | Diagnósticos diferenciales | 2.4 | RF-16 a RF-20 | Cada hipótesis incluye evidencia a favor y en contra |

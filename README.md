@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | Pendiente; factibilidad comprobada y primer modelo propuesto ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | Base común para modelos, solo con uno simulado; faltan la carga de imágenes y un modelo real ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Pendiente |
 | Interfaz y revisión médica | Pendiente |
@@ -125,6 +125,14 @@ Para comprobarlo con un caso sintético y un modelo instalado:
 ```powershell
 docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 ```
+
+## Modelos de imagen
+`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. **Todavía no hay ningún modelo real integrado**: solo uno simulado, que no analiza la imagen, y no hay endpoint. Se configura en `.env`:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `VISION_MODELS` | vacío | Modelos habilitados, separados por comas y por orden de preferencia |
+| `VISION_MODE` | `comercial` | `comercial` excluye los modelos simulados y los que no tengan derechos comerciales verificados; `investigacion` permite además comparar varios |
 
 ## Reportes de casos publicados
 

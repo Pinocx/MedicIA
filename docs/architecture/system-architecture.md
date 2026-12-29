@@ -13,7 +13,7 @@
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
 | Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
-| Modelos de imagen | Registro, orquestador y adaptadores | Pendiente (ADR-0008, propuesto) |
+| Modelos de imagen | Registro, orquestador y adaptadores | Existe la base, solo con un adaptador simulado (ADR-0008, propuesto) |
 | Asistente | Reunir el contexto y generar diferenciales | Pendiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 

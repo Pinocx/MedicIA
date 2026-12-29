@@ -1,6 +1,6 @@
 # ADR-0008: Modelos de imagen y uso comercial previsto
 
-- Estado: Propuesto
+- Estado: Propuesto. La base común ya está programada, sin ningún modelo real
 - Fecha: 2026-12-29
 - Relacionado con: D-02 y D-04, que siguen abiertas; ADR-0002 y ADR-0007
 

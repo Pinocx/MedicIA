@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,9 @@ class Settings(BaseSettings):
     ollama_url: str = "http://host.docker.internal:11434"
     ai_provider: str = "ollama"
     ai_model: str = "qwen3.8:27b"  # provisional (ADR-0007, D-04)
+    # Modelos de imagen (ADR-0008): ids de app/vision/registry.json, por orden de preferencia.
+    vision_models: str = ""
+    vision_mode: Literal["comercial", "investigacion"] = "comercial"
 
     @field_validator("ollama_url")
     @classmethod

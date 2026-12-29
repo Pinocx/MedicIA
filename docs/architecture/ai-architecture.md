@@ -1,6 +1,6 @@
 # Arquitectura de IA
 
-> Existen las dos búsquedas (secciones 1 y 2) y el gateway con su política. El resto es diseño pendiente.
+> Existen las dos búsquedas (secciones 1 y 2), el gateway con su política y la base para los modelos de imagen, sin ningún modelo real. El resto es diseño pendiente.
 
 Hay cuatro funciones distintas, que se prueban por separado.
 
@@ -38,6 +38,8 @@ orquestador  <--- registro de modelos (modalidades, tareas, licencia, versión)
         v
 un adaptador por modelo ---> contrato único de salida ---> registro de la ejecución
 ```
+
+Está en `app/vision/`; el registro es `app/vision/registry.json`.
 
 - El orquestador elige por configuración entre los modelos compatibles, disponibles y con licencia válida.
 - Ejecuta de a uno; si un modelo falla, los demás continúan. No repite una inferencia ya hecha.

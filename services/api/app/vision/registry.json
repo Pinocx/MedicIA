@@ -1,0 +1,405 @@
+[
+  {
+    "id": "simulado",
+    "familia": "simulado",
+    "version": "1",
+    "estado": "disponible",
+    "simulado": true,
+    "modalidades": [
+      "fondo_de_ojo",
+      "oct"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      },
+      {
+        "tipo": "similitud"
+      },
+      {
+        "tipo": "clasificacion",
+        "objetivo": "prueba"
+      }
+    ],
+    "checkpoint": null,
+    "framework": "ninguno",
+    "dependencias": [],
+    "hardware": "Cualquiera",
+    "licencias": {
+      "codigo": {
+        "estado": "no_aplica"
+      },
+      "pesos": {
+        "estado": "no_aplica"
+      },
+      "pesos_ajustados": {
+        "estado": "no_aplica"
+      },
+      "datos_entrenamiento": {
+        "estado": "no_aplica"
+      },
+      "datos_evaluacion": {
+        "estado": "no_aplica"
+      },
+      "dependencias": {
+        "estado": "no_aplica"
+      }
+    },
+    "uso_comercial": "sin_verificar",
+    "nivel_validacion": "investigacion",
+    "notas": "Solo para probar el circuito: no analiza la imagen."
+  },
+  {
+    "id": "flair",
+    "familia": "FLAIR",
+    "version": "sin fijar",
+    "estado": "no_integrado",
+    "simulado": false,
+    "modalidades": [
+      "fondo_de_ojo"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      },
+      {
+        "tipo": "similitud"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://huggingface.co/jusiro2/FLAIR"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch",
+      "torchvision",
+      "transformers"
+    ],
+    "hardware": "CPU: 1,2 s y 1,0 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "Apache 2.0",
+        "url": "https://github.com/jusiro/FLAIR"
+      },
+      "pesos": {
+        "estado": "revisada",
+        "licencia": "Apache 2.0",
+        "url": "https://huggingface.co/jusiro2/FLAIR"
+      },
+      "pesos_ajustados": {
+        "estado": "no_aplica"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "sin_verificar",
+    "nivel_validacion": "investigacion",
+    "notas": "Primer candidato (ADR-0008). Espera D-02, D-08 y permiso de descarga."
+  },
+  {
+    "id": "dinov2-base",
+    "familia": "DINOv2",
+    "version": "sin fijar",
+    "estado": "no_integrado",
+    "simulado": false,
+    "modalidades": [
+      "fondo_de_ojo",
+      "oct"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://huggingface.co/facebook/dinov2-base"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch",
+      "timm"
+    ],
+    "hardware": "CPU: 0,9 s y 0,8 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "sin_revisar"
+      },
+      "pesos": {
+        "estado": "revisada",
+        "licencia": "Apache 2.0",
+        "url": "https://huggingface.co/facebook/dinov2-base"
+      },
+      "pesos_ajustados": {
+        "estado": "no_aplica"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "sin_verificar",
+    "nivel_validacion": "investigacion",
+    "notas": "Modelo general, no de retina. Base posible para OCT; necesita un clasificador entrenado (D-09)."
+  },
+  {
+    "id": "retfound-cfp",
+    "familia": "RETFound",
+    "version": "sin fijar",
+    "estado": "bloqueado",
+    "simulado": false,
+    "modalidades": [
+      "fondo_de_ojo"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureCFP"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch",
+      "timm"
+    ],
+    "hardware": "CPU: 1,8 s y 1,6 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/rmaphoh/RETFound"
+      },
+      "pesos": {
+        "estado": "sin_revisar"
+      },
+      "pesos_ajustados": {
+        "estado": "sin_revisar"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "prohibido",
+    "nivel_validacion": "investigacion",
+    "notas": "Requiere autorizacion escrita. Sus pesos piden cuenta y formulario."
+  },
+  {
+    "id": "retfound-oct",
+    "familia": "RETFound",
+    "version": "sin fijar",
+    "estado": "bloqueado",
+    "simulado": false,
+    "modalidades": [
+      "oct"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureOCT"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch",
+      "timm"
+    ],
+    "hardware": "CPU: 1,8 s y 1,6 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/rmaphoh/RETFound"
+      },
+      "pesos": {
+        "estado": "sin_revisar"
+      },
+      "pesos_ajustados": {
+        "estado": "sin_revisar"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "prohibido",
+    "nivel_validacion": "investigacion",
+    "notas": "Checkpoint distinto del de fondo de ojo. Requiere autorizacion escrita."
+  },
+  {
+    "id": "visionfm-fundus",
+    "familia": "VisionFM",
+    "version": "sin fijar",
+    "estado": "bloqueado",
+    "simulado": false,
+    "modalidades": [
+      "fondo_de_ojo"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://github.com/ABILab-CUHK/VisionFM"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch"
+    ],
+    "hardware": "CPU: 0,5 s y 0,8 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/ABILab-CUHK/VisionFM"
+      },
+      "pesos": {
+        "estado": "sin_revisar"
+      },
+      "pesos_ajustados": {
+        "estado": "sin_revisar"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "prohibido",
+    "nivel_validacion": "investigacion",
+    "notas": "Un codificador por modalidad. Requiere autorizacion escrita."
+  },
+  {
+    "id": "visionfm-oct",
+    "familia": "VisionFM",
+    "version": "sin fijar",
+    "estado": "bloqueado",
+    "simulado": false,
+    "modalidades": [
+      "oct"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://github.com/ABILab-CUHK/VisionFM"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch"
+    ],
+    "hardware": "CPU: 0,5 s y 0,8 GB, medido con pesos al azar",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/ABILab-CUHK/VisionFM"
+      },
+      "pesos": {
+        "estado": "sin_revisar"
+      },
+      "pesos_ajustados": {
+        "estado": "sin_revisar"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "prohibido",
+    "nivel_validacion": "investigacion",
+    "notas": "Un codificador por modalidad. Requiere autorizacion escrita."
+  },
+  {
+    "id": "ret-clip",
+    "familia": "RET-CLIP",
+    "version": "sin fijar",
+    "estado": "descartado",
+    "simulado": false,
+    "modalidades": [
+      "fondo_de_ojo"
+    ],
+    "tareas": [
+      {
+        "tipo": "caracteristicas"
+      },
+      {
+        "tipo": "similitud"
+      }
+    ],
+    "checkpoint": {
+      "ubicacion": "https://github.com/sStonemason/RET-CLIP"
+    },
+    "framework": "PyTorch",
+    "dependencias": [
+      "torch",
+      "transformers"
+    ],
+    "hardware": "Sin medir",
+    "licencias": {
+      "codigo": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/sStonemason/RET-CLIP"
+      },
+      "pesos": {
+        "estado": "revisada",
+        "licencia": "CC BY-NC 4.0",
+        "url": "https://github.com/sStonemason/RET-CLIP"
+      },
+      "pesos_ajustados": {
+        "estado": "no_aplica"
+      },
+      "datos_entrenamiento": {
+        "estado": "sin_revisar"
+      },
+      "datos_evaluacion": {
+        "estado": "sin_revisar"
+      },
+      "dependencias": {
+        "estado": "sin_revisar"
+      }
+    },
+    "uso_comercial": "prohibido",
+    "nivel_validacion": "investigacion",
+    "notas": "Trabaja con texto en chino."
+  }
+]
