@@ -8,7 +8,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 
 | Parte del objetivo | Estado |
 |---|---|
-| Bibliografía | Inventario, registro, OCR y texto por página; falta dividirlo, indexarlo y buscar |
+| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes; falta dividirlo, indexarlo y buscar |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
@@ -63,9 +63,15 @@ docker compose exec api python -m app.ingest.ocr --jobs 4
 # 6. Extraer el texto de cada página hacia ingest.pages
 docker compose exec api python -m app.ingest.extract --dry-run
 docker compose exec api python -m app.ingest.extract
+
+# 7. Buscar datos de pacientes en el texto
+docker compose exec api python -m app.ingest.pii_scan --dry-run
+docker compose exec api python -m app.ingest.pii_scan
 ```
 
-La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos.
+La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos. El paso 7 usa los mismos criterios.
+
+El paso 7 marca cada documento `clean` o `flagged` y guarda página y tipo en `ingest.pii_findings`, nunca el texto. Admite los datos de autores y editoriales; marca los que parecen de un paciente, incluida la fecha exacta de una consulta. La base impide indexar lo que no esté `clean`. Son reglas: `clean` no garantiza que no haya datos personales, no se analizan las imágenes de los PDF y todavía no hay forma de aprobar a mano un documento marcado.
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 

@@ -1,6 +1,6 @@
 # Modelo de datos
 
-> Existen `ingest.documents`, `ingest.pages`, `clinical.cases` y `clinical.case_images`, definidas en `services/api/app/migrations/`. Lo demás es una propuesta que se concretará en MIA-05 y en la Etapa 02.
+> Existen `ingest.documents`, `ingest.pages`, `ingest.pii_findings`, `clinical.cases` y `clinical.case_images`, definidas en `services/api/app/migrations/`. Lo demás es una propuesta que se concretará en MIA-05 y en la Etapa 02.
 
 ## Entidades
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | `documents` | Origen, SHA-256, etapa, derechos y estado de datos personales | Existe |
 | `pages` | Texto de cada página, documento, número de página y origen (original u OCR) | Existe |
+| `pii_findings` | Página y tipo de cada posible dato de paciente, sin el texto | Existe |
 | `chunks` | Texto, documento, sección, página y vector | Propuesta |
 | `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe, sin cargador |
