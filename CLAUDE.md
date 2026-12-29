@@ -28,6 +28,7 @@ Ante una contradicción, avisar; no elegir en silencio.
      Enviar texto a APIs externas requiere cambiar el flag y dejarlo en un ADR.
    - El registro asigna `rights_status=personal_use` por defecto según `source_rules.json`;
      esto no verifica derechos. Confirmarlos antes de procesar o compartir cada fuente.
+   - Los reportes de casos publicados son bibliografía, no casos propios (ADR-0004).
    - No pegar fragmentos largos de bibliografía en chats; usar los sintéticos de `data/synthetic/`.
 
 ## Otras restricciones
@@ -39,7 +40,8 @@ Ante una contradicción, avisar; no elegir en silencio.
 
 ## Estado actual
 Implementado: inventario PDF -> registro del original por SHA-256 en MinIO/PostgreSQL -> OCR local opcional hacia MinIO `normalized/`.
-Pendiente: extracción de texto, detección de datos personales, fragmentos, embeddings, indexación, casos anteriores, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
+También: descarga de reportes de casos con licencia abierta, migraciones y formato y tablas de casos (`clinical.cases`), aún sin cargador.
+Pendiente: extracción de texto, detección de datos personales, fragmentos, embeddings, indexación, carga y búsqueda de casos, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
 
 ## Estilo de trabajo
 - Responder en español.
@@ -47,5 +49,5 @@ Pendiente: extracción de texto, detección de datos personales, fragmentos, emb
 - Cambios mínimos y explicados; no reescribir archivos que no hacen falta.
 - Secretos solo en `.env` (nunca en el código ni en `.env.example`).
 - Cada endpoint o módulo nuevo trae su test básico.
-- Todo cambio de esquema incluye una migración para bases existentes.
+- Todo cambio de esquema va en una migración nueva en `services/api/app/migrations/`; no editar las ya aplicadas.
 - Si falta información, preguntar una sola cosa antes de asumir.

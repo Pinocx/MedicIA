@@ -16,3 +16,4 @@ Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 - ADR-0001: MVP en Python/FastAPI.
 - ADR-0002: clasificación de datos.
 - ADR-0003: alcance único en oftalmología.
+- ADR-0004: reportes de casos publicados como bibliografía.

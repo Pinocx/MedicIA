@@ -9,7 +9,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Parte del objetivo | Estado |
 |---|---|
 | Bibliografía | Inventario, registro y OCR de PDF; falta extraer el texto, indexarlo y buscar |
-| Casos anteriores | Un ejemplo sintético; faltan el cargador y la búsqueda de casos similares |
+| Casos anteriores | Formato y tablas listos, con un ejemplo sintético; faltan más casos, el cargador y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
 | Interfaz y revisión médica | Pendiente |
@@ -63,23 +63,28 @@ docker compose exec api python -m app.ingest.ocr --jobs 4
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 
-### Si la base se creó antes de añadir `doc_profile`
+## Reportes de casos publicados
 
-`db/init/` solo se ejecuta con una base vacía. Actualiza una base existente sin perder datos:
+Descarga de PubMed Central reportes de casos oftalmológicos con licencia CC BY o CC0:
 
 ```powershell
-docker compose exec postgres psql -U medic -d medic_ia -c "ALTER TABLE ingest.documents ADD COLUMN IF NOT EXISTS doc_profile text NOT NULL DEFAULT 'textbook' CHECK (doc_profile IN ('textbook','chapter','guideline','slides','atlas','formulary'));"
+docker compose exec api python -m app.tools.fetch_case_reports --dry-run
+docker compose exec api python -m app.tools.fetch_case_reports --per-condition 5
 ```
+
+Los PDF quedan en `data/incoming_originals/Diagnostics/`, con su cita y licencia en `manifest.csv`. Después se ejecuta la ingesta anterior desde el paso 1. Se tratan como bibliografía (ADR-0004).
+
+## Migraciones
+
+El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker compose up`, también en bases existentes y sin borrar datos. Las migraciones están en `services/api/app/migrations/`. Una migración ya aplicada no se edita: se crea otra.
 
 ## Tests
 
 ```powershell
-Set-Location services/api
-python -m pip install -r requirements-dev.txt
-python -m pytest
+docker compose --profile test run --rm --build test
 ```
 
-Solo cubren la salud de la API; faltan los del registro y el OCR.
+Cubren la salud de la API, las migraciones, el formato de los casos y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 

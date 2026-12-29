@@ -9,7 +9,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | ID | Historia | Paso | Requisitos | Se acepta cuando |
 |---|---|---|---|---|
 | MIA-01 | Tests de registro y OCR | 1.1, 1.2 | RF-14 | Cubren duplicados, clasificación y errores |
-| MIA-02 | Migración de `doc_profile` y estado del OCR | 1.1, 1.2 | RF-14 | Una base existente se actualiza sin perder datos y refleja qué documentos tienen OCR |
+| MIA-02 | Estado del OCR en la base (la migración de `doc_profile` ya está hecha) | 1.2 | RF-14 | La base refleja qué documentos tienen OCR |
 | MIA-03 | Extracción de texto | 1.3 | RF-15 | Cada texto conserva documento y página |
 | MIA-04 | Detección de datos personales | 1.4 | RF-03, RF-09 | Detecta el ejemplo de `pii_negative_tests/`; lo dudoso no se indexa |
 | MIA-05 | División jerárquica | 1.5 | RF-15 | Cada fragmento conoce su sección y página |
@@ -20,7 +20,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 
 | ID | Historia | Paso | Requisitos | Se acepta cuando |
 |---|---|---|---|---|
-| MIA-08 | Formato y tablas de casos e imágenes | 1.8 | RF-01, RF-05, RF-08 | El ejemplo existente es válido; la base impide casos no sintéticos |
+| MIA-08 | **Hecha.** Formato y tablas de casos e imágenes | 1.8 | RF-01, RF-05, RF-08 | El ejemplo existente es válido; la base impide casos no sintéticos |
 | MIA-09 | Casos sintéticos variados | 1.9 | RF-08 | Cubren las tres condiciones iniciales, casos normales y casos dudosos |
 | MIA-10 | Cargador de casos | 1.10 | RF-08, RF-09 | Rechaza casos sin diagnóstico confirmado, no sintéticos o con datos personales |
 | MIA-11 | Búsqueda de casos similares | 1.11 | RF-10 a RF-13 | Devuelve coincidencias y diferencias; avisa si no hay casos similares |

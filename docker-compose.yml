@@ -51,8 +51,26 @@ services:
       "
     restart: "no"
 
+  migrate:
+    build:
+      context: ./services/api
+      target: runtime
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./services/api/app:/srv/app:ro
+    command: python -m app.migrate
+    restart: "no"
+
   api:
-    build: ./services/api
+    build:
+      context: ./services/api
+      target: runtime
     restart: unless-stopped
     env_file: .env
     environment:
@@ -64,15 +82,36 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./services/api/app:/srv/app
       - ./data:/data:ro
-      - ./reports:/reports      
+      # Unica carpeta de datos con escritura: la usa fetch_case_reports.
+      - ./data/incoming_originals/Diagnostics:/data/incoming_originals/Diagnostics
+      - ./reports:/reports
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # docker compose --profile test run --rm --build test
+  # Crea y borra su propia base de datos temporal; no toca medic_ia.
+  test:
+    profiles: ["test"]
+    build:
+      context: ./services/api
+      target: test
+    environment:
+      TEST_POSTGRES_HOST: postgres
+      TEST_POSTGRES_USER: ${POSTGRES_USER}
+      TEST_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TEST_DATA_DIR: /data/synthetic
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./data/synthetic:/data/synthetic:ro
 
 volumes:
   pgdata:
   miniodata:
-  

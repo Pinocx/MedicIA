@@ -5,6 +5,7 @@ Uso (dentro del contenedor):
     python -m app.ingest.register
 """
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -27,6 +28,15 @@ def classify(rel_path: str, cfg: dict) -> dict:
     return result
 
 
+def load_open_access(root: Path) -> set[str]:
+    """SHA-256 de los PDF cuya licencia abierta comprobo fetch_case_reports."""
+    manifest = root / "Diagnostics" / "manifest.csv"
+    if not manifest.exists():
+        return set()
+    with manifest.open(encoding="utf-8-sig", newline="") as f:
+        return {r["sha256"] for r in csv.DictReader(f) if r["licencia"] in {"CC BY", "CC0"}}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/data/incoming_originals")
@@ -39,6 +49,7 @@ def main() -> None:
     pdfs = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".pdf")
     print(f"{len(pdfs)} PDFs en {root}{'  [DRY RUN]' if args.dry_run else ''}\n")
 
+    open_access = load_open_access(root)
     client = get_client(s, fast=False)
     new = existing = failed = 0
 
@@ -48,6 +59,8 @@ def main() -> None:
             try:
                 digest = sha256_of(p)
                 meta = classify(rel, cfg)
+                if digest in open_access:
+                    meta["rights_status"] = "open_access"
                 with conn.cursor() as cur:
                     cur.execute("SELECT 1 FROM ingest.documents WHERE sha256 = %s", (digest,))
                     is_known = cur.fetchone() is not None

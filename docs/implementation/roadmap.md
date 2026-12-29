@@ -10,7 +10,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 1.1 | Inventario de PDF y registro de originales | Código listo; falta test del registro |
+| 1.1 | Inventario de PDF y registro de originales | Código listo; faltan tests completos del registro |
 | 1.2 | OCR local de PDF sin capa de texto | Código listo; falta test |
 | 1.3 | Extracción de texto por página y sección | Pendiente |
 | 1.4 | Detección de datos personales | Pendiente |
@@ -22,7 +22,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 1.8 | Formato de caso y tablas de casos e imágenes | Pendiente; existe un JSON sintético de ejemplo |
+| 1.8 | Formato de caso y tablas de casos e imágenes | Código listo, con tests |
 | 1.9 | Conjunto de casos sintéticos variados | Pendiente; hoy hay uno |
 | 1.10 | Cargador de casos con sus validaciones | Pendiente |
 | 1.11 | Búsqueda de casos similares | Pendiente |
@@ -55,4 +55,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. Se recomienda hacer 1.8 y 1.9 cuanto antes, porque los casos anteriores son la parte del objetivo con menos avance.
+Los bloques A y B pueden avanzar en paralelo. Con 1.8 terminado, se recomienda seguir con 1.9 y 1.10, porque los casos anteriores son la parte del objetivo con menos avance.

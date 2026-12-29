@@ -1,6 +1,7 @@
-﻿{
+{
   "default": {"source_kind": "bibliography", "rights_status": "personal_use", "doc_profile": "textbook"},
   "rules": [
+    {"match": "Diagnostics/", "doc_profile": "case_report", "rights_status": "unreviewed"},
     {"match": "PNUME", "source_kind": "formulary", "doc_profile": "formulary"},
     {"match": "PIIS0161642025", "doc_profile": "guideline"},
     {"match": "Subspecialty Day", "doc_profile": "slides"},

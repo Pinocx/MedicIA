@@ -22,7 +22,7 @@ Los datos que falten se dejan vacíos. Nunca se deducen.
 - Indicador de caso sintético.
 - Plan y evolución, si se conocen.
 
-El ejemplo actual es `data/synthetic/casos/CASO-SYN-0001.json`. Aún no incluye la forma de confirmación ni imágenes; se completará en MIA-08.
+El formato exacto está en `services/api/app/cases/schema.py`, y el ejemplo en `data/synthetic/casos/CASO-SYN-0001.json`. El ejemplo no incluye imágenes: su origen es la decisión abierta D-02.
 
 ## Imágenes
 1. Fotografía de fondo de ojo: primera modalidad.
