@@ -1,0 +1,111 @@
+[
+  {
+    "id": "te-01",
+    "idioma_fuente": "en",
+    "pregunta": "Providencia stuartii",
+    "fuentes": [
+      "PMC4987548"
+    ],
+    "respuesta": "stuartii"
+  },
+  {
+    "id": "te-02",
+    "idioma_fuente": "en",
+    "pregunta": "mutación ABHD12",
+    "fuentes": [
+      "PMC10870802"
+    ],
+    "respuesta": "ABHD12"
+  },
+  {
+    "id": "te-03",
+    "idioma_fuente": "en",
+    "pregunta": "síndrome de Straatsma",
+    "fuentes": [
+      "PMC13084255"
+    ],
+    "respuesta": "straatsma"
+  },
+  {
+    "id": "te-04",
+    "idioma_fuente": "en",
+    "pregunta": "miopía por topiramato",
+    "fuentes": [
+      "PMC2740198",
+      "PMC4177415"
+    ],
+    "respuesta": "topiramate"
+  },
+  {
+    "id": "te-05",
+    "idioma_fuente": "en",
+    "pregunta": "indapamida",
+    "fuentes": [
+      "PMC4016532"
+    ],
+    "respuesta": "indapamide"
+  },
+  {
+    "id": "te-06",
+    "idioma_fuente": "en",
+    "pregunta": "semaglutida",
+    "fuentes": [
+      "PMC11651726"
+    ],
+    "respuesta": "semaglutide"
+  },
+  {
+    "id": "te-07",
+    "idioma_fuente": "en",
+    "pregunta": "enfermedad de Coats",
+    "fuentes": [
+      "PMC8719387"
+    ],
+    "respuesta": "coats"
+  },
+  {
+    "id": "te-08",
+    "idioma_fuente": "en",
+    "pregunta": "feocromocitoma",
+    "fuentes": [
+      "PMC11793845"
+    ],
+    "respuesta": "ph(a)?eochromocytoma"
+  },
+  {
+    "id": "te-09",
+    "idioma_fuente": "en",
+    "pregunta": "pila de botón",
+    "fuentes": [
+      "PMC9759382"
+    ],
+    "respuesta": "button batter"
+  },
+  {
+    "id": "te-10",
+    "idioma_fuente": "en",
+    "pregunta": "queratotomía radial",
+    "fuentes": [
+      "PMC6153900"
+    ],
+    "respuesta": "radial keratotomy|\\bRK\\b"
+  },
+  {
+    "id": "te-11",
+    "idioma_fuente": "en",
+    "pregunta": "glaucoma facolítico",
+    "fuentes": [
+      "PMC8207859"
+    ],
+    "respuesta": "phacolytic"
+  },
+  {
+    "id": "te-12",
+    "idioma_fuente": "en",
+    "pregunta": "queratoconjuntivitis vernal en síndrome de Down",
+    "fuentes": [
+      "PMC10021954"
+    ],
+    "respuesta": "down.?s? syndrome"
+  }
+]

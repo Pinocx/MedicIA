@@ -1,6 +1,6 @@
 # Pruebas de aceptación
 
-> Criterios objetivo. Hoy solo están automatizadas las pruebas de salud de la API.
+> Criterios objetivo. Hay tests automáticos de la API, de la bibliografía y de la carga de casos; la prueba principal aún no puede hacerse.
 
 ## 1. Prueba principal
 Con un caso sintético que incluya una imagen de fondo de ojo:

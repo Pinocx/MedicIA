@@ -14,7 +14,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | MIA-04 | **Hecha.** Detección de datos personales | 1.4 | RF-03, RF-09 | Detecta el ejemplo de `pii_negative_tests/`; lo dudoso no se indexa |
 | MIA-05 | **Hecha.** División jerárquica | 1.5 | RF-15 | Cada fragmento conoce su sección y página |
 | MIA-06 | **Hecha.** Embeddings locales | 1.6 | RF-14 | ADR aprobado; funciona sin red |
-| MIA-07 | Búsqueda híbrida con citas | 1.7 | RF-14, RF-15 | Toda cita lleva a un fragmento real |
+| MIA-07 | **Hecha.** Búsqueda híbrida con citas | 1.7 | RF-14, RF-15 | Toda cita lleva a un fragmento real |
 
 ## Etapa 01-B: Casos anteriores
 

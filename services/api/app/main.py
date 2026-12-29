@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from .config import get_settings
 from .health import router as health_router
+from .search.router import router as search_router
 
 settings = get_settings()  # falla al arrancar si DATA_MODE != synthetic
 
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(health_router)
+app.include_router(search_router)
 
 
 @app.get("/", include_in_schema=False)

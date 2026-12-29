@@ -8,7 +8,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 
 | Parte del objetivo | Estado |
 |---|---|
-| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, y vectores locales; falta buscar |
+| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
@@ -90,6 +90,18 @@ El paso 7 marca cada documento `clean` o `flagged` y guarda página y tipo en `i
 El paso 8 crea fragmentos de hasta 1200 caracteres que nunca mezclan secciones. Las secciones salen de los marcadores del PDF o, si no sirven, de encabezados habituales de artículos; sin ninguno de los dos, los fragmentos quedan en la raíz del documento. Volver a extraer el texto borra los fragmentos, que se crean de nuevo con este paso.
 
 El paso 9 tarda unos 170 segundos por cada 100 fragmentos en un equipo sin GPU. Guarda por lotes: si se interrumpe, al repetirlo continúa. Solo acepta un Ollama local y la versión del modelo evaluada en el ADR-0005. Si Ollama no usa el puerto habitual, indícalo con `OLLAMA_URL` en `.env`.
+
+### Buscar en la bibliografía
+En <http://localhost:8000/docs>, o desde PowerShell:
+
+```powershell
+$cuerpo = [Text.Encoding]::UTF8.GetBytes('{"pregunta": "glaucoma causado por una catarata muy madura", "limite": 3}')
+Invoke-RestMethod http://localhost:8000/bibliography/search -Method Post -ContentType "application/json" -Body $cuerpo | ConvertTo-Json -Depth 5
+```
+
+Cada resultado incluye documento, sección, páginas del PDF y el texto guardado; `GET /bibliography/chunks/{chunk_id}` abre la cita. Se omiten las referencias y los apartados administrativos. El orden no expresa probabilidad de enfermedad. Sin Ollama busca solo por palabras y lo avisa.
+
+Para medir la búsqueda: `docker compose exec api python -m app.tools.evaluate_search`.
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 

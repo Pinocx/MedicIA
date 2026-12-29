@@ -10,7 +10,7 @@
 | `pages` | Texto de cada página, documento, número de página y origen (original u OCR) | Existe |
 | `pii_findings` | Página y tipo de cada posible dato de paciente, sin el texto | Existe |
 | `sections` | Jerarquía de secciones, página y origen del título | Existe |
-| `chunks` | Texto, documento, sección y páginas | Existe |
+| `chunks` | Texto, palabras para buscar, documento, sección y páginas | Existe |
 | `chunk_embeddings` | Vector de cada fragmento, modelo y su identificador | Existe |
 | `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe, sin cargador |
