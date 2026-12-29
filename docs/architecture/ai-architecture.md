@@ -1,6 +1,6 @@
 # Arquitectura de IA
 
-> Existen las dos búsquedas (secciones 1 y 2). El resto es diseño pendiente.
+> Existen las dos búsquedas (secciones 1 y 2) y el gateway con su política. El resto es diseño pendiente.
 
 Hay cuatro funciones distintas, que se prueban por separado.
 
@@ -59,5 +59,7 @@ Se rechaza la salida si menciona un caso o una cita que no se recuperó.
 | Caso o imagen reales | Bloqueado (ADR-0002) | Bloqueado (ADR-0002) |
 
 Con un proveedor externo, el contexto no puede incluir fragmentos de bibliografía real. Para usarlos en la respuesta se necesita un modelo local o un ADR que cambie la regla.
+
+Lo que no figura en la tabla se bloquea. Cada envío se registra antes de hacerse, en `ai.runs` y `ai.run_sources`; de lo bloqueado se guardan el motivo y los tipos de dato, no el contenido.
 
 El texto de documentos y casos se trata como datos, nunca como instrucciones para el modelo.

@@ -7,6 +7,7 @@
 - Bibliografía real solo en local, fuera de Git.
 - Rechazo de casos con posibles datos personales al cargarlos, mediante reglas; no detecta nombres sueltos.
 - Detección por reglas de datos de pacientes en el texto de la bibliografía; la base impide indexar lo dudoso o sin revisar.
+- Política de datos del gateway antes de cada envío a un modelo; lo no permitido se bloquea y se registra.
 - Servicios accesibles únicamente desde `127.0.0.1`.
 - Secretos solo en `.env`, que nunca se sube al repositorio, tampoco dentro de un ZIP.
 
@@ -14,7 +15,6 @@
 - Revisión manual de documentos marcados.
 - Detección de datos personales en imágenes, incluidos los metadatos y el texto visible en la imagen.
 - Validación de tipo y tamaño de los archivos.
-- Política de datos del gateway antes de cada envío externo.
 - Registros sin contenido clínico innecesario.
 - Protección frente a instrucciones ocultas en documentos o casos.
 

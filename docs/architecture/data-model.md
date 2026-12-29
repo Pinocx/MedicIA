@@ -17,8 +17,8 @@
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe, sin cargador |
 | `consultations` | Caso actual introducido por el médico | Propuesta |
 | `consultation_images` | Imágenes del caso actual | Propuesta |
-| `ai_runs` | Proveedor, modelo, versión, política aplicada y salida | Propuesta |
-| `ai_run_sources` | Casos y fragmentos usados en cada respuesta | Propuesta |
+| `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
+| `ai.run_sources` | Casos y fragmentos enviados en cada uso | Existe |
 | `reviews` | Decisión, cambios y diagnóstico final | Propuesta |
 
 ## Reglas

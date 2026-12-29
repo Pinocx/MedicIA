@@ -116,6 +116,15 @@ docker compose exec api python -m app.cases.similar
 
 Para medirla: `docker compose exec api python -m app.tools.evaluate_cases`.
 
+## Gateway de IA
+Todo uso de un modelo pasa por `app/gateway/`, que aplica la política de datos y lo registra en `ai.runs`. Por ahora solo admite Ollama en el mismo equipo. El modelo se elige con `AI_MODEL` en `.env`; el provisional es `qwen3.8:27b` ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)). Todavía no genera diagnósticos.
+
+Para comprobarlo con un caso sintético y un modelo instalado:
+
+```powershell
+docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
+```
+
 ## Reportes de casos publicados
 
 Descarga de PubMed Central reportes de casos oftalmológicos con licencia CC BY o CC0:

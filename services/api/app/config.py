@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     minio_bucket_normalized: str = "normalized"
 
     ollama_url: str = "http://host.docker.internal:11434"
+    ai_provider: str = "ollama"
+    ai_model: str = "qwen3.8:27b"  # provisional (ADR-0007, D-04)
 
     @field_validator("ollama_url")
     @classmethod

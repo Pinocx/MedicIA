@@ -18,14 +18,14 @@ def es_url_local(url: str) -> bool:
     return partes.scheme == "http" and partes.hostname in HOSTS_LOCALES
 
 
-def _pedir(url: str, ruta: str, cuerpo: dict | None = None) -> dict:
+def _pedir(url: str, ruta: str, cuerpo: dict | None = None, espera: int = 600) -> dict:
     if not es_url_local(url):
         raise ValueError("Ollama debe estar en este equipo (ADR-0002)")
     datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
     req = urllib.request.Request(url.rstrip("/") + ruta, datos, {"Content-Type": "application/json"})
     # Sin proxy: una variable HTTP_PROXY sacaria el texto del equipo.
     abrir = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
-    with abrir(req, timeout=600) as r:
+    with abrir(req, timeout=espera) as r:
         return json.load(r)
 
 

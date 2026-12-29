@@ -1,0 +1,69 @@
+"""Proveedores de modelos. Uno nuevo solo tiene que cumplir el contrato Proveedor (MIA-12)."""
+from typing import Protocol
+
+from ..config import Settings
+from ..embeddings import _pedir, es_url_local
+
+ESPERA = 1800  # segundos; un modelo grande sin GPU tarda minutos
+CONTEXTO = 16384
+MAX_SALIDA = 2048
+
+
+class ErrorProveedor(RuntimeError):
+    """Mensaje apto para el registro: sin contenido enviado ni recibido."""
+
+
+class Proveedor(Protocol):
+    nombre: str
+    modelo: str
+    es_local: bool
+
+    def version(self) -> str: ...
+
+    def generar(self, instrucciones: str, datos: str, esquema: dict) -> str:
+        """Texto JSON que intenta cumplir el esquema."""
+        ...
+
+
+class OllamaLocal:
+    nombre = "ollama"
+    es_local = True
+
+    def __init__(self, url: str, modelo: str):
+        # Ollama tambien ofrece modelos remotos: entonces el texto saldria del equipo.
+        if not es_url_local(url) or "cloud" in modelo.lower():
+            raise ValueError("Ollama debe usar un modelo de este equipo (ADR-0002)")
+        self.url, self.modelo = url, modelo
+
+    def version(self) -> str:
+        try:
+            for m in _pedir(self.url, "/api/tags")["models"]:
+                if m["name"] == self.modelo:
+                    if m.get("remote_host") or m.get("remote_model"):
+                        raise ErrorProveedor("el modelo no es local")
+                    return m["digest"]
+        except OSError as exc:
+            raise ErrorProveedor("Ollama no responde") from exc
+        raise ErrorProveedor("el modelo no esta instalado")
+
+    def generar(self, instrucciones: str, datos: str, esquema: dict) -> str:
+        try:
+            r = _pedir(self.url, "/api/chat", {
+                "model": self.modelo, "stream": False, "think": False, "format": esquema, "keep_alive": "5m",
+                "options": {"temperature": 0, "num_ctx": CONTEXTO, "num_predict": MAX_SALIDA},
+                "messages": [{"role": "system", "content": instrucciones}, {"role": "user", "content": datos}],
+            }, ESPERA)
+        except OSError as exc:
+            raise ErrorProveedor("Ollama no responde o rechazo la peticion") from exc
+        if r.get("done_reason") != "stop":
+            raise ErrorProveedor("la respuesta quedo cortada")
+        # Si el contexto se lleno, Ollama descarta el principio sin avisar.
+        if r.get("prompt_eval_count", 0) + r.get("eval_count", 0) >= CONTEXTO:
+            raise ErrorProveedor("el contexto no cabe en el modelo")
+        return r["message"]["content"]
+
+
+def crear_proveedor(s: Settings) -> Proveedor:
+    if s.ai_provider == "ollama":
+        return OllamaLocal(s.ollama_url, s.ai_model)
+    raise ValueError("AI_PROVIDER no reconocido")

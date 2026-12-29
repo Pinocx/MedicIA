@@ -12,7 +12,7 @@
 | Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta vectores |
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
-| Gateway de IA | Proveedores, política de datos y registro | Pendiente |
+| Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
 | Asistente | Reunir el contexto y generar diferenciales | Pendiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 

@@ -6,7 +6,7 @@ Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 |---|---|---|---|
 | D-02 | Origen de las imágenes de prueba | MIA-14, MIA-15 | Elegir entre imágenes sintéticas y conjuntos públicos. Estos últimos proceden de pacientes: exigen revisar licencia y modificar ADR-0002 |
 | D-03 | Peso de datos clínicos y texto en la similitud | MIA-11 | ADR-0006 propuesto, con valores provisionales; falta el criterio de un oftalmólogo |
-| D-04 | Primer modelo multimodal | MIA-12, MIA-15 | Costo, condiciones de uso y calidad |
+| D-04 | Primer modelo multimodal | MIA-15 | ADR-0007 propone Ollama con un modelo provisional; faltan imágenes de prueba (D-02), saber si el uso será comercial y evaluar la calidad |
 | D-05 | Bibliografía real con un proveedor externo | MIA-16 | Modelo local suficiente, o revisión de derechos y cambio de política |
 | D-06 | Tecnología de la interfaz | MIA-17 | La opción más simple compatible con FastAPI |
 | D-07 | Uso de casos reales anonimizados | MIA-21 | Privacidad, autorización y anonimización |

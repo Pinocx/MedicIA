@@ -33,7 +33,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 2.1 | Gateway multi-proveedor con política de datos | Pendiente |
+| 2.1 | Gateway multi-proveedor con política de datos | Código listo, con tests; solo Ollama local y modelo provisional (ADR-0007) |
 | 2.2 | Carga y control de imágenes | Pendiente |
 | 2.3 | Análisis descriptivo de imágenes | Pendiente |
 | 2.4 | Diagnósticos diferenciales con casos y citas | Pendiente |

@@ -1,0 +1,42 @@
+# ADR-0007: Primer proveedor de IA
+
+- Estado: Propuesto. El gateway ya usa esta configuración de forma provisional
+- Fecha: 2026-12-29
+- Relacionado con: D-04, que sigue abierta
+
+## Contexto
+El gateway (MIA-12 y MIA-13) necesita un primer proveedor. Debe costar cero y permitir usar
+la bibliografía real, que no puede salir del equipo (ADR-0002). El equipo no tiene GPU dedicada.
+
+## Decisión propuesta
+1. El primer proveedor es Ollama, en el mismo equipo. Se rechazan sus modelos remotos.
+2. El modelo se elige con `AI_MODEL`. El valor provisional es `qwen3.8:27b`, que admite imágenes.
+3. Todo envío pasa por `app.gateway.service.ejecutar`: política, registro, envío y validación.
+4. No se implementa ningún proveedor externo todavía.
+
+## Mediciones
+Una sola ejecución de cada una, con tareas distintas: no sirven para comparar la calidad.
+
+| Modelo | Tamaño | Imágenes | Resultado |
+|---|---|---|---|
+| `qwen3.8:27b` | 17,7 GB | Sí | 154 s para 150 tokens de salida, 50 de ellos de carga; 1,7 tokens por segundo |
+| `qwen2.5:7b` | 4,7 GB | No | 47 s en un resumen corto, con la indexación de libros en marcha |
+
+A 4,3 tokens por segundo de entrada, un contexto de 4000 tokens con casos y citas tardaría
+unos 15 minutos solo en leerse con `qwen3.8:27b`.
+
+## Límites
+- No se evaluó la calidad clínica de ningún modelo, ni su análisis de imágenes.
+- `qwen3.8:27b` no se probó a través del gateway: con la indexación en marcha no había memoria.
+- La política confía en el tipo de dato que declara el código que llama. Además se buscan datos
+  personales en los casos, pero ese detector no reconoce nombres sueltos.
+
+## Alternativas
+- Un modelo local más pequeño para el texto y otro para las imágenes: más rápido; falta medir su calidad.
+- Un proveedor externo gratuito: más rápido, pero no podría recibir bibliografía real y sus
+  condiciones de uso no se han revisado.
+- Modelos de retina (RETFound, VisionFM, RET-CLIP): analizan imágenes, no redactan. Podrían sumarse
+  como otro proveedor. Sus repositorios indican licencia CC BY-NC 4.0, solo para uso no comercial.
+
+## Para resolver D-04
+Hacen falta imágenes de prueba (D-02), saber si el proyecto será comercial y una evaluación de calidad.
