@@ -62,7 +62,33 @@ def test_sin_secciones_queda_en_la_raiz():
 
 
 def test_descarta_marcadores_sin_informacion():
-    assert filtrar_marcadores([Titulo(1, "1 001", 1), Titulo(1, "02", 2), Titulo(1, "libro.pdf", 1)]) == []
+    assert filtrar_marcadores([Titulo(1, "1 001", 1), Titulo(1, "02", 2), Titulo(1, "libro.pdf", 1),
+                               Titulo(2, "4_0001.jpg", 3)]) == []
+
+
+def test_marcadores_con_destinos_rotos_no_se_usan(monkeypatch, tmp_path):
+    items = [SimpleNamespace(title="Abstract"), SimpleNamespace(title="Conclusions"), SimpleNamespace(title="References")]
+    paginas = {"Abstract": None, "Conclusions": 0, "References": 1}
+    lector = SimpleNamespace(is_encrypted=False, outline=items,
+                             get_destination_page_number=lambda x: paginas[x.title])
+    monkeypatch.setattr(chunk, "PdfReader", lambda _: lector)
+    assert chunk.leer_marcadores(tmp_path) == []
+    paginas["Abstract"] = 0
+    assert [t.pagina for t in chunk.leer_marcadores(tmp_path)] == [1, 1, 2]
+
+
+def test_completa_encabezados_que_faltan_en_los_marcadores():
+    ls = lineas("CASE REPORT\nTitulo\nAbstract\nUno.\nIntroduction\nDos.", "CASE REPORT\nTres.\nReferences\nCuatro.")
+    marcadores = [Titulo(1, "Titulo", 1), Titulo(2, "Introduction", 1)]
+    secs = secciones(ls, marcadores, "Doc")
+    assert [(s.titulo, s.nivel, s.origen) for s in secs[1:]] == [
+        ("Titulo", 1, "marcador"), ("Abstract", 2, "encabezado"),
+        ("Introduction", 2, "marcador"), ("References", 2, "encabezado")]
+
+
+def test_ignora_encabezados_repetidos_en_cada_pagina():
+    ls = lineas("Case Report\nUno.", "Case Report\nDos.", "Case Report\nTres.\nDiscussion\nFin.")
+    assert [s.titulo for s in secciones(ls, [], "Doc")] == ["Doc", "Discussion"]
 
 
 def test_une_palabras_partidas_y_respeta_guiones():

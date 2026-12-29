@@ -82,7 +82,8 @@ def _sin_numero(k: str) -> str:
 def filtrar_marcadores(titulos: list[Titulo]) -> list[Titulo]:
     """Descarta marcadores sin informacion: numeros de pagina o nombres de archivo."""
     utiles = [t for t in titulos
-              if sum(c.isalpha() for c in t.texto) >= 3 and not t.texto.lower().endswith(".pdf")]
+              if sum(c.isalpha() for c in t.texto) >= 3
+              and not re.search(r"\.(?:pdf|jpe?g|png|tiff?|gif|bmp)$", t.texto, re.I)]
     return utiles if len(utiles) >= 2 else []
 
 
@@ -91,6 +92,7 @@ def leer_marcadores(path: Path) -> list[Titulo]:
     if reader.is_encrypted:
         reader.decrypt("")
     titulos: list[Titulo] = []
+    rotos: list[str] = []
 
     def recorrer(items, nivel: int) -> None:
         for item in items:
@@ -99,14 +101,17 @@ def leer_marcadores(path: Path) -> list[Titulo]:
                 continue
             numero = reader.get_destination_page_number(item)
             texto = " ".join(limpiar(str(item.title or "")).split())
-            if numero is not None and numero >= 0 and texto:
+            if numero is None or numero < 0:
+                rotos.append(texto)
+            elif texto:
                 titulos.append(Titulo(nivel, texto, numero + 1))
 
     try:
         recorrer(reader.outline, 1)
     except Exception:  # noqa: BLE001  marcadores danados: se usan los encabezados
         return []
-    return filtrar_marcadores(titulos)
+    # Si parte de los destinos esta rota, el resto tampoco es fiable.
+    return [] if rotos else filtrar_marcadores(titulos)
 
 
 # --- Secciones -------------------------------------------------------------
@@ -139,6 +144,36 @@ def _buscar(lineas: list[tuple[int, str]], titulo: Titulo, desde: int) -> tuple[
     return None
 
 
+def _encabezados(lineas: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """(linea, clave) de los encabezados conocidos, sin los que se repiten en cada pagina."""
+    hallados = [(i, _sin_numero(clave(linea))) for i, (_, linea) in enumerate(lineas) if len(linea) <= 60]
+    hallados = [(i, k) for i, k in hallados if k in ENCABEZADOS]
+    paginas: dict[str, set[int]] = {}
+    for i, k in hallados:
+        paginas.setdefault(k, set()).add(lineas[i][0])
+    return [(i, k) for i, k in hallados if len(paginas[k]) < 3]
+
+
+def _completar(cortes: list[tuple], lineas: list[tuple[int, str]]) -> list[tuple]:
+    """Anade los encabezados que faltan en los marcadores, si aparecen una sola vez.
+
+    'Case report' no se anade: suele ser la etiqueta de la revista.
+    """
+    encabezados = _encabezados(lineas)
+    veces = [k for _, k in encabezados]
+    conocidas = {_sin_numero(clave(c[3])) for c in cortes}
+    niveles = [c[2] for c in cortes if _sin_numero(clave(c[3])) in ENCABEZADOS]
+    ocupadas = {n for c in cortes for n in range(c[0], c[1])}
+    nuevos = []
+    for i, k in encabezados:
+        if k in conocidas or k == "casereport" or veces.count(k) > 1 or i in ocupadas:
+            continue
+        previos = [c[2] for c in cortes if c[0] <= i]
+        nivel = min(niveles) if niveles else (previos[-1] + 1 if previos else 1)
+        nuevos.append((i, i + 1, nivel, lineas[i][1].strip(), lineas[i][0], "encabezado"))
+    return sorted([*cortes, *nuevos], key=lambda c: c[0])
+
+
 def secciones(lineas: list[tuple[int, str]], marcadores: list[Titulo], nombre: str) -> list[Seccion]:
     """La primera es la raiz. Cada linea pertenece a una sola seccion, en orden."""
     cortes: list[tuple[int, int, int, str, int, str]] = []  # inicio, cuerpo, nivel, titulo, pagina, origen
@@ -156,10 +191,10 @@ def secciones(lineas: list[tuple[int, str]], marcadores: list[Titulo], nombre: s
                     continue
             cortes.append((inicio, cuerpo, t.nivel, t.texto, t.pagina, "marcador"))
             cursor = max(cuerpo, inicio + 1)
+        cortes = _completar(cortes, lineas)
     else:
-        for i, (pagina, linea) in enumerate(lineas):
-            if len(linea) <= 60 and _sin_numero(clave(linea)) in ENCABEZADOS:
-                cortes.append((i, i + 1, 1, linea.strip(), pagina, "encabezado"))
+        for i, _ in _encabezados(lineas):
+            cortes.append((i, i + 1, 1, lineas[i][1].strip(), lineas[i][0], "encabezado"))
 
     primera = lineas[0][0] if lineas else 1
     resultado = [Seccion(0, nombre, primera, "documento", None, 0, cortes[0][0] if cortes else len(lineas))]
