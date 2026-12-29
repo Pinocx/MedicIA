@@ -1,0 +1,36 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0015",
+  "synthetic": true,
+  "edad_rango": "30-39",
+  "sexo": "F",
+  "motivo_consulta": "Derivada por excavación papilar amplia, sin síntomas.",
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/20",
+      "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 15,
+      "OI": 15
+    },
+    "excavacion_papilar": {
+      "OD": 0.7,
+      "OI": 0.7
+    },
+    "gonioscopia": "Ángulo abierto en ambos ojos",
+    "fondo_de_ojo": {
+      "OD": "Papila grande con anillo uniforme, sin muescas",
+      "OI": "Papila grande con anillo uniforme, sin muescas"
+    }
+  },
+  "estudios": [
+    "Campimetría normal en ambos ojos",
+    "OCT: papila de gran tamaño y fibras nerviosas normales"
+  ],
+  "diagnostico_confirmado": "Excavación papilar fisiológica amplia",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: estabilidad de papila, campo visual y OCT durante cinco años",
+  "plan": "Control espaciado.",
+  "imagenes": []
+}

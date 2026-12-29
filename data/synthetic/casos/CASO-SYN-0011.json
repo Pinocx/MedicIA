@@ -1,0 +1,35 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0011",
+  "synthetic": true,
+  "edad_rango": "40-49",
+  "sexo": "F",
+  "motivo_consulta": "Revisión ocular de rutina, sin molestias.",
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/20",
+      "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 14,
+      "OI": 15
+    },
+    "excavacion_papilar": {
+      "OD": 0.3,
+      "OI": 0.3
+    },
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Papila de bordes nítidos, mácula y vasos sin alteraciones",
+      "OI": "Papila de bordes nítidos, mácula y vasos sin alteraciones"
+    }
+  },
+  "diagnostico_confirmado": "Examen oftalmológico sin hallazgos patológicos",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: examen completo normal",
+  "plan": "Revisión habitual.",
+  "imagenes": []
+}

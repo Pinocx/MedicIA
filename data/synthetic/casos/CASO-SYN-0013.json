@@ -1,0 +1,42 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0013",
+  "synthetic": true,
+  "edad_rango": "20-29",
+  "sexo": "M",
+  "motivo_consulta": "Dolor de cabeza al final del día; desea descartar un problema ocular.",
+  "sintomas": [
+    "cefalea vespertina"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/15",
+      "OI": "20/20"
+    },
+    "metodo_agudeza_visual": "Snellen sin corrección",
+    "presion_intraocular_mmHg": {
+      "OD": 12,
+      "OI": 13
+    },
+    "excavacion_papilar": {
+      "OD": 0.2,
+      "OI": 0.2
+    },
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Papila de bordes nítidos, sin edema",
+      "OI": "Papila de bordes nítidos, sin edema"
+    }
+  },
+  "estudios": [
+    "Refracción bajo cicloplejia sin defecto significativo"
+  ],
+  "diagnostico_confirmado": "Examen oftalmológico sin hallazgos patológicos",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: examen completo y refracción normales",
+  "plan": "Valoración de la cefalea por su médico.",
+  "imagenes": []
+}

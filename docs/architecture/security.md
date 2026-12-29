@@ -5,11 +5,12 @@
 ## Vigente
 - Casos clínicos solo sintéticos, con restricción en configuración y base de datos.
 - Bibliografía real solo en local, fuera de Git.
+- Rechazo de casos con posibles datos personales al cargarlos, mediante reglas; no detecta nombres sueltos.
 - Servicios accesibles únicamente desde `127.0.0.1`.
 - Secretos solo en `.env`, que nunca se sube al repositorio, tampoco dentro de un ZIP.
 
 ## Pendiente en el MVP
-- Detección de datos personales en textos, casos e imágenes, incluidos los metadatos y el texto visible en la imagen.
+- Detección de datos personales en bibliografía e imágenes, incluidos los metadatos y el texto visible en la imagen.
 - Validación de tipo y tamaño de los archivos.
 - Política de datos del gateway antes de cada envío externo.
 - Registros sin contenido clínico innecesario.

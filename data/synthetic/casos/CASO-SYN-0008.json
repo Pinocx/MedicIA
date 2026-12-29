@@ -1,0 +1,37 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0008",
+  "synthetic": true,
+  "edad_rango": "70-79",
+  "sexo": "F",
+  "motivo_consulta": "Necesita más luz para leer.",
+  "evolucion": "Lenta, durante dos años.",
+  "antecedentes": [
+    "tabaquismo previo"
+  ],
+  "antecedentes_familiares": [
+    "degeneración macular en la madre"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/30",
+      "OI": "20/30"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 14,
+      "OI": 14
+    },
+    "fondo_de_ojo": {
+      "OD": "Drusas blandas grandes en la mácula, sin hemorragias",
+      "OI": "Drusas blandas grandes y cambios pigmentarios maculares"
+    }
+  },
+  "estudios": [
+    "OCT macular: drusas bajo el epitelio pigmentario, sin líquido"
+  ],
+  "diagnostico_confirmado": "Degeneración macular asociada a la edad intermedia",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: fondo de ojo y OCT sin líquido en controles sucesivos",
+  "plan": "Autocontrol con rejilla de Amsler y revisiones periódicas.",
+  "imagenes": []
+}

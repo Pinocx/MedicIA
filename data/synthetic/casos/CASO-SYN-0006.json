@@ -1,0 +1,45 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0006",
+  "synthetic": true,
+  "edad_rango": "40-49",
+  "sexo": "F",
+  "motivo_consulta": "Pérdida brusca de visión en el ojo derecho con manchas oscuras flotantes.",
+  "sintomas": [
+    "miodesopsias",
+    "visión rojiza"
+  ],
+  "evolucion": "Inicio repentino hace dos días, sin dolor.",
+  "antecedentes": [
+    "diabetes tipo 1 de 25 años de evolución"
+  ],
+  "medicacion": [
+    "insulina"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "cuenta dedos",
+      "OI": "20/30"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 14,
+      "OI": 15
+    },
+    "segmento_anterior": {
+      "OD": "Sin neovasos en el iris",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Hemorragia vítrea que impide ver la retina en detalle",
+      "OI": "Hemorragias en cuatro cuadrantes y arrosariamiento venoso, sin neovasos"
+    }
+  },
+  "estudios": [
+    "Ecografía ocular OD: hemorragia vítrea con retina aplicada"
+  ],
+  "diagnostico_confirmado": "Retinopatía diabética proliferativa con hemorragia vítrea",
+  "diagnostico_ojo": "OD",
+  "forma_confirmacion": "Ficticia: neovasos papilares visibles al aclararse el vítreo",
+  "plan": "Valoración preferente por retina.",
+  "imagenes": []
+}

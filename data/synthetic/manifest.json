@@ -1,8 +1,25 @@
 {
-  "dataset": "medic-ia-synthetic-v0",
+  "dataset": "medic-ia-synthetic-v1",
   "synthetic": true,
   "files": [
-    {"path": "casos/CASO-SYN-0001.json", "source_kind": "clinical_record"},
+    {"path": "casos/CASO-SYN-0001.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "glaucoma"},
+    {"path": "casos/CASO-SYN-0002.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "glaucoma"},
+    {"path": "casos/CASO-SYN-0003.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "glaucoma"},
+    {"path": "casos/CASO-SYN-0004.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "glaucoma"},
+    {"path": "casos/CASO-SYN-0005.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "retinopatia_diabetica"},
+    {"path": "casos/CASO-SYN-0006.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "retinopatia_diabetica"},
+    {"path": "casos/CASO-SYN-0007.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "retinopatia_diabetica"},
+    {"path": "casos/CASO-SYN-0008.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "dmae"},
+    {"path": "casos/CASO-SYN-0009.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "dmae"},
+    {"path": "casos/CASO-SYN-0010.json", "source_kind": "clinical_record", "tipo": "tipico", "condicion": "dmae"},
+    {"path": "casos/CASO-SYN-0011.json", "source_kind": "clinical_record", "tipo": "normal", "condicion": "ninguna"},
+    {"path": "casos/CASO-SYN-0012.json", "source_kind": "clinical_record", "tipo": "normal", "condicion": "ninguna"},
+    {"path": "casos/CASO-SYN-0013.json", "source_kind": "clinical_record", "tipo": "normal", "condicion": "ninguna"},
+    {"path": "casos/CASO-SYN-0014.json", "source_kind": "clinical_record", "tipo": "dudoso", "condicion": "otra", "confunde_con": "glaucoma"},
+    {"path": "casos/CASO-SYN-0015.json", "source_kind": "clinical_record", "tipo": "dudoso", "condicion": "otra", "confunde_con": "glaucoma"},
+    {"path": "casos/CASO-SYN-0016.json", "source_kind": "clinical_record", "tipo": "dudoso", "condicion": "otra", "confunde_con": "retinopatia_diabetica"},
+    {"path": "casos/CASO-SYN-0017.json", "source_kind": "clinical_record", "tipo": "dudoso", "condicion": "otra", "confunde_con": "dmae"},
+    {"path": "casos/CASO-SYN-0018.json", "source_kind": "clinical_record", "tipo": "dudoso", "condicion": "glaucoma", "confunde_con": "catarata"},
     {"path": "bibliografia/guia-glaucoma-sintetica.md", "source_kind": "bibliography"},
     {"path": "pii_negative_tests/historia_con_pii_falsa.txt", "source_kind": "clinical_record", "expect_pii": true}
   ]

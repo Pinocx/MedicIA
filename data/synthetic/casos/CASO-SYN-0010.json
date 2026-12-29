@@ -1,0 +1,31 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0010",
+  "synthetic": true,
+  "edad_rango": "90+",
+  "sexo": "F",
+  "motivo_consulta": "No reconoce caras ni puede leer.",
+  "sintomas": [
+    "escotoma central bilateral"
+  ],
+  "evolucion": "Empeoramiento durante varios años.",
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/200",
+      "OI": "20/160"
+    },
+    "fondo_de_ojo": {
+      "OD": "Área atrófica macular bien delimitada que incluye la fóvea",
+      "OI": "Área atrófica macular con vasos coroideos visibles"
+    }
+  },
+  "estudios": [
+    "Autofluorescencia: áreas oscuras maculares en ambos ojos",
+    "OCT macular: pérdida de retina externa y epitelio pigmentario, sin líquido"
+  ],
+  "diagnostico_confirmado": "Atrofia geográfica por degeneración macular asociada a la edad",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: autofluorescencia y OCT",
+  "plan": "Rehabilitación visual.",
+  "imagenes": []
+}

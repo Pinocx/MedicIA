@@ -1,0 +1,44 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0014",
+  "synthetic": true,
+  "edad_rango": "50-59",
+  "sexo": "M",
+  "motivo_consulta": "Presión ocular alta detectada en una revisión.",
+  "antecedentes_familiares": [
+    "glaucoma en el padre"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/20",
+      "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 26,
+      "OI": 25
+    },
+    "metodo_presion_intraocular": "Aplanación de Goldmann",
+    "excavacion_papilar": {
+      "OD": 0.4,
+      "OI": 0.4
+    },
+    "gonioscopia": "Ángulo abierto en ambos ojos",
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Anillo papilar conservado",
+      "OI": "Anillo papilar conservado"
+    }
+  },
+  "estudios": [
+    "Campimetría normal en ambos ojos",
+    "OCT: capa de fibras nerviosas dentro de lo normal"
+  ],
+  "diagnostico_confirmado": "Hipertensión ocular",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: campo visual y OCT normales y estables en tres años",
+  "plan": "Vigilancia periódica.",
+  "imagenes": []
+}

@@ -1,0 +1,50 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0004",
+  "synthetic": true,
+  "edad_rango": "60-69",
+  "sexo": "F",
+  "motivo_consulta": "Mancha fija cerca del centro de la visión del ojo derecho.",
+  "sintomas": [
+    "escotoma paracentral en OD"
+  ],
+  "evolucion": "Lenta, percibida al leer.",
+  "antecedentes": [
+    "migraña",
+    "manos frías con cambios de color"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/25",
+      "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 15,
+      "OI": 14
+    },
+    "metodo_presion_intraocular": "Curva diaria con aplanación de Goldmann",
+    "excavacion_papilar": {
+      "OD": 0.8,
+      "OI": 0.7
+    },
+    "gonioscopia": "Ángulo abierto en ambos ojos",
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Hemorragia en astilla en el borde de la papila y muesca inferior",
+      "OI": "Adelgazamiento del anillo inferior"
+    }
+  },
+  "estudios": [
+    "Campimetría: escotoma paracentral superior en OD",
+    "OCT: defecto localizado inferior de fibras nerviosas en ambos ojos",
+    "Paquimetría corneal dentro de lo habitual"
+  ],
+  "diagnostico_confirmado": "Glaucoma de tensión normal",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: curva de presión normal, progresión campimétrica y neuroimagen sin lesión compresiva",
+  "plan": "Tratamiento hipotensor y control de campo visual.",
+  "imagenes": []
+}

@@ -1,0 +1,43 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0003",
+  "synthetic": true,
+  "edad_rango": "60-69",
+  "sexo": "F",
+  "motivo_consulta": "Dolor intenso en el ojo izquierdo con visión borrosa desde hace pocas horas.",
+  "sintomas": [
+    "dolor ocular intenso",
+    "halos alrededor de las luces",
+    "náuseas"
+  ],
+  "evolucion": "Inicio brusco, al anochecer.",
+  "antecedentes": [
+    "hipermetropía"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/25",
+      "OI": "20/200"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 16,
+      "OI": 54
+    },
+    "metodo_presion_intraocular": "Aplanación de Goldmann",
+    "gonioscopia": "OD: ángulo estrecho. OI: ángulo cerrado",
+    "segmento_anterior": {
+      "OD": "Cámara anterior poco profunda",
+      "OI": "Inyección ciliar, edema corneal, cámara muy estrecha y pupila en midriasis media sin respuesta"
+    },
+    "fondo_de_ojo": {
+      "OD": "Papila sin alteraciones",
+      "OI": null
+    }
+  },
+  "diagnostico_confirmado": "Cierre angular primario agudo",
+  "diagnostico_ojo": "OI",
+  "forma_confirmacion": "Ficticia: gonioscopia y respuesta de la presión tras iridotomía",
+  "plan": "Atención urgente, descenso de la presión e iridotomía láser en ambos ojos.",
+  "resultado": "Presión normalizada y córnea transparente.",
+  "imagenes": []
+}

@@ -21,8 +21,8 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | ID | Historia | Paso | Requisitos | Se acepta cuando |
 |---|---|---|---|---|
 | MIA-08 | **Hecha.** Formato y tablas de casos e imágenes | 1.8 | RF-01, RF-05, RF-08 | El ejemplo existente es válido; la base impide casos no sintéticos |
-| MIA-09 | Casos sintéticos variados | 1.9 | RF-08 | Cubren las tres condiciones iniciales, casos normales y casos dudosos |
-| MIA-10 | Cargador de casos | 1.10 | RF-08, RF-09 | Rechaza casos sin diagnóstico confirmado, no sintéticos o con datos personales |
+| MIA-09 | **Hecha.** Casos sintéticos variados | 1.9 | RF-08 | Cubren las tres condiciones iniciales, casos normales y casos dudosos |
+| MIA-10 | **Hecha, sin imágenes** (dependen de D-02 y MIA-14). Cargador de casos | 1.10 | RF-08, RF-09 | Rechaza casos sin diagnóstico confirmado, no sintéticos o con datos personales |
 | MIA-11 | Búsqueda de casos similares | 1.11 | RF-10 a RF-13 | Devuelve coincidencias y diferencias; avisa si no hay casos similares |
 
 ## Etapa 02: Asistencia al diagnóstico

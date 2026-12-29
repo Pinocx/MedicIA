@@ -1,0 +1,39 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0009",
+  "synthetic": true,
+  "edad_rango": "80-89",
+  "sexo": "M",
+  "motivo_consulta": "Ve torcidas las líneas rectas con el ojo izquierdo.",
+  "sintomas": [
+    "metamorfopsia",
+    "mancha central en OI"
+  ],
+  "evolucion": "Aparición en dos semanas.",
+  "antecedentes": [
+    "hipertensión arterial"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/40",
+      "OI": "20/125"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 15,
+      "OI": 16
+    },
+    "fondo_de_ojo": {
+      "OD": "Drusas blandas maculares",
+      "OI": "Hemorragia subretiniana macular y lesión grisácea"
+    }
+  },
+  "estudios": [
+    "OCT macular OI: líquido subretiniano e intrarretiniano con membrana neovascular"
+  ],
+  "diagnostico_confirmado": "Degeneración macular asociada a la edad neovascular",
+  "diagnostico_ojo": "OI",
+  "forma_confirmacion": "Ficticia: OCT y angiografía con neovascularización macular",
+  "plan": "Tratamiento antiangiogénico intravítreo sin demora.",
+  "resultado": "Reabsorción parcial del líquido.",
+  "imagenes": []
+}

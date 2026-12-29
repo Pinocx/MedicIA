@@ -1,0 +1,35 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0016",
+  "synthetic": true,
+  "edad_rango": "60-69",
+  "sexo": "M",
+  "motivo_consulta": "Visión borrosa en la parte inferior del ojo derecho.",
+  "evolucion": "Inicio brusco hace una semana, sin dolor.",
+  "antecedentes": [
+    "diabetes tipo 2",
+    "hipertensión arterial"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/50",
+      "OI": "20/20"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 18,
+      "OI": 17
+    },
+    "fondo_de_ojo": {
+      "OD": "Hemorragias en llama limitadas al sector temporal superior y vena dilatada",
+      "OI": "Sin hemorragias ni microaneurismas"
+    }
+  },
+  "estudios": [
+    "OCT macular OD: edema en la mitad superior de la mácula"
+  ],
+  "diagnostico_confirmado": "Oclusión de rama venosa retiniana",
+  "diagnostico_ojo": "OD",
+  "forma_confirmacion": "Ficticia: angiografía con retraso del llenado en una sola rama venosa",
+  "plan": "Tratamiento del edema macular y control de la presión arterial.",
+  "imagenes": []
+}

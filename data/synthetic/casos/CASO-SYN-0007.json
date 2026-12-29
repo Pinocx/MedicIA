@@ -1,0 +1,43 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0007",
+  "synthetic": true,
+  "edad_rango": "60-69",
+  "sexo": "F",
+  "motivo_consulta": "Dificultad creciente para leer con ambos ojos.",
+  "sintomas": [
+    "visión central borrosa"
+  ],
+  "evolucion": "Gradual, durante cuatro meses.",
+  "antecedentes": [
+    "diabetes tipo 2 con mal control",
+    "enfermedad renal crónica"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/60",
+      "OI": "20/80"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 17,
+      "OI": 17
+    },
+    "segmento_anterior": {
+      "OD": "Catarata nuclear leve",
+      "OI": "Catarata nuclear leve"
+    },
+    "fondo_de_ojo": {
+      "OD": "Hemorragias abundantes, exudados duros y engrosamiento macular",
+      "OI": "Hemorragias abundantes, exudados circinados que alcanzan la fóvea"
+    }
+  },
+  "estudios": [
+    "OCT macular: quistes intrarretinianos y aumento del grosor central en ambos ojos",
+    "Angiografía: fuga macular, sin neovasos"
+  ],
+  "diagnostico_confirmado": "Retinopatía diabética no proliferativa severa con edema macular diabético",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: OCT y angiografía concordantes",
+  "plan": "Tratamiento del edema macular y control metabólico.",
+  "imagenes": []
+}

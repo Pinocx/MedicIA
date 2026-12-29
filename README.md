@@ -9,7 +9,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Parte del objetivo | Estado |
 |---|---|
 | Bibliografía | Inventario, registro y OCR de PDF; falta extraer el texto, indexarlo y buscar |
-| Casos anteriores | Formato y tablas listos, con un ejemplo sintético; faltan más casos, el cargador y la búsqueda de similares |
+| Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
 | Interfaz y revisión médica | Pendiente |
@@ -74,6 +74,17 @@ docker compose exec api python -m app.tools.fetch_case_reports --per-condition 5
 
 Los PDF quedan en `data/incoming_originals/Diagnostics/`, con su cita y licencia en `manifest.csv`. Después se ejecuta la ingesta anterior desde el paso 1. Se tratan como bibliografía (ADR-0004).
 
+## Casos anteriores
+
+Carga en `clinical.cases` los casos sintéticos de `data/synthetic/casos/`:
+
+```powershell
+docker compose exec api python -m app.cases.load --dry-run
+docker compose exec api python -m app.cases.load
+```
+
+Rechaza los casos sin diagnóstico confirmado, no sintéticos, duplicados, con posibles datos personales o con imágenes, cuya carga aún no existe. Se puede repetir; para reemplazar un caso que cambió, añade `--update`. El detector de datos personales usa reglas y no reconoce un nombre suelto: no sirve para dar por anonimizado un caso real.
+
 ## Migraciones
 
 El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker compose up`, también en bases existentes y sin borrar datos. Las migraciones están en `services/api/app/migrations/`. Una migración ya aplicada no se edita: se crea otra.
@@ -84,7 +95,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato de los casos y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 

@@ -1,0 +1,42 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0005",
+  "synthetic": true,
+  "edad_rango": "50-59",
+  "sexo": "M",
+  "motivo_consulta": "Revisión anual por diabetes, sin molestias visuales.",
+  "antecedentes": [
+    "diabetes tipo 2 de 12 años de evolución",
+    "hipertensión arterial"
+  ],
+  "medicacion": [
+    "metformina",
+    "enalapril"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/20",
+      "OI": "20/25"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 15,
+      "OI": 16
+    },
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Microaneurismas y hemorragias puntiformes en dos cuadrantes, mácula seca",
+      "OI": "Microaneurismas, hemorragias en tres cuadrantes y exudados duros lejos de la fóvea"
+    }
+  },
+  "estudios": [
+    "OCT macular: grosor normal en ambos ojos"
+  ],
+  "diagnostico_confirmado": "Retinopatía diabética no proliferativa moderada",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: fondo de ojo bajo midriasis y OCT",
+  "plan": "Control metabólico y nueva revisión en 6 meses.",
+  "imagenes": []
+}

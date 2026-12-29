@@ -1,0 +1,30 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0018",
+  "synthetic": true,
+  "edad_rango": "80-89",
+  "sexo": "desconocido",
+  "motivo_consulta": "Pérdida gradual de visión en el ojo derecho, atribuida a catarata.",
+  "examen": {
+    "agudeza_visual": {
+      "OD": "movimiento de manos",
+      "OI": "20/40"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 34,
+      "OI": null
+    },
+    "segmento_anterior": {
+      "OD": "Catarata densa y material blanquecino en el borde pupilar",
+      "OI": "Catarata moderada"
+    },
+    "fondo_de_ojo": {
+      "OD": "No valorable por opacidad del cristalino",
+      "OI": null
+    }
+  },
+  "diagnostico_confirmado": "Glaucoma pseudoexfoliativo",
+  "diagnostico_ojo": "OD",
+  "forma_confirmacion": "Ficticia: excavación avanzada observada tras la cirugía de catarata y campimetría posterior",
+  "imagenes": []
+}

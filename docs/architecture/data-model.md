@@ -8,7 +8,7 @@
 |---|---|---|
 | `documents` | Origen, SHA-256, etapa, derechos y estado de datos personales | Existe |
 | `chunks` | Texto, documento, sección, página y vector | Propuesta |
-| `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, sin cargador |
+| `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe, sin cargador |
 | `consultations` | Caso actual introducido por el médico | Propuesta |
 | `consultation_images` | Imágenes del caso actual | Propuesta |

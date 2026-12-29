@@ -1,0 +1,39 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0017",
+  "synthetic": true,
+  "edad_rango": "50-59",
+  "sexo": "M",
+  "motivo_consulta": "Mancha gris central y líneas onduladas en el ojo izquierdo.",
+  "sintomas": [
+    "metamorfopsia",
+    "micropsia"
+  ],
+  "evolucion": "Tres semanas.",
+  "medicacion": [
+    "corticoide inhalado"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/20",
+      "OI": "20/40"
+    },
+    "presion_intraocular_mmHg": {
+      "OD": 15,
+      "OI": 15
+    },
+    "fondo_de_ojo": {
+      "OD": "Sin drusas",
+      "OI": "Elevación serosa redondeada en la mácula, sin hemorragias ni drusas"
+    }
+  },
+  "estudios": [
+    "OCT macular OI: líquido subretiniano y coroides engrosada"
+  ],
+  "diagnostico_confirmado": "Coriorretinopatía serosa central",
+  "diagnostico_ojo": "OI",
+  "forma_confirmacion": "Ficticia: angiografía sin neovascularización y resolución espontánea",
+  "plan": "Observación y revisión del uso de corticoides.",
+  "resultado": "Resolución del líquido en tres meses.",
+  "imagenes": []
+}

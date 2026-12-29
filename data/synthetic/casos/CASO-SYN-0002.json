@@ -1,0 +1,53 @@
+{
+  "version_esquema": 1,
+  "id": "CASO-SYN-0002",
+  "synthetic": true,
+  "edad_rango": "70-79",
+  "sexo": "M",
+  "motivo_consulta": "Tropieza con objetos situados a los lados desde hace un año.",
+  "sintomas": [
+    "reducción del campo visual periférico"
+  ],
+  "evolucion": "Progresiva, sin dolor ni enrojecimiento.",
+  "antecedentes": [
+    "diabetes tipo 2 sin retinopatía conocida"
+  ],
+  "antecedentes_familiares": [
+    "glaucoma en un hermano"
+  ],
+  "examen": {
+    "agudeza_visual": {
+      "OD": "20/40",
+      "OI": "20/30"
+    },
+    "metodo_agudeza_visual": "Snellen con corrección",
+    "presion_intraocular_mmHg": {
+      "OD": 30,
+      "OI": 27
+    },
+    "metodo_presion_intraocular": "Aplanación de Goldmann",
+    "excavacion_papilar": {
+      "OD": 0.9,
+      "OI": 0.8
+    },
+    "gonioscopia": "Ángulo abierto en ambos ojos, sin pigmento anómalo",
+    "segmento_anterior": {
+      "OD": "Sin alteraciones",
+      "OI": "Sin alteraciones"
+    },
+    "fondo_de_ojo": {
+      "OD": "Excavación amplia con pérdida del anillo inferior y superior",
+      "OI": "Excavación amplia con adelgazamiento del anillo inferior"
+    }
+  },
+  "estudios": [
+    "Campimetría: defecto arqueado doble en OD y escalón nasal en OI",
+    "OCT: adelgazamiento difuso de la capa de fibras nerviosas en ambos ojos"
+  ],
+  "diagnostico_confirmado": "Glaucoma primario de ángulo abierto",
+  "diagnostico_ojo": "ambos",
+  "forma_confirmacion": "Ficticia: campimetría repetida, OCT y gonioscopia concordantes",
+  "plan": "Tratamiento hipotensor y control estrecho.",
+  "resultado": "Presión intraocular estable en los controles siguientes.",
+  "imagenes": []
+}

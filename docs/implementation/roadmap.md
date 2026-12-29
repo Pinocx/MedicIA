@@ -13,7 +13,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 1.1 | Inventario de PDF y registro de originales | Código listo; faltan tests completos del registro |
 | 1.2 | OCR local de PDF sin capa de texto | Código listo; falta test |
 | 1.3 | Extracción de texto por página y sección | Pendiente |
-| 1.4 | Detección de datos personales | Pendiente |
+| 1.4 | Detección de datos personales | Pendiente en bibliografía; las reglas ya se usan con los casos |
 | 1.5 | División jerárquica en fragmentos | Pendiente |
 | 1.6 | Embeddings locales e indexación | Pendiente; requiere ADR de modelo y dimensión |
 | 1.7 | Búsqueda híbrida con citas | Pendiente |
@@ -23,8 +23,8 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | Paso | Entrega | Estado |
 |---|---|---|
 | 1.8 | Formato de caso y tablas de casos e imágenes | Código listo, con tests |
-| 1.9 | Conjunto de casos sintéticos variados | Pendiente; hoy hay uno |
-| 1.10 | Cargador de casos con sus validaciones | Pendiente |
+| 1.9 | Conjunto de casos sintéticos variados | Listo: 18 casos, con tests; falta revisión de un oftalmólogo |
+| 1.10 | Cargador de casos con sus validaciones | Código listo, con tests; rechaza casos con imágenes |
 | 1.11 | Búsqueda de casos similares | Pendiente |
 
 **Se completa cuando:** ante un caso sintético, el sistema devuelve casos similares y fragmentos bibliográficos citados.
@@ -55,4 +55,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. Con 1.8 terminado, se recomienda seguir con 1.9 y 1.10, porque los casos anteriores son la parte del objetivo con menos avance.
+Los bloques A y B pueden avanzar en paralelo. Con 1.8 a 1.10 terminados, 1.11 requiere resolver antes D-01 y D-03. Se puede avanzar con 1.3 y 1.4 sin decisiones previas.
