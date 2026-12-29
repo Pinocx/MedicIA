@@ -1,82 +1,58 @@
-# Implementation Roadmap
+# Hoja de ruta
 
-## Current repository status (2026-12-28)
+Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única numeración de etapas del proyecto.
 
-The repository is at the local ingestion foundation, not at a clinical platform release. Implemented code includes a FastAPI health API, Docker Compose with PostgreSQL/pgvector and MinIO, PDF inventory, SHA-256-based original registration, and local OCR to MinIO. The working tree may contain uncommitted changes; consult Git status before treating those changes as released. No patient workflow, identity, authorization, EHR connector, RAG indexing, AI gateway, or image-analysis workflow is implemented.
+**Estados:** Código listo = existe en el repositorio, sin que implique pruebas automáticas · Pendiente = no empezado.
 
-The stages below remain product direction and exit criteria. Their presence does not mean they have been delivered. Stage 1's Symfony wording is superseded for the MVP by ADR `docs/adr/0001-mvp-python-fastapi.md`; any future Symfony adoption needs a new ADR.
+## Etapa 01: Base de conocimiento
 
-## Stage 0 — Discovery and architecture
-- Status: product and architecture documents exist; discovery and clinical/regulatory confirmation remain open.
-- Confirm target EHR partners and integration standards.
-- Confirm initial clinical workflows with ophthalmologists and dermatologists.
-- Define intended use for each image-analysis indication.
-- Threat model SaaS, private and hybrid deployment.
-- Confirm regulatory classification strategy.
-- Record technology ADRs.
+### A. Bibliografía
 
-Exit: architecture and safety assumptions reviewed.
+| Paso | Entrega | Estado |
+|---|---|---|
+| 1.1 | Inventario de PDF y registro de originales | Código listo; falta test del registro |
+| 1.2 | OCR local de PDF sin capa de texto | Código listo; falta test |
+| 1.3 | Extracción de texto por página y sección | Pendiente |
+| 1.4 | Detección de datos personales | Pendiente |
+| 1.5 | División jerárquica en fragmentos | Pendiente |
+| 1.6 | Embeddings locales e indexación | Pendiente; requiere ADR de modelo y dimensión |
+| 1.7 | Búsqueda híbrida con citas | Pendiente |
 
-## Stage 1 — Platform and integration foundation
-- Repository and Docker environment. (Partial: local FastAPI, PostgreSQL/pgvector and MinIO foundation.)
-- Application services under the currently approved MVP stack; future Symfony adoption requires an ADR.
-- PostgreSQL, queue and object storage.
-- Identity, organization, tenant isolation and audit.
-- Connector framework and FHIR sandbox.
-- Patient identity mapping.
+### B. Casos anteriores
 
-Exit: secure tenant-aware platform with tested read-only integration path.
+| Paso | Entrega | Estado |
+|---|---|---|
+| 1.8 | Formato de caso y tablas de casos e imágenes | Pendiente; existe un JSON sintético de ejemplo |
+| 1.9 | Conjunto de casos sintéticos variados | Pendiente; hoy hay uno |
+| 1.10 | Cargador de casos con sus validaciones | Pendiente |
+| 1.11 | Búsqueda de casos similares | Pendiente |
 
-Current gap: the existing local database/storage/API foundation is not tenant-aware and has no EHR connector or authorization layer.
+**Se completa cuando:** ante un caso sintético, el sistema devuelve casos similares y fragmentos bibliográficos citados.
 
-## Stage 2 — Clinical workflow
-- Patient context.
-- Encounter and notes.
-- Imported EHR data with provenance.
-- Consent and access-purpose controls.
-- Document management.
-- Clinical review workflow.
+## Etapa 02: Asistencia al diagnóstico
 
-Exit: clinician can work with authorized patient context without replacing the source EHR.
+| Paso | Entrega | Estado |
+|---|---|---|
+| 2.1 | Gateway multi-proveedor con política de datos | Pendiente |
+| 2.2 | Carga y control de imágenes | Pendiente |
+| 2.3 | Análisis descriptivo de imágenes | Pendiente |
+| 2.4 | Diagnósticos diferenciales con casos y citas | Pendiente |
+| 2.5 | Interfaz del médico | Pendiente |
+| 2.6 | Revisión: aceptar, editar o rechazar | Pendiente |
 
-## Stage 3 — Knowledge and AI foundation
-- Provider gateway.
-- BYOK and local model adapter.
-- Medical source catalog.
-- Ingestion pipeline.
-- Hybrid RAG and STAIR.
-- Citation verification.
-- Clinical assistant draft workflow.
+**Se completa cuando:** se cumple la sección 7 del PRD.
 
-Exit: traceable evidence retrieval and controlled AI requests.
+## Etapa 03: Evaluación
 
-Current gap: only PDF inventory, original registration and local OCR exist; there is no extraction/indexing, embedding, retrieval or model gateway.
+| Paso | Entrega | Estado |
+|---|---|---|
+| 3.1 | Evaluación con casos sintéticos no incluidos en la base | Pendiente |
+| 3.2 | Revisión de resultados por un oftalmólogo | Pendiente |
+| 3.3 | ADR y revisión de privacidad para casos reales anonimizados | Pendiente |
+| 3.4 | Validación clínica y evaluación regulatoria | Pendiente |
 
-## Stage 4 — Imaging foundation and specialty workflows
-- Image ingestion and private storage.
-- DICOM evaluation/integration.
-- Dermatology lesion and dermoscopy workflow.
-- Ophthalmology fundus/OCT workflow.
-- Image-analysis orchestration and model registry.
-- Evaluation datasets and specialist review.
+**Se completa cuando:** hay una decisión documentada sobre si puede usarse con casos reales y en qué condiciones.
 
-Exit: complete image workflow; clinical model activation remains gated.
+## Siguiente paso
 
-## Stage 5 — Indication-specific clinical validation
-- Validate each image model and intended use.
-- Evaluate target population and device variation.
-- Complete usability and clinical workflow studies.
-- Complete regulatory assessment.
-- Approve or reject clinical activation per model.
-
-Exit: only approved indications are enabled for clinical use.
-
-## Stage 6 — Pilot and commercial readiness
-- Private deployment packaging.
-- SaaS operations.
-- Monitoring, support and incident response.
-- Backup/restore.
-- Subscription and usage metering.
-- Pilot review and controlled rollout.
-
-Exit: release approval by product, security, privacy, clinical and regulatory owners.
+Los bloques A y B pueden avanzar en paralelo. Se recomienda hacer 1.8 y 1.9 cuanto antes, porque los casos anteriores son la parte del objetivo con menos avance.

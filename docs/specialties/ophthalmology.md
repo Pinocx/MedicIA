@@ -1,46 +1,40 @@
-# Specialty Specification: Ophthalmology
+# Especificación clínica: oftalmología
 
-> **Especificación futura.** El repositorio todavía no contiene flujos de consulta, imágenes oftalmológicas ni análisis de IA. Los criterios de abajo son metas sujetas a implementación y validación clínica/regulatoria.
+Única especialidad de Medic IA. Este documento define los datos de un caso, tanto actual como anterior. Los contenidos clínicos deben ser revisados por un oftalmólogo.
 
-## Scope
+## Datos del caso
 
-Ophthalmology is a target first-release specialty. The shared patient, encounter, clinical observation, imaging and AI infrastructure described here is not implemented yet.
+| Grupo | Datos |
+|---|---|
+| Contexto | Rango de edad, sexo, motivo de consulta, síntomas y evolución |
+| Antecedentes | Oculares, sistémicos, familiares, medicación y alergias |
+| Función visual | Agudeza visual por ojo y método |
+| Presión intraocular | Valor por ojo, en mmHg, y método |
+| Examen | Segmento anterior, gonioscopia, fondo de ojo y excavación papilar, por ojo |
+| Estudios | OCT, campo visual y otros |
+| Imágenes | Modalidad, ojo, fecha relativa y calidad |
 
-## Clinical workflow
-- Capture or import ophthalmology history.
-- Record visual acuity per eye and measurement method.
-- Record intraocular pressure, device and time.
-- Record anterior segment and fundus findings.
-- Attach fundus photographs, OCT studies and visual field results.
-- Compare studies longitudinally.
-- Generate structured encounter documentation.
-- Request supported AI analysis and review results.
+Los datos que falten se dejan vacíos. Nunca se deducen.
 
-## Imaging
-- Fundus photography.
-- OCT images and reports.
-- Visual field outputs.
-- DICOM or vendor-specific formats where supported.
+## Datos adicionales de un caso anterior
+- Diagnóstico confirmado, por ojo cuando corresponda.
+- Forma de confirmación.
+- Indicador de caso sintético.
+- Plan y evolución, si se conocen.
 
-Preserve original images and device metadata. Any conversion or derivative must be traceable to the original.
+El ejemplo actual es `data/synthetic/casos/CASO-SYN-0001.json`. Aún no incluye la forma de confirmación ni imágenes; se completará en MIA-08.
 
-## AI evaluation areas
-Potential indications for separately governed evaluation:
-- Diabetic retinopathy.
-- Glaucoma-related structural/functional support.
-- Age-related macular degeneration.
-- Other conditions only after defined intended-use and validation work.
+## Imágenes
+1. Fotografía de fondo de ojo: primera modalidad.
+2. Imágenes de OCT: segunda modalidad.
+3. Campo visual: inicialmente como texto o informe.
 
-## Safety
-- No model output may independently establish or exclude disease.
-- Poor-quality or unsupported images must trigger abstention.
-- Device, acquisition protocol and population differences must be evaluated.
-- Urgent findings require specialist-approved escalation workflow.
-- Clinical activation requires model-specific validation and regulatory review.
+## Condiciones iniciales
+- Glaucoma.
+- Retinopatía diabética.
+- Degeneración macular asociada a la edad.
 
-## Acceptance examples
-- User can attach a fundus image to the correct patient and encounter.
-- System preserves original file and metadata.
-- User can compare two studies with dates and laterality.
-- AI result records model/version, input reference, limitations and review status.
-- Unvalidated model cannot be enabled for clinical use.
+## Seguridad
+- Ningún resultado establece ni descarta por sí solo una enfermedad.
+- Los signos de urgencia requieren un protocolo aprobado por un especialista.
+- Las diferencias de equipo, población y técnica de captura limitan los resultados.

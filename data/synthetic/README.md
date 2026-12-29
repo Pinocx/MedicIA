@@ -1,12 +1,12 @@
-# Datos sinteticos
+# Datos sintéticos
 
-Todo lo que hay aqui es **inventado** y se puede commitear. Sirve para probar
-el pipeline (Etapa 01) y para compartir ejemplos en chats sin exponer nada real.
+Todo lo que hay aquí es **inventado** y se puede commitear. Sirve para probar el sistema
+y para compartir ejemplos en chats sin exponer nada real.
 
-- `casos/`: historias clinicas ficticias (JSON).
-- `bibliografia/`: texto de referencia ficticio y simplificado (no es contenido clinico valido).
-- `pii_negative_tests/`: textos con datos personales FALSOS reservados para pruebas futuras del detector de PII. Ese detector todavía no está implementado.
+- `casos/`: casos anteriores ficticios con diagnóstico confirmado (JSON).
+- `bibliografia/`: texto de referencia ficticio y simplificado (no es contenido clínico válido).
+- `pii_negative_tests/`: textos con datos personales FALSOS para el futuro detector de datos personales, aún no implementado.
 
-## Donde va lo real
-- Bibliografia real: `data/incoming_originals/bibliography/` (ignorada por git, procesamiento local).
-- Historias clinicas reales: no se admiten por ahora.
+## Dónde va lo real
+- Bibliografía real: `data/incoming_originals/` (ignorada por Git, procesamiento local).
+- Historias clínicas e imágenes de pacientes: no se admiten (ADR-0002).

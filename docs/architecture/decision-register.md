@@ -1,18 +1,18 @@
-# Open Architecture Decisions
+# Decisiones abiertas
 
-These decisions require confirmation during discovery and must be recorded as ADRs before implementation depends on them.
+Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 
-| ID | Decision | Initial direction | Required evidence |
+| ID | Decisión | Bloquea | Qué hace falta |
 |---|---|---|---|
-| DEC-001 | First Peruvian EHR integration partner | Select one pilot connector | Vendor APIs, sandbox, customer demand |
-| DEC-002 | FHIR version/profile | Per connector | Partner capability statement |
-| DEC-003 | Legacy HL7 v2 support | Adapter if required | Pilot integration requirements |
-| DEC-004 | DICOM server | Evaluate Orthanc and alternatives | DICOMweb, security, operations, licensing |
-| DEC-005 | SaaS tenancy strategy | Shared DB with strong tenant scope; assess schema/RLS | Threat model and operational assessment |
-| DEC-006 | Clinical terminology | Evaluate SNOMED CT, ICD and local requirements | Licensing and Peru clinical workflow |
-| DEC-007 | Image AI models | No default model selected | Intended use, rights, validation and regulatory status |
-| DEC-008 | External AI providers | Approved provider allowlist | DPA, region, retention, training policy |
-| DEC-009 | Local model runtime | Select per private deployment needs | Hardware, performance, privacy and validation |
-| DEC-010 | Private deployment topology | Docker baseline; production sizing per customer | Customer infrastructure and SLA |
-| DEC-011 | Clinical record ownership/write-back | Read-only EHR integration first | Customer workflow and legal review |
-| DEC-012 | Data retention and deletion | Jurisdiction/customer-specific policy | Legal and clinical record requirements |
+| D-01 | Modelo y dimensión de embeddings | MIA-06, MIA-11 | Prueba local en español e inglés, sin GPU dedicada |
+| D-02 | Origen de las imágenes de prueba | MIA-09, MIA-15 | Elegir entre imágenes sintéticas y conjuntos públicos. Estos últimos proceden de pacientes: exigen revisar licencia y modificar ADR-0002 |
+| D-03 | Peso de datos clínicos y texto en la similitud | MIA-11 | Evaluación con casos sintéticos y criterio de un oftalmólogo |
+| D-04 | Primer modelo multimodal | MIA-12, MIA-15 | Costo, condiciones de uso y calidad |
+| D-05 | Bibliografía real con un proveedor externo | MIA-16 | Modelo local suficiente, o revisión de derechos y cambio de política |
+| D-06 | Tecnología de la interfaz | MIA-17 | La opción más simple compatible con FastAPI |
+| D-07 | Uso de casos reales anonimizados | MIA-21 | Privacidad, autorización y anonimización |
+
+## Resueltas
+- ADR-0001: MVP en Python/FastAPI.
+- ADR-0002: clasificación de datos.
+- ADR-0003: alcance único en oftalmología.
