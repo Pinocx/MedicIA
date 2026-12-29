@@ -46,3 +46,4 @@ reports/*
 !reports/.gitkeep
 data/data.txt
 *.PDF
+*.zip
