@@ -24,12 +24,13 @@ _FALTAN = """
     LEFT JOIN ingest.chunk_embeddings e ON e.chunk_id = c.id AND e.model_digest = %(digest)s
     WHERE e.chunk_id IS NULL AND d.pii_status = 'clean' AND d.stage IN ('normalized', 'indexed')
       AND d.rights_status = ANY(%(derechos)s)
+      AND NOT EXISTS (SELECT 1 FROM unnest(%(omitir)s::text[]) o WHERE starts_with(d.source_path, o))
 """
 
 
-def pendientes(conn: psycopg.Connection, derechos: list[str], digest: str) -> list[tuple]:
+def pendientes(conn: psycopg.Connection, derechos: list[str], digest: str, omitir: list[str] = []) -> list[tuple]:
     filas = conn.execute("SELECT d.id, d.source_path, count(*)" + _FALTAN + "GROUP BY d.id ORDER BY d.source_path",
-                         {"digest": digest, "derechos": derechos}).fetchall()
+                         {"digest": digest, "derechos": derechos, "omitir": omitir}).fetchall()
     conn.commit()
     return filas
 
@@ -46,13 +47,13 @@ def _marcar_indexados(conn: psycopg.Connection, digest: str) -> None:
     conn.commit()
 
 
-def procesar(conn: psycopg.Connection, url: str, derechos: list[str], digest: str) -> int:
+def procesar(conn: psycopg.Connection, url: str, derechos: list[str], digest: str, omitir: list[str] = []) -> int:
     total = 0
     _marcar_indexados(conn, digest)
-    for document_id, ruta, _ in pendientes(conn, derechos, digest):
+    for document_id, ruta, _ in pendientes(conn, derechos, digest, omitir):
         inicio, hechos = time.perf_counter(), 0
         filas = conn.execute("SELECT c.id, c.text" + _FALTAN + "AND d.id = %(doc)s ORDER BY c.ordinal",
-                             {"digest": digest, "derechos": derechos, "doc": document_id}).fetchall()
+                             {"digest": digest, "derechos": derechos, "omitir": omitir, "doc": document_id}).fetchall()
         conn.commit()  # sin transaccion abierta mientras trabaja el modelo
         for i in range(0, len(filas), LOTE):
             lote = filas[i:i + LOTE]
@@ -79,17 +80,18 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--include-personal-use", action="store_true",
                     help="incluye fuentes 'personal_use'; confirma antes sus derechos")
+    ap.add_argument("--omitir", action="append", default=[], help="inicio de la ruta de un documento que no se indexa")
     args = ap.parse_args()
 
     s = get_settings()
     derechos = DERECHOS_CONFIRMADOS + (["personal_use"] if args.include_personal_use else [])
     digest = comprobar_modelo(s.ollama_url)
     with get_conn(s) as conn:
-        docs = pendientes(conn, derechos, digest)
+        docs = pendientes(conn, derechos, digest, args.omitir)
         print(f"{MODELO}: {len(docs)} documentos, {sum(n for *_, n in docs)} fragmentos por procesar"
               f"{'  [DRY RUN]' if args.dry_run else ''}\n")
         if not args.dry_run:
-            print(f"\nVectores guardados: {procesar(conn, s.ollama_url, derechos, digest)}")
+            print(f"\nVectores guardados: {procesar(conn, s.ollama_url, derechos, digest, args.omitir)}")
 
 
 if __name__ == "__main__":

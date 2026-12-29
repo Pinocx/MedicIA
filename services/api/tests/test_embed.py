@@ -76,6 +76,13 @@ def test_guarda_vectores_e_indexa_solo_lo_permitido(db, modelo):
     assert cercano == ("xx",)
 
 
+def test_omite_los_documentos_indicados(db, modelo):
+    documento(db, "a")
+    documento(db, "b")
+    assert embed.procesar(db, "", ABIERTO, DIGEST, omitir=["b"]) == 3
+    assert etapas(db) == {"a": "indexed", "b": "normalized"}
+
+
 def test_si_se_interrumpe_conserva_los_lotes_y_continua(db, modelo, monkeypatch):
     documento(db, "a", 20)
     normal = embed.embed_fragmentos

@@ -219,7 +219,8 @@ def _unir(lineas: list[tuple[int, str]]) -> tuple[str, list[int], list[int]]:
         linea = " ".join(linea.split())
         if not linea:
             continue
-        if re.search(r"[^\W\d_]-$", texto) and linea[0].islower():
+        # Solo el final: recorrer todo el texto en cada linea hacia lentisimos los libros.
+        if re.search(r"[^\W\d_]-$", texto[-2:]) and linea[0].islower():
             texto = texto[:-1]  # palabra partida al final de la linea
         elif texto:
             texto += " "
