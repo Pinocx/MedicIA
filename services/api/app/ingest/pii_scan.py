@@ -45,6 +45,9 @@ def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
                                     "VALUES (%s, %s, %s)", [(document_id, n, k) for n, k in hallazgos])
                 conn.execute("UPDATE ingest.documents SET pii_status = %s, updated_at = now() WHERE id = %s",
                              (estado, document_id))
+                if hallazgos:
+                    # Los fragmentos se borran en cascada: no deben quedar listos para indexar.
+                    conn.execute("DELETE FROM ingest.sections WHERE document_id = %s", (document_id,))
         total[estado] += 1
         detalle = ", ".join(f"pag. {n} {k}" for n, k in hallazgos)
         print(f"  {'!' if hallazgos else '+'} {estado:<8} {ruta}{f'  [{detalle}]' if detalle else ''}")

@@ -9,7 +9,7 @@
 | API FastAPI | Punto de entrada único | Solo endpoints de salud |
 | PostgreSQL + pgvector | Documentos, casos, fragmentos, vectores y revisiones | Documentos, páginas, casos e imágenes de casos |
 | MinIO | PDF, OCR e imágenes | Buckets para originales y normalizados |
-| Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta detección de datos personales |
+| Ingesta de bibliografía | Inventario, registro, OCR, texto e indexación | Hasta fragmentos |
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Pendiente |
 | Gateway de IA | Proveedores, política de datos y registro | Pendiente |

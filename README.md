@@ -8,7 +8,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 
 | Parte del objetivo | Estado |
 |---|---|
-| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes; falta dividirlo, indexarlo y buscar |
+| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, y fragmentos con sección y página; falta indexarlo y buscar |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador; faltan las imágenes y la búsqueda de similares |
 | Imágenes | Pendiente |
 | Diagnósticos diferenciales y gateway de IA | Pendiente |
@@ -67,11 +67,17 @@ docker compose exec api python -m app.ingest.extract
 # 7. Buscar datos de pacientes en el texto
 docker compose exec api python -m app.ingest.pii_scan --dry-run
 docker compose exec api python -m app.ingest.pii_scan
+
+# 8. Dividir en secciones y fragmentos los documentos limpios
+docker compose exec api python -m app.ingest.chunk --dry-run
+docker compose exec api python -m app.ingest.chunk
 ```
 
-La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos. El paso 7 usa los mismos criterios.
+La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes `open_access` o `licensed`; las `personal_use` se añaden con `--include-personal-use`, después de confirmar sus derechos. Los pasos 7 y 8 usan los mismos criterios.
 
 El paso 7 marca cada documento `clean` o `flagged` y guarda página y tipo en `ingest.pii_findings`, nunca el texto. Admite los datos de autores y editoriales; marca los que parecen de un paciente, incluida la fecha exacta de una consulta. La base impide indexar lo que no esté `clean`. Son reglas: `clean` no garantiza que no haya datos personales, no se analizan las imágenes de los PDF y todavía no hay forma de aprobar a mano un documento marcado.
+
+El paso 8 crea fragmentos de hasta 1200 caracteres que nunca mezclan secciones. Las secciones salen de los marcadores del PDF o, si no sirven, de encabezados habituales de artículos; sin ninguno de los dos, los fragmentos quedan en la raíz del documento. Volver a extraer el texto borra los fragmentos, que se crean de nuevo con este paso.
 
 Los originales se guardan en `originals` y el OCR en `normalized/<sha256>/ocr.pdf`. Las reglas de clasificación están en `services/api/app/ingest/source_rules.json`; los derechos de cada fuente deben verificarse por separado.
 
@@ -107,7 +113,7 @@ El servicio `migrate` aplica los cambios de esquema pendientes en cada `docker c
 docker compose --profile test run --rm --build test
 ```
 
-Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción de texto y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
+Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, la extracción y división del texto y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar. Faltan pruebas completas del registro y del OCR.
 
 ## Detener servicios
 

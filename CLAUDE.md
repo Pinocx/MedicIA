@@ -39,9 +39,9 @@ Ante una contradicción, avisar; no elegir en silencio.
 - La similitud entre casos nunca se presenta como probabilidad de enfermedad.
 
 ## Estado actual
-Implementado: inventario PDF -> registro del original por SHA-256 en MinIO/PostgreSQL -> OCR local opcional hacia MinIO `normalized/` -> texto por página en `ingest.pages` (`app.ingest.extract`, por defecto solo fuentes `open_access` o `licensed`) -> detección de datos de pacientes (`app.ingest.pii_scan`); la base impide indexar lo que no esté `clean`.
+Implementado: inventario PDF -> registro del original por SHA-256 en MinIO/PostgreSQL -> OCR local opcional hacia MinIO `normalized/` -> texto por página en `ingest.pages` (`app.ingest.extract`, por defecto solo fuentes `open_access` o `licensed`) -> detección de datos de pacientes (`app.ingest.pii_scan`); la base impide indexar lo que no esté `clean` -> secciones y fragmentos (`app.ingest.chunk`).
 También: descarga de reportes de casos con licencia abierta, migraciones, formato y tablas de casos (`clinical.cases`), 18 casos sintéticos y su cargador (`app.cases.load`, sin imágenes), que usa un detector de datos personales por reglas (`app/privacy/pii.py`).
-Pendiente: revisión manual de documentos marcados, fragmentos, embeddings, indexación, búsqueda de casos, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
+Pendiente: revisión manual de documentos marcados, embeddings, indexación, búsqueda de casos, imágenes, gateway e interfaz. No afirmar que existen hasta implementarlos.
 
 ## Estilo de trabajo
 - Responder en español.
