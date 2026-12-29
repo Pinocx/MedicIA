@@ -12,7 +12,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
 | Imágenes | Base común para modelos, solo con uno simulado; faltan la carga de imágenes y un modelo real ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
-| Diagnósticos diferenciales | Pendiente |
+| Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz y revisión médica | Pendiente |
 
 La infraestructura local ya incluye una API FastAPI, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
@@ -118,12 +118,23 @@ docker compose exec api python -m app.cases.similar
 Para medirla: `docker compose exec api python -m app.tools.evaluate_cases`.
 
 ## Gateway de IA
-Todo uso de un modelo pasa por `app/gateway/`, que aplica la política de datos y lo registra en `ai.runs`. Por ahora solo admite Ollama en el mismo equipo. El modelo se elige con `AI_MODEL` en `.env`; el provisional es `qwen3.8:27b` ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)). Todavía no genera diagnósticos.
+Todo uso de un modelo pasa por `app/gateway/`, que aplica la política de datos y lo registra en `ai.runs`. Por ahora solo admite Ollama en el mismo equipo. El modelo se elige con `AI_MODEL` en `.env`; el provisional es `qwen3.8:27b` ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)).
 
 Para comprobarlo con un caso sintético y un modelo instalado:
 
 ```powershell
 docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
+```
+
+## Diagnósticos diferenciales
+`POST /assistant/differentials` recibe un caso **sintético**, sin imágenes, y propone de 2 a 4 diagnósticos para que el médico los revise, cada uno con datos a favor y en contra, casos similares y citas; o se abstiene. Tarda varios minutos sin GPU.
+
+> **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
+
+Para probarlo con consultas de `data/eval/consultas-casos.json`:
+
+```powershell
+docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si-02
 ```
 
 ## Modelos de imagen

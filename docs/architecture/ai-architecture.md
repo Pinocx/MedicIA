@@ -1,6 +1,6 @@
 # Arquitectura de IA
 
-> Existen las dos búsquedas (secciones 1 y 2), el gateway con su política y la base para los modelos de imagen, sin ningún modelo real. El resto es diseño pendiente.
+> Existen las dos búsquedas (secciones 1 y 2), el gateway con su política los diagnósticos diferenciales, solo con texto, y la base para los modelos de imagen, sin ningún modelo real. El resto es diseño pendiente.
 
 Hay cuatro funciones distintas, que se prueban por separado.
 
@@ -70,7 +70,17 @@ Salida estructurada:
 }
 ```
 
-Se rechaza la salida si menciona un caso o una cita que no se recuperó.
+Existe en `app/assistant/`, solo con texto. Los datos del caso, los casos similares y los fragmentos se envían con etiquetas (D1, C1, F1), que son las únicas que admite el formato.
+
+Se rechaza la salida completa si:
+- menciona un dato, un caso o una cita que no se envió, también dentro de una frase;
+- la explicación de un dato cita otro distinto;
+- propone una sola hipótesis, o alguna sin hallazgos a favor o en contra;
+- da una probabilidad.
+
+Sin ningún hallazgo del examen, se abstiene sin preguntar al modelo.
+
+**Límite:** estas reglas no comprueban que la explicación sea cierta. El modelo puede atribuir al paciente algo que leyó en la bibliografía.
 
 ## Gateway y política de datos
 

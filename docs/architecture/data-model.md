@@ -18,7 +18,7 @@
 | `consultations` | Caso actual introducido por el médico | Propuesta |
 | `consultation_images` | Imágenes del caso actual | Propuesta |
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
-| `ai.run_sources` | Casos y fragmentos enviados en cada uso | Existe |
+| `ai.run_sources` | Casos y fragmentos enviados en cada uso, con la etiqueta que vio el modelo | Existe |
 | `ai.vision_runs` | Imagen, modalidad, ojo, tarea, modelo, checkpoint, estado, tipo de salida, vector y nivel de validación | Existe, solo para imágenes sintéticas |
 | `reviews` | Decisión, cambios y diagnóstico final | Propuesta |
 

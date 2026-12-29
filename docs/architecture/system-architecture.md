@@ -14,7 +14,7 @@
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
 | Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
 | Modelos de imagen | Registro, orquestador y adaptadores | Existe la base, solo con un adaptador simulado (ADR-0008, propuesto) |
-| Asistente | Reunir el contexto y generar diferenciales | Pendiente |
+| Asistente | Reunir el contexto y generar diferenciales | Existe, solo texto; sin un modelo de calidad suficiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 
 Es una sola aplicación modular. No se separan servicios sin un ADR. El ADR-0008 propone una excepción: un servicio local y sin red para los modelos de imagen.

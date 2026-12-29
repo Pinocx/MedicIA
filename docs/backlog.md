@@ -36,7 +36,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | MIA-23 | **Hecha, sin modelos reales** (ADR-0008 sin aceptar). Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
 | MIA-24 | Adaptador de FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |
 | MIA-25 | Modelo para OCT | 2.3.3 | RF-04, RF-06 | D-09 resuelta; evaluado con separación por paciente |
-| MIA-16 | Diagnósticos diferenciales | 2.4 | RF-16 a RF-20 | Cada hipótesis incluye evidencia a favor y en contra |
+| MIA-16 | **Código listo, solo texto; calidad insuficiente** con `qwen2.5:7b`, falta evaluar `qwen3.8:27b` (D-04). Diagnósticos diferenciales | 2.4 | RF-16 a RF-20 | Cada hipótesis incluye evidencia a favor y en contra |
 | MIA-17 | Interfaz del médico | 2.5 | RF-01, RF-02, RF-20 | Se completa un caso de principio a fin |
 | MIA-18 | Revisión médica | 2.6 | RF-24 a RF-26 | Se conservan la propuesta y la decisión |
 

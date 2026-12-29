@@ -38,6 +38,7 @@ class Parte:
     tipo: TipoDato
     referencia: str  # id del caso o del fragmento
     contenido: str
+    etiqueta: str | None = None  # nombre corto que ve el modelo en lugar de la referencia
 
 
 @dataclass(frozen=True)
@@ -68,8 +69,10 @@ def _registrar(conn: psycopg.Connection, tarea: Tarea, p: Proveedor, partes: lis
             (tarea.nombre, tarea.version_prompt, p.nombre, p.modelo, version, p.es_local,
              sorted({getattr(x.tipo, "value", "no_reconocido") for x in partes}), estado, motivo)).fetchone()
         # De un envio bloqueado tampoco se guardan las referencias: podrian ser datos personales.
-        for tipo, ref in {(x.tipo.value, x.referencia) for x in partes} if estado != "blocked" else ():
-            conn.execute("INSERT INTO ai.run_sources VALUES (%s, %s, %s)", (run_id, tipo, ref))
+        for (tipo, ref), etiqueta in ({(x.tipo.value, x.referencia): x.etiqueta for x in partes}.items()
+                                      if estado != "blocked" else ()):
+            conn.execute("INSERT INTO ai.run_sources (run_id, kind, reference, label) VALUES (%s, %s, %s, %s)",
+                         (run_id, tipo, ref, etiqueta))
     conn.commit()
     return run_id, fecha
 
@@ -94,7 +97,7 @@ def ejecutar(conn: psycopg.Connection, proveedor: Proveedor, tarea: Tarea[Salida
         _registrar(conn, tarea, proveedor, partes, "blocked", motivo)
         raise EnvioBloqueado(motivo)
 
-    datos = json.dumps([{"tipo": p.tipo.value, "referencia": p.referencia, "contenido": p.contenido}
+    datos = json.dumps([{"tipo": p.tipo.value, "referencia": p.etiqueta or p.referencia, "contenido": p.contenido}
                         for p in partes], ensure_ascii=False)
     version = proveedor.version()  # si el modelo no esta, no hay nada que registrar: no se envio
     run_id, fecha = _registrar(conn, tarea, proveedor, partes, "started", version=version)

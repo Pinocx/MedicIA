@@ -39,7 +39,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 2.3.1 | Contrato, registro, orquestador y adaptador simulado | Código listo, con tests; ningún modelo real integrado |
 | 2.3.2 | Adaptador de FLAIR para fondo de ojo | Pendiente; espera D-02 y D-08 |
 | 2.3.3 | Modelo para OCT | Pendiente; espera D-09 |
-| 2.4 | Diagnósticos diferenciales con casos y citas | Pendiente |
+| 2.4 | Diagnósticos diferenciales con casos y citas | Código listo, con tests, solo texto; ningún modelo evaluado razona con calidad suficiente |
 | 2.5 | Interfaz del médico | Pendiente |
 | 2.6 | Revisión: aceptar, editar o rechazar | Pendiente |
 

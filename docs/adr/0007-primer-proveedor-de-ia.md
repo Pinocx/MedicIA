@@ -25,6 +25,20 @@ Una sola ejecución de cada una, con tareas distintas: no sirven para comparar l
 A 4,3 tokens por segundo de entrada, un contexto de 4000 tokens con casos y citas tardaría
 unos 15 minutos solo en leerse con `qwen3.8:27b`.
 
+## Diagnósticos diferenciales con `qwen2.5:7b` (2026-12-30)
+Dos consultas sintéticas, dos versiones de las instrucciones, con la indexación en marcha. Entre 5 y
+8 minutos por consulta. Lo revisó Claude, no un oftalmólogo.
+
+- El formato se cumplió las 4 veces, y la primera hipótesis coincidió con lo esperado: cierre
+  angular agudo y desprendimiento de retina.
+- **El razonamiento no es fiable.** Atribuyó al paciente hallazgos que no constan («cuerpo oscuro en
+  el limbo», «cefalea del lado izquierdo»), citó casos que no recibió, y llamó exudativo a un
+  desprendimiento con desgarro.
+- Las menciones a fuentes no enviadas ya se rechazan. Los hallazgos inventados no se detectan.
+
+Conclusión: `qwen2.5:7b` sirve para probar el circuito, no para proponer diagnósticos. Falta evaluar
+`qwen3.8:27b` cuando termine la indexación. Son muy pocas consultas para medir calidad.
+
 ## Límites
 - No se evaluó la calidad clínica de ningún modelo, ni su análisis de imágenes.
 - `qwen3.8:27b` no se probó a través del gateway: con la indexación en marcha no había memoria.

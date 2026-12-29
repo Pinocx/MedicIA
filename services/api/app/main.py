@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from .assistant.router import router as assistant_router
 from .cases.router import router as cases_router
 from .config import get_settings
 from .health import router as health_router
@@ -16,6 +17,7 @@ app = FastAPI(
 app.include_router(health_router)
 app.include_router(search_router)
 app.include_router(cases_router)
+app.include_router(assistant_router)
 
 
 @app.get("/", include_in_schema=False)
