@@ -73,7 +73,8 @@ def test_pdf_alterado_no_se_guarda(monkeypatch, tmp_path):
 
 def test_busqueda_filtra_licencia():
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(f.search_url("glaucoma[Title]", 5)).query)["term"][0]
-    assert "open_access[Filter]" in q and "cc_by[Filter]" in q
+    # Sintaxis comprobada contra ESearch: con cc_by[Filter] devuelve 0 resultados.
+    assert '"open access"[filter]' in q and '"cc by license"[filter]' in q
 
 
 def test_clasificacion_de_diagnostics():

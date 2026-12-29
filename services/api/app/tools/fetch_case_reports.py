@@ -38,6 +38,12 @@ CONDITIONS = {
 }
 
 
+# Estudios de tratamiento o series: aportan poco al diagnostico de un caso.
+EXCLUDED = ["efficacy", "safety", "retrospective", "prospective", '"systematic review"',
+            "implantation", "implant", "surgery", "injection", "rehabilitation",
+            "tube", "tubes", "shunt", "drainage"]
+
+
 def http_get(url: str, limit: int = MAX_BYTES, tries: int = 3) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "medic-ia/0.1 (uso local)"})
     for attempt in range(1, tries + 1):
@@ -59,8 +65,9 @@ def http_get(url: str, limit: int = MAX_BYTES, tries: int = 3) -> bytes:
 
 def search_url(condition_query: str, retmax: int) -> str:
     term = (
-        f'{condition_query} AND ("case report"[Title] OR "case series"[Title]) '
-        "AND open_access[Filter] AND (cc_by[Filter] OR cc0[Filter])"
+        f'{condition_query} AND "case report"[Title] '
+        f'NOT ({" OR ".join(w + "[Title]" for w in EXCLUDED)}) '
+        'AND "open access"[filter] AND ("cc by license"[filter] OR "cc0 license"[filter])'
     )
     return f"{ESEARCH}?" + urllib.parse.urlencode(
         {"db": "pmc", "retmode": "json", "sort": "relevance", "retmax": retmax,
