@@ -12,7 +12,8 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from ..cases.schema import DatosClinicos
-from .service import datos_numerados
+from ..search.bibliography import abrir
+from .service import AVISOS, Hipotesis, crear_hipotesis
 
 TAREA = "diagnosticos_diferenciales"
 Corto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -79,6 +80,42 @@ class EnHistorial(BaseModel):
     diagnostico_final: Diagnostico | None  # el de la revision vigente
 
 
+class CasoSenalado(BaseModel):
+    caso_id: str
+    diagnostico_confirmado: str
+
+
+class Cita(BaseModel):
+    chunk_id: uuid.UUID
+    documento: str
+    pagina_inicio: int
+    pagina_fin: int
+
+
+class Origen(BaseModel):
+    run_id: uuid.UUID
+    modelo: str
+    fecha: datetime
+
+
+class PropuestaGuardada(BaseModel):
+    """Lo que hace falta para revisarla: los mismos argumentos, casos y citas que se mostraron al crearla."""
+    estado: str
+    motivo_abstencion: str | None
+    hipotesis: list[Hipotesis]
+    datos_faltantes: list[str]
+    limitaciones: list[str]
+    casos_consultados: list[CasoSenalado]
+    bibliografia: list[Cita]
+    avisos: list[str]
+    trazabilidad: Origen
+
+
+def en_orden(datos: dict[str, str]) -> dict[str, str]:
+    """D1, D2... D10: jsonb no conserva el orden."""
+    return dict(sorted(datos.items(), key=lambda x: int(x[0][1:])))
+
+
 def _propuesta(conn: psycopg.Connection, run_id: uuid.UUID) -> tuple[datetime, str, list[Diagnostico]]:
     fila = conn.execute("SELECT created_at, model, output FROM ai.runs WHERE id = %s AND task = %s "
                         "AND status = 'completed'", (run_id, TAREA)).fetchone()
@@ -108,12 +145,12 @@ def revisar(conn: psycopg.Connection, run_id: uuid.UUID, r: Revision) -> uuid.UU
 
 def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     fecha, modelo, propuesta = _propuesta(conn, run_id)
-    fila = conn.execute("SELECT data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
-    caso = DatosClinicos.model_validate(fila[0]) if fila else None
+    fila = conn.execute("SELECT data, numbered_data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
+    caso, datos = (DatosClinicos.model_validate(fila[0]), en_orden(fila[1])) if fila else (None, {})
     filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment FROM ai.reviews "
                          "WHERE run_id = %s ORDER BY orden", (run_id,)).fetchall()
     return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso, propuesta=propuesta,
-                             caso_en_texto=list(datos_numerados(caso).values()) if caso else [],
+                             caso_en_texto=list(datos.values()),
                              revisiones=[
         RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c,
                          diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
@@ -134,3 +171,31 @@ def historial(conn: psycopg.Connection, limite: int) -> list[EnHistorial]:
     return [EnHistorial(run_id=i, fecha=f, motivo_consulta=m, revisiones=n,
                         diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
             for i, f, m, n, dx, ojo in filas]
+
+
+def abrir_guardada(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaGuardada:
+    fila = conn.execute("""
+        SELECT r.output, r.model, r.created_at, c.numbered_data
+        FROM ai.runs r JOIN clinical.consultations c ON c.run_id = r.id
+        WHERE r.id = %s AND r.task = %s AND r.status = 'completed'""", (run_id, TAREA)).fetchone()
+    if fila is None:
+        raise PropuestaNoEncontrada("no hay una propuesta con ese identificador, o su caso no se guardo")
+    salida, modelo, fecha, datos = fila
+    fuentes = dict(conn.execute("SELECT label, reference FROM ai.run_sources WHERE run_id = %s AND label IS NOT NULL",
+                                (run_id,)).fetchall())
+    casos = {k: v for k, v in fuentes.items() if k.startswith("C") and k != "CASO_ACTUAL"}
+    citas = {k: uuid.UUID(v) for k, v in fuentes.items() if k.startswith("F")}
+    vigentes = abrir(conn, list(citas.values()))
+    avisos = list(AVISOS)
+    if any(citas[x] not in vigentes for h in salida["hipotesis"] for x in h["citas"]):
+        avisos.append("Esta propuesta señalaba citas que ya no están disponibles.")
+    diagnosticos = conn.execute("SELECT external_id, confirmed_diagnosis FROM clinical.cases WHERE external_id = ANY(%s)",
+                                (list(casos.values()),)).fetchall()
+    return PropuestaGuardada(
+        estado=salida["estado"], motivo_abstencion=salida["motivo_abstencion"],
+        hipotesis=crear_hipotesis(salida["hipotesis"], datos, casos, citas, vigentes),
+        datos_faltantes=salida["datos_faltantes"], limitaciones=salida["limitaciones"],
+        casos_consultados=[CasoSenalado(caso_id=i, diagnostico_confirmado=x) for i, x in diagnosticos],
+        bibliografia=[Cita(chunk_id=i, **{k: f[k] for k in ("documento", "pagina_inicio", "pagina_fin")})
+                      for i, f in vigentes.items()],
+        avisos=avisos, trazabilidad=Origen(run_id=run_id, modelo=modelo, fecha=fecha))

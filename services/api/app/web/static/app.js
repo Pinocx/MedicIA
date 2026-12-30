@@ -259,7 +259,7 @@ function campoDiagnostico(titulo) {
   return { zona, leer, nombre };
 }
 
-function decisionDe(h, numero) {
+function decisionDe(h, numero, grupo) {
   const zona = crear("div", null, "revision");
   const opciones = crear("div", null, "opciones");
   opciones.setAttribute("role", "radiogroup");
@@ -274,7 +274,7 @@ function decisionDe(h, numero) {
   const botones = [["aceptada", "Aceptar"], ["editada", "Corregir"], ["rechazada", "Rechazar"]].map(([v, texto]) => {
     const etiqueta = crear("label");
     const b = crear("input");
-    Object.assign(b, { type: "radio", name: `decision.${numero}`, value: v });
+    Object.assign(b, { type: "radio", name: `decision.${grupo}.${numero}`, value: v });
     b.addEventListener("change", () => {
       elegida = v;
       correccion.zona.hidden = v !== "editada";
@@ -323,13 +323,13 @@ function pintarHipotesis(h, numero, r) {
   return a;
 }
 
-function pintarPropuesta(r) {
+function pintarPropuesta(r, alGuardar = () => {}) {
   const avisos = crear("ul");
   avisos.append(...r.avisos.map((t) => crear("li", t)));
   const nodos = [avisos];
   if (r.estado === "abstencion") nodos.push(crear("p", `La IA no propone ningún diagnóstico: ${r.motivo_abstencion}`));
   const decisiones = r.hipotesis.map((h, i) => {
-    const d = decisionDe(h, i + 1);
+    const d = decisionDe(h, i + 1, r.trazabilidad?.run_id);
     const a = pintarHipotesis(h, i + 1, r);
     a.append(d.zona);
     nodos.push(a);
@@ -358,6 +358,7 @@ function pintarPropuesta(r) {
       const v = await pedir(`/assistant/differentials/${encodeURIComponent(r.trazabilidad.run_id)}/reviews`, cuerpo);
       estado.className = "";
       estado.textContent = `Revisión ${v.revisiones.length} guardada. No se puede borrar: para corregirla, cambiala y guardá otra.`;
+      alGuardar(v);
     } catch (e) {
       estado.className = "error";
       estado.textContent = `No se guardó. ${e.message}`;
@@ -381,7 +382,7 @@ function listaDe(textos) {
 const conOjo = (d) => `${d.diagnostico} (${d.ojo})`;
 const fechaLocal = (f) => new Date(f).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
 
-function pintarGuardado(r) {
+function pintarGuardado(r, alGuardar) {
   const nodos = [crear("h4", "El caso"), r.caso ? listaDe(r.caso_en_texto) : crear("p", "No se guardó: la propuesta es anterior a esa función."),
     crear("h4", `Lo que propuso la IA (${r.modelo})`),
     r.propuesta.length ? listaDe(r.propuesta.map(conOjo)) : crear("p", "No propuso ningún diagnóstico.")];
@@ -397,15 +398,34 @@ function pintarGuardado(r) {
     if (v.comentario) lineasRevision.push(`Comentario: ${v.comentario}`);
     nodos.push(listaDe(lineasRevision));
   });
-  return nodos;
+  if (!r.caso) return nodos; // sin el caso no hay con que comparar la propuesta
+  const revisar = crear("button", r.revisiones.length ? "Agregar otra revisión" : "Revisar esta propuesta");
+  const zona = crear("div");
+  revisar.type = "button";
+  revisar.addEventListener("click", async () => {
+    revisar.disabled = true;
+    try {
+      const guardada = await pedir(`/assistant/differentials/${encodeURIComponent(r.run_id)}`);
+      zona.replaceChildren(...pintarPropuesta(guardada, alGuardar));
+      revisar.hidden = true;
+    } catch (e) {
+      zona.replaceChildren(crear("p", e.message, "error"));
+      revisar.disabled = false;
+    }
+  });
+  return [...nodos, revisar, zona];
 }
 
 function pintarHistorial(lista) {
   if (!lista.length) return [crear("p", "Todavía no hay casos guardados.")];
   return lista.map((x) => {
     const a = crear("article");
-    const estado = x.revisiones ? `Revisiones: ${x.revisiones}` : "Sin revisar";
-    const final = x.diagnostico_final ? `. Diagnóstico final: ${conOjo(x.diagnostico_final)}` : "";
+    const resumen = crear("p", null, "meta");
+    const resumir = (n, final) => {
+      resumen.textContent = `${fechaLocal(x.fecha)}. ${n ? `Revisiones: ${n}` : "Sin revisar"}`
+        + (final ? `. Diagnóstico final: ${conOjo(final)}` : "");
+    };
+    resumir(x.revisiones, x.diagnostico_final);
     const abrir = crear("button", "Ver detalle", "secundario");
     const detalle = crear("div");
     abrir.type = "button";
@@ -418,13 +438,14 @@ function pintarHistorial(lista) {
       if (abierto) return;
       let nodos;
       try {
-        nodos = pintarGuardado(await pedir(`/assistant/differentials/${encodeURIComponent(x.run_id)}/reviews`));
+        nodos = pintarGuardado(await pedir(`/assistant/differentials/${encodeURIComponent(x.run_id)}/reviews`),
+          (v) => resumir(v.revisiones.length, v.revisiones.at(-1).diagnostico_final));
       } catch (e) {
         nodos = [crear("p", e.message, "error")];
       }
       if (abrir.getAttribute("aria-expanded") === "true") detalle.replaceChildren(...nodos);
     });
-    a.append(crear("h3", x.motivo_consulta ?? "Caso no guardado"), crear("p", `${fechaLocal(x.fecha)}. ${estado}${final}`, "meta"), abrir, detalle);
+    a.append(crear("h3", x.motivo_consulta ?? "Caso no guardado"), resumen, abrir, detalle);
     return a;
   });
 }
@@ -442,7 +463,7 @@ async function prepararIA() {
     const pedida = version;
     $("proponer").disabled = true;
     $("ia").replaceChildren(crear("p", "Consultando al modelo local. Puede tardar varios minutos."));
-    await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos }), pintarPropuesta);
+    await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos }), (r) => pintarPropuesta(r));
     $("proponer").disabled = false;
   });
 }

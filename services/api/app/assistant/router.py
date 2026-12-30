@@ -11,8 +11,8 @@ from ..gateway.providers import crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
-from .reviews import (EnHistorial, PropuestaNoEncontrada, PropuestaRevisada, Revision, RevisionNoValida, historial,
-                      revisar, ver)
+from .reviews import (EnHistorial, PropuestaGuardada, PropuestaNoEncontrada, PropuestaRevisada, Revision,
+                      RevisionNoValida, abrir_guardada, historial, revisar, ver)
 from .service import Propuesta, proponer
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -114,6 +114,15 @@ def differentials_history(conn: Conexion, limite: Annotated[int, Query(ge=1, le=
 def differentials_status() -> dict[str, bool]:
     """Si la pantalla puede ofrecerlos. Están en borrador: ningún modelo evaluado es confiable."""
     return {"en_pantalla": get_settings().differentials_draft}
+
+
+@router.get("/differentials/{run_id}")
+def saved_differentials(run_id: uuid.UUID, conn: Conexion) -> PropuestaGuardada:
+    """Una propuesta guardada, con sus argumentos y sus citas, para poder revisarla después."""
+    try:
+        return abrir_guardada(conn, run_id)
+    except PropuestaNoEncontrada as exc:
+        raise HTTPException(404, str(exc)) from None
 
 
 @router.post("/differentials/{run_id}/reviews", status_code=201)

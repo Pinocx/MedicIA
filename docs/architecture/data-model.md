@@ -15,7 +15,7 @@
 | `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
 | `case_embeddings` | Vector del texto clínico, sin el diagnóstico | Existe |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe; la llena `app.cases.load` con dibujos sintéticos de la lista admitida |
-| `clinical.consultations` | Caso en estudio que originó una propuesta de la IA. No se modifica | Existe, solo para casos sintéticos |
+| `clinical.consultations` | Caso en estudio que originó una propuesta de la IA, y sus datos numerados como los vio el modelo. No se modifica | Existe, solo para casos sintéticos |
 | `consultation_images` | Imágenes del caso actual | Propuesta |
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
 | `ai.run_sources` | Casos y fragmentos enviados en cada uso, con la etiqueta que vio el modelo | Existe |

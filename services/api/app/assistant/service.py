@@ -4,6 +4,7 @@ El medico decide siempre. Aqui no se calcula ninguna probabilidad.
 """
 import hashlib
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -18,7 +19,7 @@ from ..gateway.policy import TipoDato
 from ..gateway.providers import Proveedor
 from ..gateway.service import Parte, Tarea, ejecutar
 from ..search.bibliography import Resultado, abrir, buscar
-from .schema import crear_formato
+from .schema import NO_CONSTA, crear_formato
 
 MAX_CASOS = 3
 MAX_FRAGMENTOS = 4
@@ -135,6 +136,18 @@ def _describir(c: CasoSimilar) -> str:
                       linea("Otros datos de ese caso", x.texto_libre)])
 
 
+def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, str], citas: dict[str, uuid.UUID],
+                    vigentes: Collection[uuid.UUID]) -> list[Hipotesis]:
+    """Cambia las etiquetas que uso el modelo (D1, C1, F1) por lo que senalan. Omite las citas no vigentes."""
+    def evidencia(lista: list[dict]) -> list[Evidencia]:
+        return [Evidencia(None if x["dato"] == NO_CONSTA else datos[x["dato"]], x["explicacion"]) for x in lista]
+
+    return [Hipotesis(h["diagnostico"], h["ojo"], evidencia(h["a_favor"]), evidencia(h["en_contra"]),
+                      [casos[x] for x in dict.fromkeys(h["casos_similares"])],
+                      [i for x in dict.fromkeys(h["citas"]) if (i := citas[x]) in vigentes])
+            for h in salida]
+
+
 def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: DatosClinicos,
              bibliography_processing: str, excluir: str | None = None) -> Propuesta:
     """Lanza OSError o RuntimeError si falta el modelo de embeddings, y los errores del gateway."""
@@ -162,8 +175,8 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
                   crear_formato(list(d), list(casos), list(citas)))
     r = ejecutar(conn, proveedor, tarea, partes, bibliography_processing)
     # Solo llegan casos sinteticos (ADR-0002) y el gateway ya descarto los que tienen datos personales.
-    conn.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data) VALUES (%s, true, %s)",
-                 (r.run_id, Jsonb(datos.model_dump(mode="json"))))
+    conn.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) "
+                 "VALUES (%s, true, %s, %s)", (r.run_id, Jsonb(datos.model_dump(mode="json")), Jsonb(d)))
     conn.commit()
 
     avisos = [*AVISOS, *([aviso] if aviso else [])]
@@ -178,15 +191,10 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
     if len(vigentes) < len(fragmentos):
         avisos.append("Se retiraron citas que dejaron de estar disponibles durante la consulta.")
 
-    def evidencia(lista) -> list[Evidencia]:
-        return [Evidencia(d.get(x.dato), x.explicacion) for x in lista]
-
     c = r.contenido
     return Propuesta(
         c.estado, c.motivo_abstencion,
-        [Hipotesis(h.diagnostico, h.ojo, evidencia(h.a_favor), evidencia(h.en_contra),
-                   [casos[x].caso_id for x in dict.fromkeys(h.casos_similares)],
-                   [i for x in dict.fromkeys(h.citas) if (i := citas[x].chunk_id) in vigentes])
-         for h in c.hipotesis],
+        crear_hipotesis(c.model_dump()["hipotesis"], d, {k: x.caso_id for k, x in casos.items()},
+                        {k: f.chunk_id for k, f in citas.items()}, vigentes),
         c.datos_faltantes, c.limitaciones, similares.casos, [f for f in fragmentos if f.chunk_id in vigentes],
         avisos, Trazabilidad(r.run_id, r.proveedor, r.modelo, r.version_modelo, r.version_prompt, r.fecha))

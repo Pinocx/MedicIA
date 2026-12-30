@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import asdict
 
 import psycopg
 import pytest
@@ -7,7 +8,8 @@ from psycopg.types.json import Jsonb
 
 from test_assistant import ABSTENCION, DATOS, Falso, db as con_contexto, pedir, respuesta, vacia  # noqa: F401 - fija antes las variables de entorno
 
-from app.assistant.reviews import ver
+from app.assistant import service
+from app.assistant.reviews import abrir_guardada, en_orden, ver
 from app.db import conexion
 from app.gateway.providers import ErrorProveedor
 from app.main import app
@@ -153,9 +155,38 @@ def test_historial_del_mas_reciente_al_mas_antiguo(con_contexto, cliente_con_con
     assert "Sexo: F" in detalle["caso_en_texto"]
 
 
+def test_la_propuesta_guardada_conserva_sus_argumentos(con_contexto, cliente_con_contexto):
+    p = pedir(con_contexto, Falso())
+    ruta = f"/assistant/differentials/{p.trazabilidad.run_id}"
+    r = cliente_con_contexto.get(ruta).json()
+    esperado = [asdict(h) | {"citas": [str(c) for c in h.citas]} for h in p.hipotesis]
+    assert r["hipotesis"] == esperado and r["datos_faltantes"] == p.datos_faltantes
+    assert {c["caso_id"] for c in r["casos_consultados"]} == {c.caso_id for c in p.casos_consultados}
+    assert [b["chunk_id"] for b in r["bibliografia"]] == [str(p.bibliografia[0].chunk_id)]
+    assert not any("ya no están" in a for a in r["avisos"])
+    con_contexto.execute("UPDATE ingest.documents SET stage = 'original', pii_status = 'flagged'")
+    r = cliente_con_contexto.get(ruta).json()
+    assert r["bibliografia"] == [] and r["hipotesis"][0]["citas"] == [] and any("ya no están" in a for a in r["avisos"])
+
+
+def test_los_argumentos_no_dependen_de_la_numeracion_actual(con_contexto, monkeypatch):
+    run = pedir(con_contexto, Falso()).trazabilidad.run_id
+    monkeypatch.setattr(service, "datos_numerados", lambda _: {"D5": "Otro dato"})
+    assert abrir_guardada(con_contexto, run).hipotesis[0].a_favor[0].dato == "Presión intraocular OD: 50.0 mmHg"
+    assert ver(con_contexto, run).caso_en_texto[4] == "Presión intraocular OD: 50.0 mmHg"
+
+
+def test_sin_el_caso_no_se_puede_abrir_para_revisar(db, cliente):
+    assert cliente.get(f"/assistant/differentials/{crear(db)}").status_code == 404
+
+
+def test_el_orden_de_los_datos_es_numerico():
+    assert list(en_orden({"D10": "c", "D2": "b", "D1": "a"})) == ["D1", "D2", "D10"]
+
+
 def test_la_base_rechaza_un_caso_real(db):
     with pytest.raises(psycopg.errors.CheckViolation):
-        db.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data) VALUES (%s, false, '{}')",
+        db.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) VALUES (%s, false, '{}', '{}')",
                    (crear(db),))
     db.rollback()
 
