@@ -12,7 +12,7 @@ simple compatible con FastAPI.
 1. HTML, CSS y JavaScript sin framework ni compilación, servidos por la misma API en `/ui`.
 2. Sin dependencias nuevas y sin recursos de internet; una política de contenido (CSP) lo impone.
 3. Todo texto se inserta como texto, nunca como HTML.
-4. El caso no se guarda: ni en el navegador ni en la base.
+4. El caso no se guarda en el navegador. En la base, solo si la IA hizo una propuesta (cambio del 2026-12-30, abajo).
 5. **No ofrece por defecto los diagnósticos diferenciales** (cambio del 2026-12-30, abajo) mientras ningún modelo sea apto (ADR-0007). Lo dice en
    pantalla, igual que el estado de los signos de alarma.
 6. Si cambian los datos, los resultados anteriores se retiran: nunca se ven junto a otro caso.
@@ -38,7 +38,10 @@ pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
 - Ninguna decisión viene elegida: hay que aceptar, corregir o rechazar cada hipótesis antes de guardar.
 - Si cambia un dato del caso, la propuesta desaparece, también si estaba en camino.
 - Una revisión guardada no se borra; para corregirla se guarda otra (`ai.reviews`).
-- El caso sigue sin guardarse, y no queda registrado quién revisó.
+- El caso, siempre inventado, se guarda junto a la propuesta (`clinical.consultations`): sin él no se puede juzgar
+  después ni la propuesta ni la decisión. La pantalla lo avisa. Buscar casos o bibliografía no guarda nada, y tampoco
+  una consulta que falla o que se detiene por falta de examen.
+- No queda registrado quién revisó.
 
 ## Página original de cada cita (2026-12-30)
 Cada fragmento tiene un botón que muestra la página citada, dibujada desde el PDF guardado en MinIO local.

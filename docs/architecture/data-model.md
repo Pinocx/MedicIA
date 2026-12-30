@@ -15,7 +15,7 @@
 | `cases` | Datos clínicos, texto, diagnóstico confirmado e indicador sintético | Existe, con cargador |
 | `case_embeddings` | Vector del texto clínico, sin el diagnóstico | Existe |
 | `case_images` | Caso, modalidad, ojo, SHA-256 y referencia en MinIO | Existe; la llena `app.cases.load` con dibujos sintéticos de la lista admitida |
-| `consultations` | Caso actual introducido por el médico | Propuesta |
+| `clinical.consultations` | Caso en estudio que originó una propuesta de la IA. No se modifica | Existe, solo para casos sintéticos |
 | `consultation_images` | Imágenes del caso actual | Propuesta |
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
 | `ai.run_sources` | Casos y fragmentos enviados en cada uso, con la etiqueta que vio el modelo | Existe |
@@ -25,7 +25,7 @@
 ## Reglas
 - `cases` contiene casos anteriores confirmados; `consultations`, casos en estudio. No se mezclan.
 - Un caso sin diagnóstico confirmado no entra en `cases`.
-- La base impide casos no sintéticos en `documents` y `cases`; deberá hacerlo también en `consultations`.
+- La base impide casos no sintéticos en `documents`, `cases` y `consultations`.
 - Los datos por ojo se guardan como OD y OI, nunca como un único valor.
 - La propuesta de la IA no se sobrescribe con la decisión del médico: la base impide modificar un uso terminado (`ai.runs`) o una revisión.
 - Los archivos no se guardan en PostgreSQL.

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from ..cases.compare import Comparacion, texto_clinico
 from ..cases.schema import DatosClinicos
@@ -160,6 +161,10 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
     tarea = Tarea("diagnosticos_diferenciales", VERSION_PROMPT, INSTRUCCIONES,
                   crear_formato(list(d), list(casos), list(citas)))
     r = ejecutar(conn, proveedor, tarea, partes, bibliography_processing)
+    # Solo llegan casos sinteticos (ADR-0002) y el gateway ya descarto los que tienen datos personales.
+    conn.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data) VALUES (%s, true, %s)",
+                 (r.run_id, Jsonb(datos.model_dump(mode="json"))))
+    conn.commit()
 
     avisos = [*AVISOS, *([aviso] if aviso else [])]
     if not casos:

@@ -5,9 +5,11 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
-from test_assistant import ABSTENCION, respuesta  # fija antes las variables de entorno
+from test_assistant import ABSTENCION, DATOS, Falso, db as con_contexto, pedir, respuesta, vacia  # noqa: F401 - fija antes las variables de entorno
 
+from app.assistant.reviews import ver
 from app.db import conexion
+from app.gateway.providers import ErrorProveedor
 from app.main import app
 from app.migrate import apply_migrations
 
@@ -108,6 +110,33 @@ def test_la_base_impide_cambiar_lo_registrado(db, cliente, sql):
     with pytest.raises(psycopg.errors.IntegrityError):
         db.execute(sql)
     db.rollback()
+
+
+def test_el_caso_se_guarda_y_se_ve_junto_a_su_propuesta(con_contexto):
+    p = pedir(con_contexto, Falso())
+    v = ver(con_contexto, p.trazabilidad.run_id)
+    assert v.caso == DATOS and v.propuesta[0].diagnostico == p.hipotesis[0].diagnostico
+    with pytest.raises(psycopg.errors.IntegrityError):
+        con_contexto.execute("UPDATE clinical.consultations SET data = '{}'")
+    con_contexto.rollback()
+
+
+@pytest.mark.parametrize("modelo", [Falso({"estado": "x"}), Falso(ErrorProveedor("sin respuesta"))])
+def test_sin_propuesta_no_se_guarda_el_caso(con_contexto, modelo):
+    with pytest.raises(RuntimeError):
+        pedir(con_contexto, modelo)
+    assert con_contexto.execute("SELECT count(*) FROM clinical.consultations").fetchone() == (0,)
+
+
+def test_la_base_rechaza_un_caso_real(db):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data) VALUES (%s, false, '{}')",
+                   (crear(db),))
+    db.rollback()
+
+
+def test_una_propuesta_antigua_se_ve_sin_el_caso(db, cliente):
+    assert cliente.get(f"/assistant/differentials/{crear(db)}/reviews").json()["caso"] is None
 
 
 def test_revisar_no_crea_un_caso_anterior(db, cliente):

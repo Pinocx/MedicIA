@@ -11,6 +11,8 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from ..cases.schema import DatosClinicos
+
 TAREA = "diagnosticos_diferenciales"
 Corto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
 Largo = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=2000)]
@@ -62,6 +64,7 @@ class PropuestaRevisada(BaseModel):
     run_id: uuid.UUID
     fecha: datetime
     modelo: str
+    caso: DatosClinicos | None  # None: propuesta anterior a que se guardara el caso
     propuesta: list[Diagnostico]  # lo que propuso la IA, sin cambios
     revisiones: list[RevisionGuardada]  # de la mas antigua a la vigente
 
@@ -95,9 +98,11 @@ def revisar(conn: psycopg.Connection, run_id: uuid.UUID, r: Revision) -> uuid.UU
 
 def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     fecha, modelo, propuesta = _propuesta(conn, run_id)
+    caso = conn.execute("SELECT data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
     filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment FROM ai.reviews "
                          "WHERE run_id = %s ORDER BY orden", (run_id,)).fetchall()
-    return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, propuesta=propuesta, revisiones=[
+    return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso and caso[0], propuesta=propuesta,
+                             revisiones=[
         RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c,
                          diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
         for i, f, d, dx, ojo, c in filas])
