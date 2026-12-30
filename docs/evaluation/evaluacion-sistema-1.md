@@ -41,3 +41,17 @@ Un argumento tiene un error si le atribuye al paciente algo que no consta, si to
 revés, o si afirma algo médicamente falso. Los lee Claude: es una revisión provisional.
 
 Que un fragmento nombre la enfermedad no prueba que responda la pregunta: el criterio de bibliografía es generoso.
+
+## Resultados (2026-12-30)
+
+### Búsquedas: cumplen el criterio
+
+| Qué | Resultado | Mínimo |
+|---|---|---|
+| Casos similares, con esperado | 4 de 4 | 3 de 4 |
+| Casos similares, sin esperado | 3 de 4 | 3 de 4 |
+| Bibliografía | 7 de 7 | 6 de 7 |
+
+- **Falla:** en ev-07, una queratitis por lentes de contacto, mostró como similar un cierre angular agudo. Se parecen el
+  dolor y la mala visión de un ojo, pero no la enfermedad.
+- En ev-04 la bibliografía del glaucoma apareció recién en el puesto 7 de 8.
