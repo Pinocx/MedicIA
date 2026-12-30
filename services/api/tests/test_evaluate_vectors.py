@@ -1,7 +1,9 @@
 """Con vectores inventados: ninguna imagen de pacientes."""
+import io
 import random
 
 import pytest
+from PIL import Image
 
 from app.tools import evaluate_vectors as ev
 
@@ -51,3 +53,12 @@ def test_diferencia_pareada():
     r = ev.por_paciente(casos, ev.puntuar(vectores, casos))
     assert ev.diferencia(r, r) == {"diferencia": 0, "ic95": [0, 0]}
     assert ev.diferencia(r, {c: -v for c, v in r.items()})["ic95"][0] > 0
+
+
+def test_la_miniatura_no_conserva_detalles():
+    img = Image.new("RGB", (800, 800), (200, 100, 0))
+    img.putpixel((400, 400), (0, 0, 255))
+    b = io.BytesIO()
+    img.save(b, "PNG")
+    v, ancho = ev.miniatura(b.getvalue())
+    assert len(v) == 193 and ancho == 800 and v[:3] == pytest.approx([200 / 255, 100 / 255, 0], abs=0.01)

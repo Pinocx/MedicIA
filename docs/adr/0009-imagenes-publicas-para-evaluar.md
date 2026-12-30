@@ -122,6 +122,28 @@ fijó y se siguió la opción recomendada, según su regla permanente. Se permit
 - Son fotos de un solo hospital: el clasificador puede aprender rasgos de sus cámaras y no de la enfermedad.
   Superar el corte no valida a ningún modelo.
 
+## Resultado de los vectores en glaucoma (2026-12-30): no concluyente
+
+| Qué recibe el clasificador | AUROC por paciente | Intervalo del 95 % |
+|---|---|---|
+| Vector de VisionFM | 0,984 | 0,972 a 0,994 |
+| Vector de FLAIR | 0,990 | 0,980 a 0,997 |
+| **Control:** la foto reducida a 8 x 8 colores | **0,945** | 0,914 a 0,973 |
+| **Control:** solo el ancho de la foto, sin clasificador | **0,781** | 0,728 a 0,830 |
+
+Según el criterio previo ningún modelo se descarta, y la diferencia entre ambos (-0,005; de -0,016 a 0,004) no
+permite decir que uno sea mejor. **Pero el resultado no demuestra que reconozcan el glaucoma:**
+- Los controles se agregaron **después** de ver un resultado demasiado bueno. En 8 x 8 píxeles no se distingue la
+  excavación de la papila, y aun así casi alcanza a los modelos.
+- El ancho de la foto no es un signo clínico: casi todas las de más de 1.910 píxeles son de pacientes con glaucoma.
+  Las fotos de los dos grupos no se tomaron o no se recortaron igual.
+- No se sabe cuánto del resultado es enfermedad y cuánto es ese atajo. **HYGD no sirve para entrenar ni para
+  comparar clasificadores de glaucoma.**
+- El 0,756 de FLAIR con textos no aprendió de estas fotos, pero pudo verse afectado por la misma diferencia, y es
+  menor que el del ancho solo. Refuerza no habilitar una señal de glaucoma.
+
+Desde ahora toda medición con clasificador lleva estos controles (`evaluate_vectors`).
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

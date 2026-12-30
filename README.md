@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); VisionFM funciona, sin medir su calidad, y RETFound espera sus pesos, ambos solo para investigación local. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); VisionFM funciona, con una medición en glaucoma no concluyente, y RETFound espera sus pesos, ambos solo para investigación local. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan la carga de imágenes desde la pantalla, los diferenciales y la revisión médica |
@@ -179,6 +179,7 @@ Para medir FLAIR, copiá `B. Disease Grading.zip` de IDRiD y el ZIP de HYGD, con
 ```bash
 docker compose exec api python -m app.tools.evaluate_vision                   # IDRiD, retinopatía diabética
 docker compose exec api python -m app.tools.evaluate_vision --conjunto hygd   # HYGD, glaucoma
+docker compose exec api python -m app.tools.evaluate_vectors                  # HYGD, vectores de VisionFM y FLAIR, con controles
 ```
 
 Al pasar un permiso a `si`, hay que tener los pesos copiados y reiniciar con `docker compose up -d api`. El permiso resuelve la licencia, no la calidad: el nivel de validación no cambia.

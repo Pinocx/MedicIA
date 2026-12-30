@@ -4,10 +4,14 @@ Entrena un clasificador lineal descartable: vive en memoria y se pierde al termi
 puntua con un clasificador que no vio ninguna de sus fotos. Sin base de datos y con resultados agregados.
 No es una funcion clinica.
 
-Uso: python -m app.tools.evaluate_vectors [--modelos visionfm-fundus,flair] [--limite 5]
+Mide siempre un control: lo que se consigue sin ver detalles de la foto. Si el control tambien separa a los
+enfermos, un buen resultado del modelo no prueba que reconozca la enfermedad.
+
+Uso: python -m app.tools.evaluate_vectors [--solo-control] [--modelos visionfm-fundus,flair] [--limite 5]
 """
 import argparse
 import hashlib
+import io
 import json
 import math
 import random
@@ -15,6 +19,8 @@ import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+
+from PIL import Image
 
 from ..config import get_settings
 from ..gateway.policy import TipoDato
@@ -89,6 +95,15 @@ def puntuar(vectores: list[list[float]], casos: list[Caso]) -> list[float]:
     return puntos
 
 
+def miniatura(contenido: bytes) -> tuple[list[float], float]:
+    """La foto reducida a 8 x 8 colores, y su ancho original."""
+    img = Image.open(io.BytesIO(contenido), formats=("PNG", "JPEG"))
+    ancho = float(img.width)
+    img.draft("RGB", (256, 256))
+    colores = img.convert("RGB").resize((8, 8), Image.Resampling.BOX).tobytes()
+    return [x / 255 for x in colores] + [1.0], ancho
+
+
 def por_paciente(casos: list[Caso], puntos: list[float]) -> dict[Caso, float]:
     grupos: dict[Caso, list[float]] = {}
     for c, p in zip(casos, puntos, strict=True):
@@ -116,6 +131,7 @@ def diferencia(a: dict[Caso, float], b: dict[Caso, float], n: int = 1000) -> dic
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--modelos", default="visionfm-fundus,flair", help="se compara el primero con cada uno de los demas")
+    ap.add_argument("--solo-control", action="store_true", help="mide el control sin usar ningun modelo")
     ap.add_argument("--limite", type=int, help="solo comprueba el circuito con N imagenes; no mide")
     ap.add_argument("--salida", default="/reports/evaluacion-vectores-glaucoma.json")
     args = ap.parse_args()
@@ -123,7 +139,7 @@ def main() -> None:
     archivo = CARPETA / conjunto.archivo
     if not archivo.is_file():
         raise SystemExit(f"Falta {archivo}. Ver docs/adr/0009-imagenes-publicas-para-evaluar.md")
-    modelos = args.modelos.split(",")
+    modelos = [] if args.solo_control else args.modelos.split(",")
     registro = cargar_registro()
     sumas = {m: registro[m].checkpoint.sha256 for m in modelos}
     adaptadores = crear_adaptadores(get_settings().vision_url, sumas)
@@ -135,6 +151,14 @@ def main() -> None:
         lista = conjunto.leer(z)[:args.limite]
         if any(z.getinfo(r).file_size > MAX_IMAGEN for r, _ in lista):
             raise SystemExit("una imagen es demasiado grande")
+        if not args.limite:
+            casos = [c for _, c in lista]
+            colores, anchos = zip(*(miniatura(z.read(r)) for r, _ in lista))
+            control = {"miniatura_8x8": resumir(por_paciente(casos, puntuar(list(colores), casos))),
+                       "ancho_de_la_foto": resumir(por_paciente(casos, list(anchos)))}
+            print(f"Control, sin ver detalles: {json.dumps(control)}", flush=True)
+            if args.solo_control:
+                return
         for m in modelos:
             vectores, inicio = [], time.perf_counter()
             for i, (ruta, _) in enumerate(lista, 1):
@@ -144,7 +168,6 @@ def main() -> None:
                 if i % 100 == 0:
                     print(f"  {m} {i}/{len(lista)}  {time.perf_counter() - inicio:.0f} s", flush=True)
             if not args.limite:
-                casos = [c for _, c in lista]
                 resultados[m] = por_paciente(casos, puntuar(vectores, casos))
     if args.limite:
         print(f"Circuito comprobado con {len(lista)} imagenes. No es una medicion.")
@@ -153,6 +176,7 @@ def main() -> None:
         sha_zip = hashlib.file_digest(f, "sha256").hexdigest()
     informe = {"fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"), "conjunto": conjunto.nombre,
                "conjunto_sha256": sha_zip, "imagenes": len(lista), "partes": PARTES, "checkpoints": sumas,
+               "control": control,
                "por_paciente": {m: resumir(r) for m, r in resultados.items()},
                "diferencias": {f"{modelos[0]} - {m}": diferencia(resultados[modelos[0]], resultados[m])
                                for m in modelos[1:]},
