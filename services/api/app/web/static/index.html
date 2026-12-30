@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medic IA: consulta de un caso</title>
+<link rel="stylesheet" href="/ui/estilo.css">
+<script src="/ui/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Medic IA</h1>
+  <p class="limite"><strong>En desarrollo. No usar con pacientes.</strong> Solo casos inventados. El médico siempre revisa y decide.</p>
+</header>
+<main>
+<form id="caso" autocomplete="off" novalidate>
+  <div class="titulo"><h2>Datos del caso</h2><button type="button" id="ejemplo" class="secundario">Cargar un ejemplo</button></div>
+  <div class="fila">
+    <label>Edad
+      <select name="edad_rango" required>
+        <option value="">Elegir</option><option>0-9</option><option>10-19</option><option>20-29</option><option>30-39</option>
+        <option>40-49</option><option>50-59</option><option>60-69</option><option>70-79</option><option>80-89</option><option>90+</option>
+      </select></label>
+    <label>Sexo
+      <select name="sexo"><option value="desconocido">No consta</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="otro">Otro</option></select></label>
+  </div>
+  <label>Motivo de consulta <textarea name="motivo_consulta" rows="2" maxlength="5000" required></textarea></label>
+  <label>Síntomas <small>uno por línea</small><textarea name="sintomas" rows="3"></textarea></label>
+  <label>Evolución <input name="evolucion" maxlength="5000"></label>
+  <label>Antecedentes <small>uno por línea</small><textarea name="antecedentes" rows="2"></textarea></label>
+  <label>Medicación <small>una por línea</small><textarea name="medicacion" rows="2"></textarea></label>
+
+  <h3>Examen</h3>
+  <div class="ojos" role="group" aria-label="Examen por ojo">
+    <span></span><strong>Derecho (OD)</strong><strong>Izquierdo (OI)</strong>
+    <span>Agudeza visual</span>
+    <input name="agudeza_visual.OD" aria-label="Agudeza visual, ojo derecho" placeholder="20/40"><input name="agudeza_visual.OI" aria-label="Agudeza visual, ojo izquierdo" placeholder="20/40">
+    <span>Presión (mmHg)</span>
+    <input name="presion_intraocular_mmHg.OD" type="number" min="0" max="100" step="any" aria-label="Presión intraocular, ojo derecho"><input name="presion_intraocular_mmHg.OI" type="number" min="0" max="100" step="any" aria-label="Presión intraocular, ojo izquierdo">
+    <span>Excavación papilar</span>
+    <input name="excavacion_papilar.OD" type="number" min="0" max="1" step="any" aria-label="Excavación papilar, ojo derecho"><input name="excavacion_papilar.OI" type="number" min="0" max="1" step="any" aria-label="Excavación papilar, ojo izquierdo">
+    <span>Segmento anterior</span>
+    <textarea name="segmento_anterior.OD" rows="2" aria-label="Segmento anterior, ojo derecho"></textarea><textarea name="segmento_anterior.OI" rows="2" aria-label="Segmento anterior, ojo izquierdo"></textarea>
+    <span>Fondo de ojo</span>
+    <textarea name="fondo_de_ojo.OD" rows="2" aria-label="Fondo de ojo, ojo derecho"></textarea><textarea name="fondo_de_ojo.OI" rows="2" aria-label="Fondo de ojo, ojo izquierdo"></textarea>
+  </div>
+  <label>Gonioscopia <input name="gonioscopia" maxlength="5000"></label>
+  <label>Estudios <small>uno por línea</small><textarea name="estudios" rows="2"></textarea></label>
+  <label>Pregunta para la bibliografía <small>si queda vacía, se usan el motivo, los síntomas y el fondo de ojo</small><input name="pregunta" maxlength="2000"></label>
+
+  <label class="confirmar"><input type="checkbox" name="synthetic"> Este caso es inventado: no contiene datos de una persona real.</label>
+  <button type="submit" id="buscar">Buscar casos y bibliografía</button>
+  <p id="estado" role="status"></p>
+</form>
+
+<div id="resultados">
+  <section class="alarmas"><h2>Signos de alarma</h2><div id="alarmas"><p>Todavía no se consultó.</p></div></section>
+  <section class="casos"><h2>Casos anteriores similares</h2>
+    <p class="nota">Parecido no es probabilidad: el orden no indica qué enfermedad es más probable.</p>
+    <div id="casos"><p>Todavía no se consultó.</p></div></section>
+  <section class="biblio"><h2>Bibliografía</h2>
+    <p class="nota">Fragmentos literales de las fuentes. La página es la posición en el PDF.</p>
+    <div id="biblio"><p>Todavía no se consultó.</p></div></section>
+  <section class="ia"><h2>Diagnósticos diferenciales por IA</h2>
+    <p>No disponibles: ningún modelo evaluado es confiable. Uno omitió una urgencia en un caso de prueba.</p></section>
+</div>
+</main>
+</body>
+</html>

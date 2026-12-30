@@ -13,7 +13,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
-| Interfaz y revisión médica | Pendiente |
+| Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan imágenes, diferenciales y revisión médica |
 
 La infraestructura local ya incluye una API FastAPI, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
 
@@ -136,6 +136,9 @@ Para probarlo con consultas de `data/eval/consultas-casos.json`:
 ```powershell
 docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si-02
 ```
+
+## Interfaz
+Con los servicios en marcha y Ollama abierto, entrá en <http://localhost:8000/ui>. Permite cargar un caso inventado y ver casos similares y bibliografía con sus citas. No guarda el caso ni ofrece diagnósticos diferenciales ([ADR-0010](docs/adr/0010-interfaz-web.md)).
 
 ## Signos de alarma
 `POST /assistant/alarms` señala posibles urgencias con reglas fijas, sin IA. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.

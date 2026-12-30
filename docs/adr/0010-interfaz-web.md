@@ -1,0 +1,32 @@
+# ADR-0010: Interfaz web servida por FastAPI, sin framework
+
+- Estado: Propuesto
+- Fecha: 2026-12-30
+- Propone resolver: D-06
+
+## Contexto
+Todo se usa por la API, y un oftalmólogo no puede revisar así el trabajo. D-06 pide la opción más
+simple compatible con FastAPI.
+
+## Decisión
+1. HTML, CSS y JavaScript sin framework ni compilación, servidos por la misma API en `/ui`.
+2. Sin dependencias nuevas y sin recursos de internet; una política de contenido (CSP) lo impone.
+3. Todo texto se inserta como texto, nunca como HTML.
+4. El caso no se guarda: ni en el navegador ni en la base.
+5. **No ofrece los diagnósticos diferenciales** mientras ningún modelo sea apto (ADR-0007). Lo dice en
+   pantalla, igual que el estado de los signos de alarma.
+6. Si cambian los datos, los resultados anteriores se retiran: nunca se ven junto a otro caso.
+
+## Alternativas
+
+| Opción | A favor | En contra |
+|---|---|---|
+| **HTML y JavaScript propios** | Costo cero, nada que compilar ni actualizar | Incómodo si crece mucho |
+| Plantillas Jinja2 con HTMX | Poca lógica en el navegador | Dos dependencias más y respuestas HTML además de la API |
+| React o Angular | Mejor para una aplicación grande | Compilación, Node y muchas dependencias para una sola pantalla |
+| Streamlit | Muy rápido para prototipos | Otro servicio y poco control sobre lo que se muestra |
+
+## Consecuencias
+- No hay usuarios ni contraseñas: solo escucha en este equipo (`127.0.0.1`). Abrirla a la red exige
+  autenticación y otro ADR.
+- Conviene revisar la decisión cuando se agreguen imágenes o la revisión médica (MIA-14 y MIA-18).

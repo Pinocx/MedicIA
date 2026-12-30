@@ -1,0 +1,29 @@
+:root { color-scheme: light; --texto: #1c2733; --suave: #526170; --borde: #c9d2da; --medico: #1f5f99; --caso: #6b4a9e; --fuente: #2b6e4f; --alarma: #a32020; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--texto); background: #f3f5f7; }
+header { padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--borde); }
+h1 { margin: 0; font-size: 1.4rem; } h2 { margin: 0; font-size: 1.15rem; } h3 { margin: .5rem 0 0; font-size: 1rem; }
+.limite { margin: .25rem 0 0; } .limite strong { color: var(--alarma); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; padding: 1.5rem; max-width: 1500px; margin: auto; align-items: start; }
+form, section { background: #fff; border: 1px solid var(--borde); border-radius: 6px; padding: 1.25rem; }
+form { display: grid; gap: .9rem; border-top: 4px solid var(--medico); }
+#resultados { display: grid; gap: 1rem; }
+section { border-top: 4px solid var(--borde); overflow-wrap: anywhere; }
+.alarmas { border-top-color: var(--alarma); } .casos { border-top-color: var(--caso); } .biblio { border-top-color: var(--fuente); }
+.titulo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+label { display: block; font-weight: 600; } small, .nota, .meta { font-weight: 400; color: var(--suave); font-size: .9rem; }
+input, select, textarea { width: 100%; font: inherit; font-weight: 400; color: inherit; padding: .45rem .55rem; border: 1px solid #8796a3; border-radius: 4px; background: #fff; }
+textarea { resize: vertical; }
+.ojos { display: grid; grid-template-columns: 8.5rem 1fr 1fr; gap: .5rem; align-items: center; }
+.confirmar { font-weight: 400; display: flex; gap: .6rem; align-items: baseline; } .confirmar input { width: auto; }
+button { font: inherit; font-weight: 600; padding: .6rem 1rem; border: 1px solid var(--medico); border-radius: 4px; background: var(--medico); color: #fff; cursor: pointer; }
+button.secundario { background: #fff; color: var(--medico); } button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+#estado { margin: 0; min-height: 1.5rem; } .error { color: var(--alarma); }
+article { padding: .9rem 0; border-top: 1px solid var(--borde); } article:first-child { border-top: 0; }
+article h3 { margin: 0; } .nota, .meta { margin: .2rem 0 .6rem; }
+.fragmento { white-space: pre-line; max-height: 15rem; overflow: auto; margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; margin: .4rem 0 .8rem; table-layout: fixed; }
+caption { text-align: left; font-weight: 600; } th, td { text-align: left; vertical-align: top; padding: .3rem .5rem .3rem 0; border-bottom: 1px solid #e4e9ed; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 1rem; } .ojos { grid-template-columns: 1fr 1fr; } .ojos > span { grid-column: 1 / -1; } .ojos > span:first-child { display: none; } }

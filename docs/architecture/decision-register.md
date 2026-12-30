@@ -11,7 +11,7 @@ Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 | D-09 | Modelo para OCT | MIA-25 | Licencia de RETFound o VisionFM, o entrenar un clasificador sobre DINOv2 |
 | D-10 | Bibliografía `personal_use` en el producto comercial | Salida comercial | Licencia de cada fuente, o excluirla del producto |
 | D-05 | Bibliografía real con un proveedor externo | MIA-16 | Modelo local suficiente, o revisión de derechos y cambio de política |
-| D-06 | Tecnología de la interfaz | MIA-17 | La opción más simple compatible con FastAPI |
+| D-06 | Tecnología de la interfaz | MIA-17 | ADR-0010 propone HTML y JavaScript sin framework, servidos por FastAPI |
 | D-07 | Uso de casos reales anonimizados | MIA-21 | Privacidad, autorización y anonimización |
 
 ## Resueltas

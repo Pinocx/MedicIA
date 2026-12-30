@@ -1,0 +1,190 @@
+"use strict";
+// Todo texto se inserta con textContent: nada de lo que llega se interpreta como HTML.
+const $ = (id) => document.getElementById(id);
+const form = $("caso");
+const PARES = ["agudeza_visual", "presion_intraocular_mmHg", "excavacion_papilar", "segmento_anterior", "fondo_de_ojo"];
+const NUMERICOS = ["presion_intraocular_mmHg", "excavacion_papilar"];
+const LISTAS = ["sintomas", "antecedentes", "medicacion", "estudios"];
+const ZONAS = ["alarmas", "casos", "biblio"];
+let consulta = 0; // descarta las respuestas de una consulta anterior
+
+const EJEMPLO = {
+  edad_rango: "60-69", sexo: "M", motivo_consulta: "Su óptico le notó daño en el nervio óptico.",
+  sintomas: "tropieza con objetos a los lados", evolucion: "Lenta, sin dolor.", antecedentes: "hipertensión arterial",
+  "agudeza_visual.OD": "20/25", "agudeza_visual.OI": "20/25", "presion_intraocular_mmHg.OD": "28",
+  "presion_intraocular_mmHg.OI": "25", "excavacion_papilar.OD": "0.8", "excavacion_papilar.OI": "0.7",
+  gonioscopia: "Ángulo abierto en ambos ojos", estudios: "Campo visual: escalón nasal en OD",
+};
+
+function crear(etiqueta, texto, clase) {
+  const e = document.createElement(etiqueta);
+  if (texto != null) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+
+const valor = (nombre) => form.elements[nombre].value.trim();
+const lineas = (nombre) => valor(nombre).split("\n").map((x) => x.trim()).filter(Boolean);
+
+function leerDatos() {
+  const examen = {};
+  for (const campo of PARES) {
+    const par = {};
+    for (const ojo of ["OD", "OI"]) {
+      const v = valor(`${campo}.${ojo}`);
+      if (v) par[ojo] = NUMERICOS.includes(campo) ? Number(v) : v;
+    }
+    if (Object.keys(par).length) examen[campo] = par;
+  }
+  if (valor("gonioscopia")) examen.gonioscopia = valor("gonioscopia");
+  const datos = { edad_rango: valor("edad_rango"), sexo: valor("sexo"), motivo_consulta: valor("motivo_consulta"), examen };
+  if (valor("evolucion")) datos.evolucion = valor("evolucion");
+  for (const campo of LISTAS) datos[campo] = lineas(campo);
+  return datos;
+}
+
+function pregunta(datos) {
+  const fondo = Object.values(datos.examen.fondo_de_ojo || {});
+  return valor("pregunta") || [datos.motivo_consulta, ...datos.sintomas, ...fondo].join(". ").slice(0, 2000);
+}
+
+async function pedir(ruta, cuerpo) {
+  let r;
+  try {
+    r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+  } catch {
+    throw new Error("No se pudo conectar con Medic IA.");
+  }
+  const datos = await r.json().catch(() => null);
+  if (r.ok && datos) return datos;
+  const detalle = datos && datos.detail;
+  const texto = Array.isArray(detalle)
+    ? "Revisá estos datos: " + detalle.map((d) => `${d.loc.slice(2).join(", ") || "consulta"} (${d.msg})`).join("; ")
+    : detalle || "El servicio respondió con un error.";
+  throw Object.assign(new Error(texto), { codigo: r.status });
+}
+
+function tabla(titulo, pares) {
+  const t = crear("table");
+  t.append(crear("caption", titulo));
+  const cabeza = crear("tr");
+  for (const x of ["Dato", "Este caso", "Caso anterior"]) {
+    const th = crear("th", x);
+    th.scope = "col";
+    cabeza.append(th);
+  }
+  t.append(cabeza);
+  for (const p of pares) {
+    const fila = crear("tr");
+    fila.append(crear("td", p.campo), crear("td", p.consulta ?? "no consta"), crear("td", p.caso ?? "no consta"));
+    t.append(fila);
+  }
+  return t;
+}
+
+function pintarCasos(r) {
+  const nodos = r.casos.map((c) => {
+    const a = crear("article");
+    a.append(crear("h3", `${c.diagnostico_confirmado} (${c.diagnostico_ojo})`),
+      crear("p", `${c.caso_id}, caso inventado. Confirmación: ${c.forma_confirmacion}`, "meta"));
+    const x = c.comparacion;
+    // Las diferencias van primero: es lo que evita confiar de mas en el parecido.
+    for (const [titulo, pares] of [["Diferencias", x.diferencias], ["Coincidencias", x.coincidencias],
+      ["Falta en alguno de los dos", x.sin_datos], ["Texto que el sistema no interpreta", x.texto_libre]]) {
+      if (pares.length) a.append(tabla(titulo, pares));
+    }
+    return a;
+  });
+  return [...nodos, ...r.avisos.map((t) => crear("p", t)), crear("p", `Se compararon ${r.casos_consultados} casos.`, "meta")];
+}
+
+function pintarBiblio(r) {
+  const nodos = r.resultados.map((f) => {
+    const a = crear("article");
+    const paginas = f.pagina_inicio === f.pagina_fin ? `página ${f.pagina_inicio}` : `páginas ${f.pagina_inicio} a ${f.pagina_fin}`;
+    const tipo = f.tipo === "case_report" ? "Reporte de un caso publicado" : "Libro, guía u otra fuente";
+    const texto = crear("p", f.texto, "fragmento");
+    texto.tabIndex = 0;
+    a.append(crear("h3", f.documento), crear("p", [tipo, paginas, f.seccion.join(" > ")].filter(Boolean).join(". "), "meta"), texto);
+    return a;
+  });
+  if (!nodos.length) nodos.push(crear("p", "No se encontró bibliografía relacionada."));
+  return r.aviso ? [...nodos, crear("p", r.aviso)] : nodos;
+}
+
+function pintarAlarmas(r) {
+  const nodos = r.alarmas.map((x) => {
+    const a = crear("article");
+    a.append(crear("h3", x.sospecha), crear("p", `Consta: ${x.datos.join(" / ")}`));
+    return a;
+  });
+  if (!nodos.length) nodos.push(crear("p", "Ninguna regla se activó. Esto no descarta una urgencia."));
+  return [...nodos, crear("p", r.aviso, "meta")];
+}
+
+async function mostrar(numero, zona, promesa, pintar) {
+  let nodos;
+  let bien = true;
+  try {
+    nodos = pintar(await promesa);
+  } catch (e) {
+    const apagadas = zona === "alarmas" && e.codigo === 403;
+    bien = apagadas;
+    nodos = [crear("p", apagadas
+      ? "Apagados: falta que un oftalmólogo apruebe las reglas. Este caso no se revisó en busca de urgencias."
+      : e.message, apagadas ? "" : "error")];
+  }
+  if (numero === consulta) $(zona).replaceChildren(...nodos);
+  return bien;
+}
+
+function limpiar(texto) {
+  for (const z of ZONAS) $(z).replaceChildren(crear("p", texto));
+}
+
+function avisar(texto, error = false) {
+  $("estado").textContent = texto;
+  $("estado").className = error ? "error" : "";
+}
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!form.elements.synthetic.checked) return avisar("Confirmá que el caso es inventado. No se admiten datos reales.", true);
+  const malo = [...form.elements].find((e) => !e.checkValidity());
+  if (malo || !valor("motivo_consulta")) {
+    (malo || form.elements.motivo_consulta).focus();
+    return avisar("Revisá el campo marcado: falta un dato o está fuera de rango.", true);
+  }
+  const numero = ++consulta;
+  const datos = leerDatos();
+  const caso = { synthetic: true, datos };
+  $("buscar").disabled = true;
+  avisar("Buscando…");
+  limpiar("Buscando…");
+  const similares = pedir("/cases/similar", caso);
+  // Si el caso se rechaza, por ejemplo por un dato personal, su texto no se usa para buscar.
+  const bibliografia = similares.catch((e) => {
+    if (e.codigo === 422) throw new Error("No se buscó porque el caso fue rechazado.");
+  }).then(() => pedir("/bibliography/search", { pregunta: pregunta(datos) }));
+  const bien = await Promise.all([
+    mostrar(numero, "alarmas", pedir("/assistant/alarms", caso), pintarAlarmas),
+    mostrar(numero, "casos", similares, pintarCasos),
+    mostrar(numero, "biblio", bibliografia, pintarBiblio),
+  ]);
+  $("buscar").disabled = false;
+  if (numero === consulta) avisar(bien.every(Boolean) ? "Consulta terminada." : "La consulta terminó con errores.", !bien.every(Boolean));
+});
+
+form.addEventListener("input", () => {
+  if (!consulta) return;
+  consulta += 1; // una respuesta en camino ya no corresponde a estos datos
+  limpiar("Los datos cambiaron. Volvé a buscar.");
+  avisar("");
+});
+
+$("ejemplo").addEventListener("click", () => {
+  form.reset();
+  for (const [nombre, v] of Object.entries(EJEMPLO)) form.elements[nombre].value = v;
+  form.elements.synthetic.checked = true;
+  form.dispatchEvent(new Event("input"));
+});

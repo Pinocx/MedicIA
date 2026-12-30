@@ -1,0 +1,51 @@
+import os
+import re
+
+os.environ.setdefault("POSTGRES_PASSWORD", "test")
+os.environ.setdefault("MINIO_ROOT_USER", "test")
+os.environ.setdefault("MINIO_ROOT_PASSWORD", "test-test-test")
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.cases.schema import DatosClinicos, Examen  # noqa: E402
+from app.main import app  # noqa: E402
+from app.web.router import CARPETA  # noqa: E402
+
+cliente = TestClient(app)
+HTML = (CARPETA / "index.html").read_text(encoding="utf-8")
+JS = (CARPETA / "app.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("ruta, tipo", [("/ui", "text/html"), ("/ui/app.js", "text/javascript"), ("/ui/estilo.css", "text/css")])
+def test_sirve_los_archivos_con_politica_de_contenido(ruta, tipo):
+    r = cliente.get(ruta)
+    assert r.status_code == 200 and r.headers["content-type"].startswith(tipo)
+    csp = r.headers["content-security-policy"]
+    assert "default-src 'none'" in csp and "unsafe" not in csp and "http" not in csp
+
+
+def test_no_sirve_otros_archivos():
+    assert cliente.get("/ui/router.py").status_code == 404
+    assert cliente.get("/ui/..%2frouter.py").status_code == 404
+
+
+def test_sin_recursos_externos_ni_html_dinamico():
+    todo = HTML + JS + (CARPETA / "estilo.css").read_text(encoding="utf-8")
+    assert not re.search(r"https?://|innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|localStorage|sessionStorage", todo)
+    assert not re.search(r"<script(?![^>]*src=)|\son\w+=|style=", HTML)
+
+
+def test_los_campos_existen_en_el_esquema():
+    campos = set(re.findall(r'name="([^"]+)"', HTML)) - {"viewport", "pregunta", "synthetic"}
+    validos = set(DatosClinicos.model_fields) | set(Examen.model_fields)
+    assert {c.split(".")[0] for c in campos} <= validos
+    for rango in re.findall(r"<option>([^<]+)</option>", HTML):
+        DatosClinicos(edad_rango=rango, sexo="F", motivo_consulta="x", examen={})
+
+
+def test_dice_sus_limites():
+    for texto in ("No usar con pacientes", "Parecido no es probabilidad", "ningún modelo evaluado es confiable"):
+        assert texto in HTML
+    assert "no se revisó en busca de urgencias" in JS and "no descarta una urgencia" in JS
+    assert "/assistant/differentials" not in JS
