@@ -34,12 +34,12 @@ MINIMO = 0.70
 MAX_IMAGEN = 30_000_000
 
 
-def leer_prueba(z: zipfile.ZipFile) -> list[tuple[str, int]]:
-    """(ruta dentro del ZIP, grado) de las imagenes de prueba. Falla si falta o sobra alguna."""
+def leer_prueba(z: zipfile.ZipFile, grupo: str = "testing") -> list[tuple[str, int]]:
+    """(ruta dentro del ZIP, grado) de las imagenes de prueba o, con 'training', de ajuste. Falla si falta o sobra alguna."""
     archivos = [n for n in z.namelist() if not n.endswith("/") and "__MACOSX" not in n]
-    etiquetas = [n for n in archivos if n.lower().endswith(".csv") and "testing" in n.lower()]
+    etiquetas = [n for n in archivos if n.lower().endswith(".csv") and grupo in n.lower()]
     imagenes = {PurePosixPath(n).stem: n for n in archivos
-                if n.lower().endswith(".jpg") and "testing set" in n.lower()}
+                if n.lower().endswith(".jpg") and f"{grupo} set" in n.lower()}
     if len(etiquetas) != 1 or not imagenes:
         raise ValueError("el archivo no tiene la estructura esperada de IDRiD")
     texto = z.read(etiquetas[0]).decode("utf-8-sig")

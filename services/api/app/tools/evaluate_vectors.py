@@ -1,13 +1,16 @@
-"""Mide si el vector de un modelo de imagen separa pacientes con y sin glaucoma (ADR-0009, HYGD).
+"""Mide si el vector de un modelo de imagen separa ojos con y sin una enfermedad (ADR-0009).
 
-Entrena un clasificador lineal descartable: vive en memoria y se pierde al terminar. Cada paciente se
-puntua con un clasificador que no vio ninguna de sus fotos. Sin base de datos y con resultados agregados.
+HYGD: glaucoma, por paciente. IDRiD: retinopatia diabetica de grado 2 o mas, por imagen.
+
+Entrena un clasificador lineal descartable: vive en memoria y se pierde al terminar. Cada caso se
+puntua con un clasificador que no lo vio. Sin base de datos y con resultados agregados.
 No es una funcion clinica.
 
 Mide siempre un control: lo que se consigue sin ver detalles de la foto. Si el control tambien separa a los
 enfermos, un buen resultado del modelo no prueba que reconozca la enfermedad.
 
-Uso: python -m app.tools.evaluate_vectors [--solo-control] [--modelos visionfm-fundus,flair] [--limite 5]
+Uso: python -m app.tools.evaluate_vectors [--conjunto hygd|idrid] [--solo-control]
+       [--modelos visionfm-fundus,flair] [--limite 5]
 """
 import argparse
 import hashlib
@@ -17,6 +20,7 @@ import math
 import random
 import time
 import zipfile
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,10 +31,10 @@ from ..gateway.policy import TipoDato
 from ..vision.adapters import crear_adaptadores
 from ..vision.contract import Imagen, Modalidad, Tarea
 from ..vision.registry import cargar_registro
-from .evaluate_vision import CARPETA, CONJUNTOS, MAX_IMAGEN, MINIMO, auroc, con_intervalo
+from .evaluate_vision import CARPETA, CONJUNTOS, MAX_IMAGEN, MINIMO, auroc, con_intervalo, leer_prueba
 
 PARTES = 5
-Caso = tuple[str, int]  # paciente y 1 si tiene glaucoma
+Caso = tuple[str, int]  # paciente (en IDRiD, imagen) y 1 si tiene la enfermedad
 
 
 def repartir_pacientes(casos: list[Caso], partes: int = PARTES) -> dict[str, int]:
@@ -41,6 +45,16 @@ def repartir_pacientes(casos: list[Caso], partes: int = PARTES) -> dict[str, int
         azar.shuffle(pacientes)
         parte |= {p: i % partes for i, p in enumerate(pacientes)}
     return parte
+
+
+def leer_idrid(z: zipfile.ZipFile) -> tuple[list[tuple[str, Caso]], dict[str, int]]:
+    """Las 413 imagenes de ajuste, en la parte 1, y las 103 de prueba, en la 0: el reparto de sus autores."""
+    lista, parte = [], {}
+    for k, grupo in enumerate(("testing", "training")):
+        for ruta, grado in leer_prueba(z, grupo):
+            lista.append((ruta, (ruta, int(grado >= 2))))
+            parte[ruta] = k
+    return lista, parte
 
 
 def _resolver(a: list[list[float]], b: list[float]) -> list[float]:
@@ -62,9 +76,11 @@ def _resolver(a: list[list[float]], b: list[float]) -> list[float]:
     return x
 
 
-def puntuar(vectores: list[list[float]], casos: list[Caso]) -> list[float]:
+def puntuar(vectores: list[list[float]], casos: list[Caso], parte: dict[str, int] | None = None,
+            evaluar: Sequence[int] = range(PARTES)) -> list[float]:
     """Puntuacion de cada imagen con un clasificador lineal (ridge) entrenado sin su paciente.
 
+    'evaluar': partes que se puntuan; las imagenes de las demas solo entrenan y quedan en 0.
     Sin nada que ajustar: vectores de largo 1 y una regularizacion igual a la varianza media.
     """
     unitarios = []
@@ -76,9 +92,9 @@ def puntuar(vectores: list[list[float]], casos: list[Caso]) -> list[float]:
     for i in range(n):
         for j in range(i + 1):
             g[i][j] = g[j][i] = math.sumprod(unitarios[i], unitarios[j])
-    parte = repartir_pacientes(casos)
+    parte = parte or repartir_pacientes(casos)
     puntos = [0.0] * n
-    for k in range(PARTES):
+    for k in evaluar:
         dentro = [i for i in range(n) if parte[casos[i][0]] != k]
         m = len(dentro)
         medias = [sum(g[i][j] for j in dentro) / m for i in range(n)]  # de cada imagen con las de entrenamiento
@@ -133,9 +149,10 @@ def main() -> None:
     ap.add_argument("--modelos", default="visionfm-fundus,flair", help="se compara el primero con cada uno de los demas")
     ap.add_argument("--solo-control", action="store_true", help="mide el control sin usar ningun modelo")
     ap.add_argument("--limite", type=int, help="solo comprueba el circuito con N imagenes; no mide")
-    ap.add_argument("--salida", default="/reports/evaluacion-vectores-glaucoma.json")
+    ap.add_argument("--conjunto", choices=("hygd", "idrid"), default="hygd")
+    ap.add_argument("--salida")
     args = ap.parse_args()
-    conjunto = CONJUNTOS["hygd"]
+    conjunto = CONJUNTOS[args.conjunto]
     archivo = CARPETA / conjunto.archivo
     if not archivo.is_file():
         raise SystemExit(f"Falta {archivo}. Ver docs/adr/0009-imagenes-publicas-para-evaluar.md")
@@ -148,14 +165,26 @@ def main() -> None:
             raise SystemExit(f"{m}: {motivo}")
     tarea, resultados = Tarea(tipo="caracteristicas"), {}
     with zipfile.ZipFile(archivo) as z:
-        lista = conjunto.leer(z)[:args.limite]
+        if args.conjunto == "idrid":
+            lista, parte = leer_idrid(z)
+            evaluar: Sequence[int] = (0,)
+        else:
+            lista = conjunto.leer(z)
+            parte, evaluar = repartir_pacientes([c for _, c in lista]), range(PARTES)
+        lista = lista[:args.limite]
+
+        def medir(puntos: Sequence[float]) -> dict[Caso, float]:
+            medidos = [i for i, c in enumerate(casos) if parte[c[0]] in evaluar]
+            return por_paciente([casos[i] for i in medidos], [puntos[i] for i in medidos])
+
         if any(z.getinfo(r).file_size > MAX_IMAGEN for r, _ in lista):
             raise SystemExit("una imagen es demasiado grande")
         if not args.limite:
             casos = [c for _, c in lista]
             colores, anchos = zip(*(miniatura(z.read(r)) for r, _ in lista))
-            control = {"miniatura_8x8": resumir(por_paciente(casos, puntuar(list(colores), casos))),
-                       "ancho_de_la_foto": resumir(por_paciente(casos, list(anchos)))}
+            por_miniatura = medir(puntuar(list(colores), casos, parte, evaluar))
+            control = {"miniatura_8x8": resumir(por_miniatura),
+                       "ancho_de_la_foto": resumir(medir(anchos))}
             print(f"Control, sin ver detalles: {json.dumps(control)}", flush=True)
             if args.solo_control:
                 return
@@ -168,21 +197,22 @@ def main() -> None:
                 if i % 100 == 0:
                     print(f"  {m} {i}/{len(lista)}  {time.perf_counter() - inicio:.0f} s", flush=True)
             if not args.limite:
-                resultados[m] = por_paciente(casos, puntuar(vectores, casos))
+                resultados[m] = medir(puntuar(vectores, casos, parte, evaluar))
     if args.limite:
         print(f"Circuito comprobado con {len(lista)} imagenes. No es una medicion.")
         return
     with archivo.open("rb") as f:
         sha_zip = hashlib.file_digest(f, "sha256").hexdigest()
     informe = {"fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"), "conjunto": conjunto.nombre,
-               "conjunto_sha256": sha_zip, "imagenes": len(lista), "partes": PARTES, "checkpoints": sumas,
+               "conjunto_sha256": sha_zip, "imagenes": len(lista), "partes": len(set(parte.values())), "checkpoints": sumas,
                "control": control,
-               "por_paciente": {m: resumir(r) for m, r in resultados.items()},
+               "resultados": {m: resumir(r) for m, r in resultados.items()},
                "diferencias": {f"{modelos[0]} - {m}": diferencia(resultados[modelos[0]], resultados[m])
-                               for m in modelos[1:]},
+                               for m in modelos[1:]}
+               | {f"{m} - miniatura": diferencia(r, por_miniatura) for m, r in resultados.items()},
                "aviso": conjunto.aviso}
     texto = json.dumps(informe, ensure_ascii=False, indent=2)
-    Path(args.salida).write_text(texto + "\n", encoding="utf-8")
+    Path(args.salida or f"/reports/evaluacion-vectores-{args.conjunto}.json").write_text(texto + "\n", encoding="utf-8")
     print(texto)
 
 

@@ -144,6 +144,17 @@ permite decir que uno sea mejor. **Pero el resultado no demuestra que reconozcan
 
 Desde ahora toda medición con clasificador lleva estos controles (`evaluate_vectors`).
 
+## Evaluación de vectores en retinopatía diabética, fijada antes de ver resultados
+- IDRiD, con el reparto de sus autores: el clasificador aprende con las 413 imágenes de ajuste y se mide solo en las
+  103 de prueba. Rige la misma excepción: clasificador en memoria, que no se guarda.
+- Medida: AUROC por imagen para grado 2 o más, con intervalo del 95 %. Mismo clasificador, sin ajustar nada.
+- **Primero los controles** (miniatura de 8 x 8 y ancho). Si el límite inferior de alguno supera 0,70, el conjunto
+  tiene un atajo y **no se miden los modelos**.
+- Si no, se descarta al modelo cuyo límite inferior no supere 0,70. Además, para decir que aporta algo, el intervalo
+  de su diferencia con la miniatura no debe incluir el 0.
+- Límites conocidos: FLAIR se entrenó con IDRiD, y VisionFM pudo hacerlo; el resultado sería optimista. IDRiD no
+  identifica a los pacientes, así que no se puede comprobar si alguno está en ambos grupos.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

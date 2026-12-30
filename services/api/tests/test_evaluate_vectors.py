@@ -1,6 +1,7 @@
 """Con vectores inventados: ninguna imagen de pacientes."""
 import io
 import random
+import zipfile
 
 import pytest
 from PIL import Image
@@ -38,13 +39,8 @@ def test_un_paciente_no_influye_en_su_propia_puntuacion():
     """Cambiar la etiqueta de un paciente no puede cambiar como se lo puntua."""
     vectores, casos = datos(2)
     parte = ev.repartir_pacientes(casos)
-    original = ev.repartir_pacientes
     otros = [(p, 1 - e) if p == "p0" else (p, e) for p, e in casos]
-    ev.repartir_pacientes = lambda *_: parte  # mismo reparto en los dos casos
-    try:
-        a, b = ev.puntuar(vectores, casos), ev.puntuar(vectores, otros)
-    finally:
-        ev.repartir_pacientes = original
+    a, b = ev.puntuar(vectores, casos, parte), ev.puntuar(vectores, otros, parte)
     assert a[:2] == b[:2] and a[2:] != b[2:]
 
 
@@ -62,3 +58,21 @@ def test_la_miniatura_no_conserva_detalles():
     img.save(b, "PNG")
     v, ancho = ev.miniatura(b.getvalue())
     assert len(v) == 193 and ancho == 800 and v[:3] == pytest.approx([200 / 255, 100 / 255, 0], abs=0.01)
+
+def test_idrid_respeta_el_reparto_de_sus_autores():
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for grupo, grados in (("Training", (0, 1, 2)), ("Testing", (4, 0))):
+            z.writestr(f"g/{grupo} Labels.csv", "Image name,Retinopathy grade\n" + "".join(
+                f"IDRiD_{i},{g}\n" for i, g in enumerate(grados)))
+            for i in range(len(grados)):
+                z.writestr(f"o/{grupo} Set/IDRiD_{i}.jpg", b"x")
+    lista, parte = ev.leer_idrid(zipfile.ZipFile(b))
+    assert [(e, parte[r]) for r, (_, e) in lista] == [(1, 0), (0, 0), (0, 1), (0, 1), (1, 1)]
+
+
+def test_solo_puntua_las_partes_pedidas():
+    vectores, casos = datos(2)
+    parte = ev.repartir_pacientes(casos)
+    puntos = ev.puntuar(vectores, casos, parte, (0,))
+    assert all((x != 0) == (parte[p] == 0) for x, (p, _) in zip(puntos, casos))
