@@ -37,7 +37,7 @@ def test_sin_recursos_externos_ni_html_dinamico():
 
 
 def test_los_campos_existen_en_el_esquema():
-    campos = set(re.findall(r'name="([^"]+)"', HTML)) - {"viewport", "pregunta", "synthetic"}
+    campos = set(re.findall(r'name="([^"]+)"', HTML)) - {"viewport", "pregunta", "synthetic"}  # las preguntas de alarma se crean con app.js
     validos = set(DatosClinicos.model_fields) | set(Examen.model_fields)
     assert {c.split(".")[0] for c in campos} <= validos
     for rango in re.findall(r"<option>([^<]+)</option>", HTML):

@@ -123,13 +123,49 @@ function pintarBiblio(r) {
   return r.aviso ? [...nodos, crear("p", r.aviso)] : nodos;
 }
 
+async function cargarPreguntas() {
+  const r = await fetch("/assistant/alarms/questions").catch(() => null);
+  if (!r || !r.ok) return; // apagadas o sin conexion: el panel de alarmas lo explica al consultar
+  for (const p of await r.json()) {
+    const fila = crear("div", null, "pregunta");
+    const opciones = crear("div", null, "opciones");
+    const texto = crear("p", p.pregunta);
+    texto.id = `pregunta-${p.id}`;
+    opciones.setAttribute("role", "radiogroup");
+    opciones.setAttribute("aria-labelledby", texto.id);
+    for (const [v, nombre] of [["si", "Sí"], ["no", "No"], ["", "Sin responder"]]) {
+      const etiqueta = crear("label");
+      const boton = crear("input");
+      Object.assign(boton, { type: "radio", name: `alarma.${p.id}`, value: v, defaultChecked: v === "" });
+      etiqueta.append(boton, nombre);
+      opciones.append(etiqueta);
+    }
+    fila.append(texto, opciones);
+    $("preguntas").append(fila);
+  }
+  $("preguntas").hidden = false;
+}
+
+function leerRespuestas() {
+  const respuestas = {};
+  for (const b of $("preguntas").querySelectorAll("input:checked")) {
+    if (b.value) respuestas[b.name.slice("alarma.".length)] = b.value === "si";
+  }
+  return respuestas;
+}
+
 function pintarAlarmas(r) {
   const nodos = r.alarmas.map((x) => {
     const a = crear("article");
     a.append(crear("h3", x.sospecha), crear("p", `Consta: ${x.datos.join(" / ")}`));
     return a;
   });
-  if (!nodos.length) nodos.push(crear("p", "Ninguna regla se activó. Esto no descarta una urgencia."));
+  if (!nodos.length) nodos.push(crear("p", "Ninguna alarma se activó. Esto no descarta una urgencia."));
+  if (r.sin_responder.length) {
+    const lista = crear("ul");
+    lista.append(...r.sin_responder.map((p) => crear("li", p)));
+    nodos.push(crear("h3", `Sin responder: ${r.sin_responder.length}`), lista);
+  }
   return [...nodos, crear("p", r.aviso, "meta")];
 }
 
@@ -178,7 +214,7 @@ form.addEventListener("submit", async (ev) => {
     if (e.codigo === 422) throw new Error("No se buscó porque el caso fue rechazado.");
   }).then(() => pedir("/bibliography/search", { pregunta: pregunta(datos) }));
   const bien = await Promise.all([
-    mostrar(numero, "alarmas", pedir("/assistant/alarms", caso), pintarAlarmas),
+    mostrar(numero, "alarmas", pedir("/assistant/alarms", { ...caso, respuestas: leerRespuestas() }), pintarAlarmas),
     mostrar(numero, "casos", similares, pintarCasos),
     mostrar(numero, "biblio", bibliografia, pintarBiblio),
   ]);
@@ -199,3 +235,5 @@ $("ejemplo").addEventListener("click", () => {
   form.elements.synthetic.checked = true;
   form.dispatchEvent(new Event("input"));
 });
+
+cargarPreguntas();

@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints, field_validator
 
 from ..cases.schema import DatosClinicos
 from ..config import get_settings
@@ -9,13 +9,13 @@ from ..db import Conexion
 from ..gateway.providers import crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
-from .alarms import AVISO, VERSION, Alarma, detectar
+from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
 from .service import Propuesta, proponer
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
-class ConsultaAlarmas(BaseModel):
+class _Consulta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     synthetic: Literal[True]  # ADR-0002
@@ -29,12 +29,29 @@ class ConsultaAlarmas(BaseModel):
         return v
 
 
-class ConsultaDiferenciales(ConsultaAlarmas):
+class Pregunta(BaseModel):
+    id: str
+    pregunta: str
+
+
+class ConsultaAlarmas(_Consulta):
+    respuestas: dict[str, StrictBool] = {}  # lo que falta queda sin responder; nunca equivale a "no"
+
+    @field_validator("respuestas")
+    @classmethod
+    def preguntas_conocidas(cls, v):
+        if not set(v) <= set(PREGUNTAS):
+            raise ValueError("hay una respuesta a una pregunta que no existe")
+        return v
+
+
+class ConsultaDiferenciales(_Consulta):
     excluir_caso: Annotated[str, StringConstraints(pattern=r"^CASO-SYN-\d{4,}$")] | None = None
 
 
 class RespuestaAlarmas(BaseModel):
     alarmas: list[Alarma]
+    sin_responder: list[str]
     aviso: str = AVISO
     version: str = VERSION
 
@@ -44,13 +61,26 @@ def _sin_datos_personales(datos: DatosClinicos) -> None:
         raise HTTPException(422, f"Posibles datos personales ({'; '.join(hallazgos)})")
 
 
+def _comprobar_alarmas() -> None:
+    if not get_settings().alarms_draft:
+        raise HTTPException(403, "Los signos de alarma están en borrador: falta la aprobación de un especialista")
+
+
+@router.get("/alarms/questions")
+def alarm_questions() -> list[Pregunta]:
+    """Preguntas de sí o no que responde el médico."""
+    _comprobar_alarmas()
+    return [Pregunta(id=p["id"], pregunta=p["pregunta"]) for p in PREGUNTAS.values()]
+
+
 @router.post("/alarms")
 def alarms(consulta: ConsultaAlarmas) -> RespuestaAlarmas:
     """Signos de alarma por reglas fijas, al instante y sin IA. Una lista vacía no descarta una urgencia."""
-    if not get_settings().alarms_draft:
-        raise HTTPException(403, "Los signos de alarma están en borrador: falta la aprobación de un especialista")
+    _comprobar_alarmas()
     _sin_datos_personales(consulta.datos)
-    return RespuestaAlarmas(alarmas=detectar(consulta.datos))
+    return RespuestaAlarmas(
+        alarmas=con_respuestas(detectar(consulta.datos), consulta.respuestas),
+        sin_responder=[p["pregunta"] for id, p in PREGUNTAS.items() if id not in consulta.respuestas])
 
 
 @router.post("/differentials")

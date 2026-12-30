@@ -3,16 +3,21 @@
 Solo senala un dato que consta y por que conviene mirarlo ya. No diagnostica, y que no haya
 alarmas no significa que no haya una urgencia. Protocolo: docs/specialties/signos-de-alarma.md
 """
+import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 from ..cases.schema import DatosClinicos
 
-VERSION = "borrador-2"
-AVISO = ("Reglas en borrador, sin aprobar por un oftalmólogo. Que no aparezca ninguna alarma no descarta una "
-         "urgencia: solo se buscan unas pocas palabras.")
+VERSION = "borrador-3"
+AVISO = ("Preguntas y reglas en borrador, sin aprobar por un oftalmólogo. Que no aparezca ninguna alarma no descarta "
+         "una urgencia: solo se hacen unas pocas preguntas y se buscan unas pocas palabras.")
 PIO_MUY_ALTA = 40  # mmHg
+# Lista corta que responde el medico: no depende de como se escriba el caso.
+PREGUNTAS: dict[str, dict] = {p["id"]: p for p in json.loads(
+    Path(__file__).with_name("alarm_questions.json").read_text(encoding="utf-8"))}
 
 
 @dataclass(frozen=True)
@@ -129,3 +134,18 @@ def detectar(d: DatosClinicos) -> list[Alarma]:
         else:
             agregar("perdida_subita", "Pérdida o cambio brusco de visión", _hallar(RECIENTE, relato), perdida)
     return alarmas
+
+
+def con_respuestas(alarmas: list[Alarma], respuestas: dict[str, bool]) -> list[Alarma]:
+    """Suma los "si". Un "no" nunca borra lo que consta en el caso: se muestran los dos."""
+    salida = {a.id: a for a in alarmas}
+    for id, p in PREGUNTAS.items():
+        if id not in respuestas:
+            continue
+        previa = salida.get(id)
+        if respuestas[id]:
+            datos = [f"Respuesta «sí»: {p['pregunta']}", *(previa.datos if previa else [])]
+            salida[id] = replace(previa, datos=datos) if previa else Alarma(id, p["sospecha"], datos)
+        elif previa:
+            salida[id] = replace(previa, datos=[*previa.datos, "Se respondió «no» a la pregunta: conviene revisarlo"])
+    return list(salida.values())

@@ -1,0 +1,13 @@
+[
+  {"id": "perdida_subita", "sospecha": "Pérdida o cambio brusco de visión", "pregunta": "¿Perdió visión, toda o una parte, de golpe o en los últimos días?"},
+  {"id": "arteritis", "sospecha": "Arteritis de células gigantes: riesgo para el otro ojo", "pregunta": "Si tiene 50 años o más: ¿le duele la sien, el cuero cabelludo o la mandíbula al masticar, y es algo nuevo?"},
+  {"id": "presion", "sospecha": "Presión intraocular muy alta o cierre angular agudo", "pregunta": "¿Tiene dolor intenso en el ojo con halos, náuseas o vómitos, o presión de 40 mmHg o más?"},
+  {"id": "retina", "sospecha": "Desgarro o desprendimiento de retina", "pregunta": "¿Ve destellos o manchas flotantes nuevos, o una sombra que tapa parte de la visión?"},
+  {"id": "quimico", "sospecha": "Lesión química: el lavado no debe esperar", "pregunta": "¿Le entró en el ojo un producto químico, cal, cemento o pegamento?"},
+  {"id": "trauma", "sospecha": "Traumatismo ocular: posible herida abierta o cuerpo extraño", "pregunta": "¿Recibió un golpe, un corte o el impacto de un objeto en el ojo?"},
+  {"id": "cornea", "sospecha": "Infección corneal", "pregunta": "¿Tiene dolor y usa lentes de contacto, o tiene una mancha blanca en la córnea?"},
+  {"id": "orbita", "sospecha": "Celulitis orbitaria", "pregunta": "¿Tiene el párpado o el ojo hinchado, con fiebre o dolor al mover el ojo?"},
+  {"id": "leucocoria", "sospecha": "Reflejo pupilar blanco en un niño", "pregunta": "Si es un niño: ¿se le ve la pupila blanca, en persona o en fotos?"},
+  {"id": "neurologica", "sospecha": "Causa neurológica: parálisis del tercer par u otra", "pregunta": "¿Tiene visión doble, un párpado caído o pupilas de distinto tamaño, y es algo nuevo?"},
+  {"id": "endoftalmitis", "sospecha": "Infección intraocular tras un procedimiento", "pregunta": "¿Tiene dolor o ve peor después de una operación o inyección ocular reciente?"}
+]

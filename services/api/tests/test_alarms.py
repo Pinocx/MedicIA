@@ -136,3 +136,42 @@ def test_medir_cuenta_urgencias_y_falsas_alarmas():
                c("4", None, "Control."), c("5", None, "Le cayó lejía.")])
     assert (r["urgencias"], r["avisa"], r["exacta"], r["sin_urgencia"], r["falsas"]) == (3, 2, 1, 2, 1)
     assert [f[0] for f in r["fallos"]] == ["2", "3", "5"]
+
+
+# --- Lista de si o no ---
+
+def test_las_preguntas_cubren_todas_las_alarmas():
+    import re
+
+    import app.assistant.alarms as modulo
+    codigo = Path(modulo.__file__).read_text(encoding="utf-8")
+    assert set(re.findall(r'agregar\("(\w+)"', codigo)) == set(modulo.PREGUNTAS)
+    for p in modulo.PREGUNTAS.values():
+        assert p["pregunta"].endswith("?") and p["sospecha"] in codigo
+
+
+def test_preguntas_apagadas_o_visibles(cliente):
+    assert cliente().get("/assistant/alarms/questions").status_code == 403
+    r = cliente(alarms_draft=True).get("/assistant/alarms/questions").json()
+    assert len(r) == 11 and set(r[0]) == {"id", "pregunta"}
+
+
+def test_un_si_avisa_aunque_el_texto_no_diga_nada(cliente):
+    r = pedir(cliente(alarms_draft=True), "Control.", respuestas={"quimico": True, "retina": False}).json()
+    assert [a["id"] for a in r["alarmas"]] == ["quimico"] and "Respuesta «sí»" in r["alarmas"][0]["datos"][0]
+    assert len(r["sin_responder"]) == 9
+
+
+def test_sin_responder_no_es_un_no(cliente):
+    r = pedir(cliente(alarms_draft=True), "Control.").json()
+    assert r["alarmas"] == [] and len(r["sin_responder"]) == 11
+
+
+def test_un_no_no_borra_lo_que_consta(cliente):
+    a, = pedir(cliente(alarms_draft=True), respuestas={"quimico": False}).json()["alarmas"]
+    assert a["datos"][0] == "Le cayó lejía." and "conviene revisarlo" in a["datos"][1]
+
+
+@pytest.mark.parametrize("respuestas", [{"otra": True}, {"quimico": None}, {"quimico": "si"}])
+def test_respuestas_no_validas(cliente, respuestas):
+    assert pedir(cliente(alarms_draft=True), respuestas=respuestas).status_code == 422

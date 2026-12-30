@@ -9,7 +9,13 @@ visión y papila pálida e hinchada, y no mencionó la arteritis de células gig
 depender de que un modelo de lenguaje la recuerde.
 
 ## Cómo funciona
-Busca palabras en el caso, sin IA, y señala el dato encontrado. No diagnostica ni aconseja tratamiento.
+1. **Lista de sí o no:** 11 preguntas que responde el médico
+   ([texto completo](../../services/api/app/assistant/alarm_questions.json)). Un «sí» muestra el aviso. Lo que falta se
+   muestra como «sin responder», nunca como «no».
+2. **Reglas sobre el texto, como apoyo:** buscan palabras en el caso, sin IA, y señalan el dato encontrado. Si
+   contradicen un «no», se muestran las dos cosas.
+
+No diagnostica ni aconseja tratamiento.
 **Que no aparezca ninguna alarma no descarta una urgencia.**
 
 ## Reglas a revisar
@@ -37,8 +43,8 @@ Para llevar esta tabla y los casos impresos:
 2. ¿Los límites son adecuados (40 mmHg, 50 años, 10 años)?
 3. ¿Qué debe leer el médico en cada caso, y con qué plazo?
 4. ¿Qué alarmas serían tan frecuentes que se dejarían de mirar?
-5. Buscar palabras deja pasar cerca de una de cada tres urgencias. ¿Le resultaría práctico marcar una lista corta
-   de sí o no al empezar la consulta?
+5. Buscar palabras deja pasar cerca de una de cada tres urgencias. ¿Le resultaría práctico responder la lista de sí
+   o no al empezar la consulta? ¿Qué preguntas quitaría para que sea más corta?
 
 ## Límites conocidos
 - Solo entiende español, y unas pocas formas de decir cada cosa. Las negaciones se tratan de forma simple.
@@ -59,6 +65,6 @@ se corrigieron los fallos ya vistos.
 - Ni siquiera el grupo reservado es independiente: las reglas y las consultas tienen el mismo autor, así que
   con la forma de escribir de un médico el resultado puede ser peor.
 - Seguir agregando palabras no resuelve el problema: siempre habrá otra manera de decirlo.
-- **Aun aprobadas, estas reglas no bastan solas.** La alternativa recomendada es que el médico responda una
-  lista corta de sí o no, que no depende de interpretar texto, y usar las reglas como apoyo.
+- **Aun aprobadas, estas reglas no bastan solas.** Por eso se agregó la lista de sí o no (`borrador-3`),
+  que no depende de interpretar texto. No se midió: hace falta probarla con médicos.
 - El grupo reservado ya se usó: no sirve para comprobar otra versión.

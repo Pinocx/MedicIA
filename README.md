@@ -141,7 +141,7 @@ docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si
 Con los servicios en marcha y Ollama abierto, entrá en <http://localhost:8000/ui>. Permite cargar un caso inventado y ver casos similares y bibliografía con sus citas. No guarda el caso ni ofrece diagnósticos diferenciales ([ADR-0010](docs/adr/0010-interfaz-web.md)).
 
 ## Signos de alarma
-`POST /assistant/alarms` señala posibles urgencias con reglas fijas, sin IA. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
+`POST /assistant/alarms` señala posibles urgencias, sin IA, con una lista de preguntas de sí o no y reglas sobre el texto. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
 
 ## Modelos de imagen
 `app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación**; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma; eso no lo valida. No hay endpoint. Se configura en `.env`:

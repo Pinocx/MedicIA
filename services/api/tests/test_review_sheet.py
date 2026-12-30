@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.tools.review_sheet import crear, preguntas, reglas
+from app.tools.review_sheet import PREGUNTAS, crear, preguntas, reglas
 
 MD = """# T
 
@@ -38,4 +38,6 @@ def test_incluye_todos_los_casos_con_sus_datos(synthetic_dir):
         assert all(c[k] in html for k in ("id", "motivo_consulta", "diagnostico_confirmado"))
         for v in (*c.get("sintomas", []), *c.get("antecedentes", []), *c.get("estudios", [])):
             assert v in html
+    for p in json.loads(PREGUNTAS.read_text(encoding="utf-8")):
+        assert p["pregunta"] in html
     assert "no debe usarse esta hoja para atender" in html and "no anote datos de pacientes reales" in html

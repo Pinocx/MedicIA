@@ -18,6 +18,7 @@ h3 { font-size: 11.5pt; margin: 0 0 1.5mm; } p { margin: 0 0 2.5mm; } li { margi
 table { width: 100%; border-collapse: collapse; } th, td { border: .6pt solid #777; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
 thead { display: table-header-group; } tr, .caso, .pregunta { break-inside: avoid; }
 .alarmas td:nth-child(1) { width: 34mm; font-weight: 600; } .alarmas td:nth-child(3) { width: 20mm; } .alarmas td:nth-child(4) { width: 52mm; }
+.lista td:nth-child(1) { width: 62mm; } .lista td:nth-child(3) { width: 20mm; } .lista td:nth-child(4) { width: 48mm; }
 .caso { border-top: 1.2pt solid #111; padding: 2mm 0 3mm; font-size: 9.3pt; line-height: 1.3; }
 .caso p { margin-bottom: 1mm; } .caso h3 { font-size: 10.5pt; margin-bottom: .5mm; } .caso table { margin: 1mm 0; table-layout: fixed; }
 .caso th, .caso td { padding: .6mm 1.5mm; } .caso th:first-child { width: 32mm; }
@@ -28,6 +29,7 @@ OJOS = (("agudeza_visual", "Agudeza visual"), ("presion_intraocular_mmHg", "Pres
 TEXTOS = (("sintomas", "Síntomas"), ("evolucion", "Evolución"), ("antecedentes", "Antecedentes"),
           ("antecedentes_familiares", "Antecedentes familiares"), ("medicacion", "Medicación"), ("alergias", "Alergias"))
 SEXO = {"F": "mujer", "M": "varón", "otro": "otro", "desconocido": "sexo no consta"}
+PREGUNTAS = Path(__file__).parents[1] / "assistant" / "alarm_questions.json"
 LINEAS = '<div class="linea"></div>' * 2
 
 
@@ -82,6 +84,8 @@ def caso_html(n: int, c: dict) -> str:
 def crear(md: str, casos: list[dict]) -> str:
     r = reglas(md)
     filas = "".join(f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>☐ Sí<br>☐ No</td><td></td></tr>" for a, b in r)
+    lista = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
+    si_no = "".join(f"<tr><td>{escape(p['pregunta'])}</td><td>{escape(p['sospecha'])}</td><td>☐ Sí<br>☐ No</td><td></td></tr>" for p in lista)
     qs = "".join(f'<div class="pregunta"><p><b>{i}. {escape(q)}</b></p>{LINEAS}<br></div>' for i, q in enumerate(preguntas(md), 1))
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Medic IA: revisión de un oftalmólogo</title><style>{CSS}</style></head><body>
@@ -91,18 +95,21 @@ anteriores parecidos y bibliografía citada. El médico siempre revisa y decide.
 <p class="aviso"><b>Nada de lo que sigue fue revisado por un médico.</b> Las reglas y los {len(casos)} casos los redactó una
 inteligencia artificial. Los casos son inventados. No se usa con pacientes, y no debe usarse esta hoja para atender a nadie.</p>
 <h2>Qué le pedimos</h2>
-<ol><li><b>Parte 1, la más importante:</b> corregir {len(r)} reglas que avisan de una posible urgencia. Están apagadas hasta
-que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inventados son creíbles. Si le falta tiempo, puede dejarla para después.</li></ol>
+<ol><li><b>Parte 1, la más importante:</b> corregir {len(r)} reglas y {len(lista)} preguntas que avisan de una posible urgencia. Están
+apagadas hasta que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inventados son creíbles. Si le falta tiempo, puede dejarla para después.</li></ol>
 <p>Tache y corrija con libertad: nos sirven más los errores que los aciertos. Por favor, no anote datos de pacientes reales.</p>
 <p><b>Por qué hacen falta las reglas:</b> un modelo de inteligencia artificial recibió un caso inventado con dolor en la sien,
 cansancio al masticar, pérdida súbita de visión y papila pálida e hinchada, y no mencionó la arteritis de células gigantes.
 Las reglas no usan inteligencia artificial: buscan palabras en lo que escribió el médico y muestran el dato encontrado.
-También fallan: en una prueba con 22 urgencias inventadas detectaron 15.</p>
+También fallan: en una prueba con 22 urgencias inventadas detectaron 15. Por eso se agregó una lista de sí o no.</p>
 <table><tr><th style="width:45mm">Especialidad</th><td></td></tr><tr><th>Fecha de la revisión</th><td></td></tr><tr><th>Nombre (opcional)</th><td></td></tr></table>
 <div class="parte"><h2>Parte 1. Signos de alarma</h2>
 <table class="alarmas"><thead><tr><th>Alarma</th><th>Se activa cuando consta</th><th>¿Correcta?</th><th>Qué cambiaría</th></tr></thead><tbody>{filas}</tbody></table></div>
+<div class="parte"><h2>Lista de sí o no</h2>
+<p>El médico la respondería al empezar la consulta. Un «sí» muestra el aviso; lo que no se responde queda a la vista como «sin
+responder».</p><table class="lista"><thead><tr><th>Pregunta</th><th>Aviso</th><th>¿Correcta?</th><th>Qué cambiaría</th></tr></thead><tbody>{si_no}</tbody></table></div>
 <div class="parte"><h2>Preguntas sobre las alarmas</h2>{qs}
-<div class="pregunta"><p><b>Con estas correcciones, ¿aprueba probar las reglas con casos inventados?</b> &emsp; ☐ Sí &emsp; ☐ No, antes falta:</p>{LINEAS}</div>
+<div class="pregunta"><p><b>Con estas correcciones, ¿aprueba probar las reglas y la lista con casos inventados?</b> &emsp; ☐ Sí &emsp; ☐ No, antes falta:</p>{LINEAS}</div>
 <p><br>Esta aprobación no autoriza su uso con pacientes.</p></div>
 <div class="parte"><h2>Parte 2. Casos inventados</h2>{''.join(caso_html(i, c) for i, c in enumerate(casos, 1))}</div>
 </body></html>
