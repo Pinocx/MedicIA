@@ -36,12 +36,28 @@ Dos consultas sintéticas, dos versiones de las instrucciones, con la indexació
   desprendimiento con desgarro.
 - Las menciones a fuentes no enviadas ya se rechazan. Los hallazgos inventados no se detectan.
 
-Conclusión: `qwen2.5:7b` sirve para probar el circuito, no para proponer diagnósticos. Falta evaluar
-`qwen3.8:27b` cuando termine la indexación. Son muy pocas consultas para medir calidad.
+Conclusión: `qwen2.5:7b` sirve para probar el circuito, no para proponer diagnósticos. Son
+muy pocas consultas para medir calidad.
+
+### `qwen2.5:14b`, tres consultas nuevas
+Sin la indexación en marcha: de 7 a 8,5 minutos por consulta y 12 GB de memoria. Formato correcto 3/3.
+
+| Caso | Primera hipótesis | Problemas |
+|---|---|---|
+| Edema macular diabético | Correcta | Da como dato en contra uno que apoya otra enfermedad |
+| DMAE neovascular | Correcta | Dice que no consta la deformación visual, que es el motivo de consulta |
+| Arteritis de células gigantes | **Incorrecta: no la menciona** | Propone papilitis y neuritis óptica, que son casi lo mismo |
+
+**Tampoco es apto.** Omitir una urgencia es más grave que equivocar el orden, así que los signos de
+alarma se separan del modelo: hay un [borrador](../specialties/signos-de-alarma.md), apagado hasta que lo
+apruebe un especialista.
+
+`qwen3.8:27b` pesa 17 GB y, con los programas habituales abiertos, quedaban 12 GB libres: no se probó.
+Ningún modelo evaluado en este equipo sirve todavía para proponer diagnósticos.
 
 ## Límites
 - No se evaluó la calidad clínica de ningún modelo, ni su análisis de imágenes.
-- `qwen3.8:27b` no se probó a través del gateway: con la indexación en marcha no había memoria.
+- `qwen3.8:27b` no se probó a través del gateway: no hay memoria suficiente con otros programas abiertos.
 - La política confía en el tipo de dato que declara el código que llama. Además se buscan datos
   personales en los casos, pero ese detector no reconoce nombres sueltos.
 

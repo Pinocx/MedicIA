@@ -1,0 +1,114 @@
+import json
+import os
+from pathlib import Path
+
+os.environ.setdefault("POSTGRES_PASSWORD", "test")
+os.environ.setdefault("MINIO_ROOT_USER", "test")
+os.environ.setdefault("MINIO_ROOT_PASSWORD", "test-test-test")
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.assistant.alarms import detectar  # noqa: E402
+from app.cases.schema import DatosClinicos  # noqa: E402
+from app.config import Settings  # noqa: E402
+from app.main import app  # noqa: E402
+
+BASE = {"postgres_password": "x", "minio_root_user": "x", "minio_root_password": "x"}
+
+
+def caso(motivo="Control.", edad="60-69", examen=None, **otros) -> DatosClinicos:
+    return DatosClinicos(edad_rango=edad, sexo="F", motivo_consulta=motivo, examen=examen or {}, **otros)
+
+
+def ids(*args, **kwargs) -> list[str]:
+    return [a.id for a in detectar(caso(*args, **kwargs))]
+
+
+@pytest.mark.parametrize("datos, esperado", [
+    (dict(motivo="Dolor en la sien y pérdida súbita de visión.", edad="70-79"), "arteritis"),
+    (dict(motivo="Se cansa al masticar.", examen={"fondo_de_ojo": {"OD": "Papila pálida e hinchada"}}), "arteritis"),
+    (dict(motivo="Ve doble.", sintomas=["visión doble", "dolor de mandíbula"]), "arteritis"),
+    (dict(examen={"presion_intraocular_mmHg": {"OI": 40}}), "presion"),
+    (dict(motivo="Dolor y vómitos.", examen={"gonioscopia": "Ángulo cerrado en OD"}), "presion"),
+    (dict(motivo="Una cortina le tapa la visión."), "retina"),
+    (dict(motivo="Destellos y moscas volantes."), "retina"),
+    (dict(motivo="Le cayó lejía."), "quimico"),
+    (dict(motivo="Pelotazo en el ojo."), "trauma"),
+    (dict(examen={"segmento_anterior": {"OD": "Úlcera corneal"}}), "cornea"),
+    (dict(motivo="Dolor; duerme con lentes de contacto."), "cornea"),
+    (dict(motivo="Fiebre y párpado hinchado.", edad="5-9"), "orbita"),
+    (dict(motivo="Reflejo blanco en las fotos.", edad="0-4"), "leucocoria"),
+    (dict(motivo="Visión doble y párpado caído.", edad="30-39"), "neurologica"),
+    (dict(motivo="Dolor.", antecedentes=["cirugía de catarata hace 4 días"]), "endoftalmitis"),
+    (dict(motivo="Dejó de ver de golpe."), "perdida_subita")])
+def test_detecta(datos, esperado):
+    assert esperado in ids(**datos)
+
+
+@pytest.mark.parametrize("datos", [
+    dict(motivo="Dolor en la sien.", edad="70-79"),  # sin sintoma visual
+    dict(motivo="Reflejo blanco.", edad="40-49"),
+    dict(examen={"presion_intraocular_mmHg": {"OD": 39.9}}),
+    dict(motivo="Sin destellos ni moscas volantes."), dict(motivo="No tiene fiebre; párpado inflamado."),
+    dict(motivo="Niega dolor. Usa lentes de contacto."), dict(motivo="Moscas volantes de siempre."),
+    dict(examen={"fondo_de_ojo": {"OD": "Sin desgarros ni desprendimiento de retina"}}),
+    dict(motivo="Pierde visión lentamente.")])
+def test_no_detecta(datos):
+    assert not {"arteritis", "leucocoria", "presion", "retina", "orbita", "cornea", "perdida_subita"} & set(ids(**datos))
+
+
+def test_la_arteritis_depende_de_la_edad_pero_la_perdida_subita_avisa_igual():
+    motivo = "Dolor en la sien y pérdida súbita de visión."
+    assert ids(motivo, "20-29") == ["perdida_subita"] and ids(motivo, "50-59") == ["arteritis"]
+
+
+def test_la_negacion_no_alcanza_a_lo_que_sigue():
+    assert ids("Sin dolor, pero con una cortina en la visión.") == ["retina"]
+    assert ids("Sin fiebre. Dolor y lentes de contacto.") == ["cornea"]
+
+
+def test_cita_los_datos_tal_como_se_escribieron():
+    a, = detectar(caso("Le cayó LEJÍA."))
+    assert a.datos == ["Le cayó LEJÍA."]
+
+
+def test_consultas_sinteticas_con_urgencia():
+    """Las reglas se escribieron con estos casos a la vista: comprueba el codigo, no su valor clinico."""
+    carpeta = Path(os.environ.get("TEST_DATA_DIR", "/data/synthetic")) / "casos"
+    marcados = {c["id"] for f in carpeta.glob("CASO*.json") for c in [json.loads(f.read_text(encoding="utf-8"))]
+                if detectar(DatosClinicos(**{k: v for k, v in c.items() if k in DatosClinicos.model_fields}))}
+    assert marcados == {"CASO-SYN-0003", "CASO-SYN-0006", "CASO-SYN-0016"}
+
+
+# --- Endpoint ---
+
+@pytest.fixture
+def cliente(monkeypatch):
+    def con(**ajustes):
+        monkeypatch.setattr("app.assistant.router.get_settings", lambda: Settings(**BASE, **ajustes))
+        return TestClient(app)
+    return con
+
+
+def pedir(cliente, motivo="Le cayó lejía.", **otros):
+    datos = caso(motivo).model_dump(mode="json")
+    return cliente.post("/assistant/alarms", json={"synthetic": True, "datos": datos} | otros)
+
+
+def test_apagado_hasta_que_lo_apruebe_un_especialista(cliente):
+    r = pedir(cliente())
+    assert r.status_code == 403 and "especialista" in r.text
+
+
+def test_encendido_responde_con_aviso_tambien_sin_alarmas(cliente):
+    c = cliente(alarms_draft=True)
+    assert [a["id"] for a in pedir(c).json()["alarmas"]] == ["quimico"]
+    vacio = pedir(c, "Control.").json()
+    assert vacio["alarmas"] == [] and "no descarta" in vacio["aviso"] and vacio["version"].startswith("borrador")
+
+
+def test_solo_casos_sinteticos_y_sin_datos_personales(cliente):
+    c = cliente(alarms_draft=True)
+    assert pedir(c, synthetic=False).status_code == 422
+    assert pedir(c, "Escribir a ana@ejemplo.invalid").status_code == 422

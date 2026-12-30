@@ -137,6 +137,9 @@ Para probarlo con consultas de `data/eval/consultas-casos.json`:
 docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si-02
 ```
 
+## Signos de alarma
+`POST /assistant/alarms` señala posibles urgencias con reglas fijas, sin IA. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
+
 ## Modelos de imagen
 `app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación**; pasó un primer filtro en retinopatía diabética, que no lo valida. No hay endpoint. Se configura en `.env`:
 

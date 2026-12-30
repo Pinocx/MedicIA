@@ -38,5 +38,5 @@ Otras modalidades (angiografía, lámpara de hendidura, ecografía, ojo externo,
 
 ## Seguridad
 - Ningún resultado establece ni descarta por sí solo una enfermedad.
-- Los signos de urgencia requieren un protocolo aprobado por un especialista.
+- Los signos de urgencia requieren un protocolo aprobado por un especialista. Hay un [borrador](signos-de-alarma.md), apagado hasta su aprobación.
 - Las diferencias de equipo, población y técnica de captura limitan los resultados.

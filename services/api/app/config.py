@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://host.docker.internal:11434"
     ai_provider: str = "ollama"
     ai_model: str = "qwen3.8:27b"  # provisional (ADR-0007, D-04)
+    # Signos de alarma: borrador sin aprobar (docs/specialties/signos-de-alarma.md).
+    alarms_draft: bool = False
     # Modelos de imagen (ADR-0008): ids de app/vision/registry.json, por orden de preferencia.
     vision_models: str = ""
     vision_mode: Literal["comercial", "investigacion"] = "comercial"
