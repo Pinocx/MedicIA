@@ -87,6 +87,17 @@ function pintarCasos(r) {
     const a = crear("article");
     a.append(crear("h3", `${c.diagnostico_confirmado} (${c.diagnostico_ojo})`),
       crear("p", `${c.caso_id}, caso inventado. Confirmación: ${c.forma_confirmacion}`, "meta"));
+    const nombres = { fondo_de_ojo: "Fondo de ojo", oct: "OCT" };
+    const calidades = { no_evaluada: "calidad no evaluada", apta: "calidad apta", no_apta: "calidad no apta" };
+    for (const i of c.imagenes) {
+      const f = crear("figure");
+      const img = crear("img");
+      const pie = `${nombres[i.modalidad]}, ${i.ojo}. Dibujo sintético, ${calidades[i.calidad]}.`;
+      img.src = `/cases/${encodeURIComponent(c.caso_id)}/images/${encodeURIComponent(i.sha256)}`;
+      img.alt = pie;
+      f.append(img, crear("figcaption", pie, "meta"));
+      a.append(f);
+    }
     const x = c.comparacion;
     // Las diferencias van primero: es lo que evita confiar de mas en el parecido.
     for (const [titulo, pares] of [["Diferencias", x.diferencias], ["Coincidencias", x.coincidencias],

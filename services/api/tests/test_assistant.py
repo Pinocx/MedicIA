@@ -82,7 +82,7 @@ def vacia(empty_db, monkeypatch):
 
 @pytest.fixture
 def db(vacia, synthetic_dir):
-    cargar(vacia, synthetic_dir / "casos")
+    cargar(vacia, synthetic_dir / "casos", subir=lambda _: None)
     crear_vectores(vacia, "", DIGEST)
     doc = vacia.execute(
         "INSERT INTO ingest.documents (source_kind, original_object_key, sha256, source_path, is_synthetic, "

@@ -38,5 +38,7 @@
   "diagnostico_ojo": "ambos",
   "forma_confirmacion": "Ficticia: fondo de ojo bajo midriasis y OCT",
   "plan": "Control metabólico y nueva revisión en 6 meses.",
-  "imagenes": []
+  "imagenes": [
+    {"archivo": "imagenes/CASO-SYN-0005-OD.png", "modalidad": "fondo_de_ojo", "ojo": "OD", "calidad": "no_evaluada"}
+  ]
 }

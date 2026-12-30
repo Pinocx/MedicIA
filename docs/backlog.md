@@ -22,7 +22,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 |---|---|---|---|---|
 | MIA-08 | **Hecha.** Formato y tablas de casos e imágenes | 1.8 | RF-01, RF-05, RF-08 | El ejemplo existente es válido; la base impide casos no sintéticos |
 | MIA-09 | **Hecha.** Casos sintéticos variados | 1.9 | RF-08 | Cubren las tres condiciones iniciales, casos normales y casos dudosos |
-| MIA-10 | **Hecha, sin imágenes** (dependen de D-02 y MIA-14). Cargador de casos | 1.10 | RF-08, RF-09 | Rechaza casos sin diagnóstico confirmado, no sintéticos o con datos personales |
+| MIA-10 | **Hecha**, con imágenes desde MIA-14. Cargador de casos | 1.10 | RF-08, RF-09 | Rechaza casos sin diagnóstico confirmado, no sintéticos o con datos personales |
 | MIA-11 | **Hecha, con pesos provisionales** (ADR-0006 sin aceptar). Búsqueda de casos similares | 1.11 | RF-10 a RF-13 | Devuelve coincidencias y diferencias; avisa si no hay casos similares |
 
 ## Etapa 02: Asistencia al diagnóstico
@@ -31,7 +31,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 |---|---|---|---|---|
 | MIA-12 | **Hecha, con modelo provisional** (ADR-0007 sin aceptar). Contrato del gateway y un primer proveedor | 2.1 | RF-21, RF-23 | Cambiar de proveedor no afecta al resto |
 | MIA-13 | **Hecha.** Política de datos del gateway | 2.1 | RF-22 | Lo no permitido se bloquea y se registra |
-| MIA-14 | Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
+| MIA-14 | **Hecha para casos anteriores**, solo dibujos de la lista `SHA256SUMS`. Faltan la carga desde la pantalla y el control de calidad. Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
 | MIA-15 | Hallazgos descriptivos de imágenes | 2.3 | RF-06, RF-07 | Se abstiene con imágenes no aptas |
 | MIA-23 | **Hecha, sin modelos reales** (ADR-0008 sin aceptar). Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
 | MIA-24 | **Hecha, solo para investigación** (el uso comercial espera D-08; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma, ADR-0009). FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |

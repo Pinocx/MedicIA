@@ -56,7 +56,7 @@ def recibidos(monkeypatch):
 @pytest.fixture
 def db(empty_db, synthetic_dir, recibidos):
     apply_migrations(empty_db)
-    cargar(empty_db, synthetic_dir / "casos")
+    cargar(empty_db, synthetic_dir / "casos", subir=lambda _: None)
     crear_vectores(empty_db, "", DIGEST)
     return empty_db
 
@@ -151,7 +151,7 @@ def test_devuelve_el_caso_parecido_sin_mostrar_puntuacion(cliente, synthetic_dir
     assert primero["caso_id"] == "CASO-SYN-0003" and cuerpo["casos_consultados"] == 18 and cuerpo["avisos"] == []
     assert primero["diagnostico_confirmado"] == "Cierre angular primario agudo" and primero["forma_confirmacion"]
     assert primero["comparacion"]["coincidencias"]
-    assert set(primero) == {"caso_id", "diagnostico_confirmado", "diagnostico_ojo", "forma_confirmacion", "comparacion"}
+    assert set(primero) == {"caso_id", "diagnostico_confirmado", "diagnostico_ojo", "forma_confirmacion", "comparacion", "imagenes"}
 
 
 def test_nunca_se_devuelve_a_si_mismo(cliente, synthetic_dir):

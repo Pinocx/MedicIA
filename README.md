@@ -10,10 +10,10 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
-| Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan imágenes, diferenciales y revisión médica |
+| Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan la carga de imágenes desde la pantalla, los diferenciales y la revisión médica |
 
 La infraestructura local ya incluye una API FastAPI, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
 
@@ -199,7 +199,7 @@ Carga en `clinical.cases` los casos sintéticos de `data/synthetic/casos/`:
 
 ```powershell
 docker compose exec api python -m app.cases.load --dry-run
-docker compose exec api python -m app.cases.load
+docker compose exec api python -m app.cases.load            # con --update reemplaza los casos que cambiaron
 ```
 
 Rechaza los casos sin diagnóstico confirmado, no sintéticos, duplicados, con posibles datos personales o con imágenes, cuya carga aún no existe. Se puede repetir; para reemplazar un caso que cambió, añade `--update`. El detector de datos personales usa reglas y no reconoce un nombre suelto: no sirve para dar por anonimizado un caso real.

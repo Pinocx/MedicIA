@@ -31,5 +31,8 @@
   "diagnostico_ojo": "ambos",
   "forma_confirmacion": "Ficticia: examen completo normal",
   "plan": "Revisión habitual.",
-  "imagenes": []
+  "imagenes": [
+    {"archivo": "imagenes/CASO-SYN-0011-OD.png", "modalidad": "fondo_de_ojo", "ojo": "OD", "calidad": "no_evaluada"},
+    {"archivo": "imagenes/CASO-SYN-0011-OI.png", "modalidad": "fondo_de_ojo", "ojo": "OI", "calidad": "no_evaluada"}
+  ]
 }

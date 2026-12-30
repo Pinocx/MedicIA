@@ -14,7 +14,7 @@
 
 ## Pendiente en el MVP
 - Revisión manual de documentos marcados.
-- Detección de datos personales en imágenes, incluidos los metadatos y el texto visible en la imagen.
+- Detección de datos personales en imágenes. Ya se rechazan los metadatos y el texto visible, pero el OCR puede no ver letra pequeña o borrosa: no basta para admitir imágenes reales.
 - Validación de tipo y tamaño de los archivos.
 - Registros sin contenido clínico innecesario.
 - Protección frente a instrucciones ocultas en documentos o casos.

@@ -37,7 +37,6 @@ def contar(conn) -> int:
     ({"motivo_consulta": "Paciente: Juan Ejemplo"}, "datos personales"),
     ({"antecedentes": ["escribir a x@example.invalid"]}, "datos personales"),
     ({"examen": {"gonioscopia": "vista el 01/01/1900"}}, "datos personales"),
-    ({"imagenes": [{"archivo": "x.png", "modalidad": "oct", "ojo": "OD"}]}, "imagenes"),
 ])
 def test_rechaza_casos_no_admitidos(tmp_path, base, cambio, motivo):
     with pytest.raises(CasoRechazado, match=motivo):
@@ -73,8 +72,10 @@ def test_carga_el_conjunto_y_es_repetible(db, synthetic_dir):
     n = len(list(root.glob("*.json")))
     assert cargar(db, root, dry_run=True)["nuevo"] == n
     assert contar(db) == 0
-    assert cargar(db, root) == {"nuevo": n, "actualizado": 0, "sin cambios": 0, "rechazado": 0}
-    assert cargar(db, root)["sin cambios"] == n
+    subidas = []
+    assert cargar(db, root, subir=subidas.append) == {"nuevo": n, "actualizado": 0, "sin cambios": 0, "rechazado": 0}
+    assert len(subidas) == db.execute("SELECT count(*) FROM clinical.case_images").fetchone()[0] == 3
+    assert cargar(db, root, subir=subidas.append)["sin cambios"] == n and len(subidas) == 3
     db.rollback()  # lo cargado ya estaba confirmado
     fila = db.execute("SELECT is_synthetic, pii_status, confirmed_diagnosis, data->>'id' FROM clinical.cases "
                       "WHERE external_id = 'CASO-SYN-0001'").fetchone()

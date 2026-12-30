@@ -1,12 +1,16 @@
+import hashlib
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException
+import urllib3
+from fastapi import APIRouter, HTTPException, Path, Response
+from minio.error import MinioException
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from ..config import get_settings
 from ..db import Conexion
 from ..embeddings import comprobar_modelo, embed_fragmentos
 from ..privacy.pii import detectar_en_datos
+from ..storage import get_client
 from .compare import texto_clinico
 from .schema import DatosClinicos
 from .similar import CasoSimilar, buscar_similares
@@ -57,3 +61,29 @@ def similar(consulta: ConsultaCaso, conn: Conexion) -> RespuestaCasos:
     if r.sin_vector:
         avisos.append(f"{r.sin_vector} casos no se compararon porque falta su vector.")
     return RespuestaCasos(casos=r.casos, casos_consultados=r.consultados, avisos=avisos)
+
+
+@router.get("/{caso_id}/images/{sha256}", response_class=Response)
+def imagen(caso_id: Annotated[str, Path(pattern=r"^CASO-SYN-\d{4,}$")],
+           sha256: Annotated[str, Path(pattern=r"^[0-9a-f]{64}$")], conn: Conexion) -> Response:
+    """Original de una imagen de un caso anterior, comprobado contra su SHA-256."""
+    fila = conn.execute(
+        "SELECT i.object_key, i.media_type FROM clinical.case_images i JOIN clinical.cases c ON c.id = i.case_id "
+        "WHERE c.external_id = %s AND i.sha256 = %s AND c.is_synthetic AND c.pii_status = 'clean'",
+        (caso_id, sha256)).fetchone()
+    if fila is None:
+        raise HTTPException(404, "Ese caso no tiene esa imagen")
+    s = get_settings()
+    try:
+        r = get_client(s).get_object(s.minio_bucket_originals, fila[0])
+        try:
+            contenido = r.read()
+        finally:
+            r.close()
+            r.release_conn()
+    except (MinioException, urllib3.exceptions.HTTPError):
+        raise HTTPException(503, "No se pudo leer la imagen") from None
+    if hashlib.sha256(contenido).hexdigest() != sha256:
+        raise HTTPException(500, "La imagen guardada no coincide con el original y no se muestra")
+    return Response(contenido, media_type=fila[1],
+                    headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-cache"})

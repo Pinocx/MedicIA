@@ -3,7 +3,7 @@
 Uso (dentro del contenedor, con Ollama abierto):
     python -m app.cases.similar   # crea los vectores que falten o hayan cambiado
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 import psycopg
 
@@ -19,12 +19,22 @@ _CON_VECTOR = ("clinical.cases c LEFT JOIN clinical.case_embeddings e ON e.case_
 
 
 @dataclass(frozen=True)
+class ImagenGuardada:
+    sha256: str
+    modalidad: str
+    ojo: str
+    calidad: str
+    dia_relativo: int | None
+
+
+@dataclass(frozen=True)
 class CasoSimilar:
     caso_id: str
     diagnostico_confirmado: str
     diagnostico_ojo: str
     forma_confirmacion: str
     comparacion: Comparacion
+    imagenes: list[ImagenGuardada] = field(default_factory=list)  # solo para verlas: no influyen en el parecido
 
 
 @dataclass(frozen=True)
@@ -35,8 +45,8 @@ class Busqueda:
 
 
 def datos_clinicos(data: dict) -> DatosClinicos:
-    """Solo la parte comun: deja fuera diagnostico, plan y resultado."""
-    return DatosClinicos(**{k: v for k, v in data.items() if k in DatosClinicos.model_fields})
+    """Solo la parte comun: deja fuera diagnostico, plan, resultado e imagenes, que no se comparan."""
+    return DatosClinicos(**{k: v for k, v in data.items() if k in DatosClinicos.model_fields and k != "imagenes"})
 
 
 def crear_vectores(conn: psycopg.Connection, url: str, digest: str) -> int:
@@ -77,7 +87,14 @@ def buscar_similares(conn: psycopg.Connection, consulta: DatosClinicos, vector: 
         if (p := puntuar(coseno, consulta, datos)) >= UMBRAL:
             puntos.append((-p, caso_id, CasoSimilar(caso_id, dx, ojo, forma, comparar(consulta, datos))))
     puntos.sort(key=lambda x: x[:2])
-    return Busqueda([c for *_, c in puntos[:limite]], consultados, sin_vector)
+    elegidos = [c for *_, c in puntos[:limite]]
+    imagenes: dict[str, list[ImagenGuardada]] = {}
+    for caso_id, *resto in conn.execute(
+            "SELECT c.external_id, i.sha256, i.modality, i.eye, i.quality, i.relative_day FROM clinical.case_images i "
+            "JOIN clinical.cases c ON c.id = i.case_id WHERE c.external_id = ANY(%s) ORDER BY i.eye, i.sha256",
+            ([c.caso_id for c in elegidos],)):
+        imagenes.setdefault(caso_id, []).append(ImagenGuardada(*resto))
+    return Busqueda([replace(c, imagenes=imagenes.get(c.caso_id, [])) for c in elegidos], consultados, sin_vector)
 
 
 def main() -> None:
