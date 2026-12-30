@@ -1,5 +1,4 @@
 import hashlib
-from pathlib import Path as Ruta
 from typing import Annotated, Literal
 
 import urllib3
@@ -16,14 +15,13 @@ from ..storage import get_client
 from ..vision.contract import Modalidad
 from ..vision.quality import motivo_de_rechazo
 from .compare import texto_clinico
+from .images import CASOS, ImagenRechazada, controlar, nombre_admitido
 from .images import MAX_BYTES as MAX_BYTES_IMAGEN
-from .images import ImagenRechazada, controlar, sumas_admitidas
 from .schema import DatosClinicos, Ojo
 from .sheet import MAX_BYTES, Hoja, HojaNoLegible, leer_hoja
 from .similar import CasoSimilar, buscar_similares
 
 router = APIRouter(prefix="/cases", tags=["cases"])
-CASOS = Ruta("/data/synthetic/casos")
 EXTENSIONES = {"image/png": ".png", "image/jpeg": ".jpg"}
 
 
@@ -107,12 +105,7 @@ class ImagenAdmitida(BaseModel):
 def _comprobar_imagen(contenido: bytes, extension: str, ojo: str) -> ImagenAdmitida:
     # Primero la lista: una foto ajena, que podria ser de un paciente, ni siquiera se abre.
     sha = hashlib.sha256(contenido).hexdigest()
-    nombre = sumas_admitidas(CASOS).get(sha)
-    if nombre is None:
-        raise ImagenRechazada("No es uno de los dibujos sintéticos del proyecto. Las fotos de pacientes no se admiten")
-    del_nombre = Ruta(nombre).stem[-2:]
-    if del_nombre in ("OD", "OI") and del_nombre != ojo:
-        raise ImagenRechazada(f"Ese dibujo es del otro ojo ({del_nombre})")
+    nombre_admitido(CASOS, sha, ojo)
     controlar(contenido, extension)
     if motivo := motivo_de_rechazo(contenido, Modalidad.FONDO_DE_OJO):
         raise ImagenRechazada(motivo)
@@ -143,9 +136,13 @@ def imagen(caso_id: Annotated[str, Path(pattern=r"^CASO-SYN-\d{4,}$")],
         (caso_id, sha256)).fetchone()
     if fila is None:
         raise HTTPException(404, "Ese caso no tiene esa imagen")
+    return servir_original(fila[0], sha256, fila[1])
+
+
+def servir_original(clave: str, sha256: str, tipo: str) -> Response:
     s = get_settings()
     try:
-        r = get_client(s).get_object(s.minio_bucket_originals, fila[0])
+        r = get_client(s).get_object(s.minio_bucket_originals, clave)
         try:
             contenido = r.read()
         finally:
@@ -155,5 +152,5 @@ def imagen(caso_id: Annotated[str, Path(pattern=r"^CASO-SYN-\d{4,}$")],
         raise HTTPException(503, "No se pudo leer la imagen") from None
     if hashlib.sha256(contenido).hexdigest() != sha256:
         raise HTTPException(500, "La imagen guardada no coincide con el original y no se muestra")
-    return Response(contenido, media_type=fila[1],
+    return Response(contenido, media_type=tipo,
                     headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-cache"})

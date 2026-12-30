@@ -135,7 +135,7 @@ docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 
 `POST /cases/sheet` lee una hoja clínica **inventada**, en PDF con texto, y completa el formulario de `/ui` sin guardarla ([ADR-0010](docs/adr/0010-interfaz-web.md)). Para crear hojas de prueba a partir de los casos sintéticos: `docker compose exec api python -m app.tools.make_sheet` (quedan en `reports/hojas/`).
 
-`POST /cases/image?ojo=OD` comprueba una imagen de fondo de ojo. Solo admite los dibujos de `data/synthetic/casos/imagenes/`; no la guarda ni la usa en los resultados.
+`POST /cases/image?ojo=OD` comprueba una imagen de fondo de ojo. Solo admite los dibujos de `data/synthetic/casos/imagenes/`; no la guarda ni la usa en los resultados. Si después se pide una propuesta a la IA, la imagen se guarda con el caso y se ve en «Casos guardados»; la IA no la recibe.
 
 > **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
 

@@ -53,7 +53,7 @@
     <div class="imagen" data-ojo="OD"></div><div class="imagen" data-ojo="OI"></div>
   </div>
   <p class="nota">Solo los dibujos sintéticos del proyecto (<code>data/synthetic/casos/imagenes</code>), nunca fotos de pacientes.
-    La imagen no se guarda y todavía no interviene en la búsqueda ni en los diagnósticos: describí lo que ves en «Fondo de ojo».
+    La imagen todavía no interviene en la búsqueda ni en los diagnósticos, y solo se guarda con el caso si pedís una propuesta a la IA: describí lo que ves en «Fondo de ojo».
     El control de calidad no detecta fotos borrosas.</p>
   <label>Gonioscopia <input name="gonioscopia" maxlength="5000"></label>
   <label>Estudios <small>uno por línea</small><textarea name="estudios" rows="2"></textarea></label>
@@ -75,7 +75,7 @@
   <section class="ia"><h2>Diagnósticos diferenciales por IA</h2>
     <p id="ia-aviso">No disponibles: ningún modelo evaluado es confiable. Uno omitió una urgencia en un caso de prueba.</p>
     <div id="ia-panel" hidden>
-      <p class="nota">Al proponer, este caso inventado se guarda en este equipo junto a la propuesta y tu revisión.</p>
+      <p class="nota">Al proponer, este caso inventado, con las imágenes cargadas en ese momento, se guarda en este equipo junto a la propuesta y tu revisión. La IA no ve las imágenes.</p>
       <button type="button" id="proponer">Proponer diagnósticos</button>
       <div id="ia" role="status"></div>
     </div></section>

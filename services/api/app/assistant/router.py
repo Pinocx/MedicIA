@@ -1,15 +1,21 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+import urllib3
+from fastapi import APIRouter, HTTPException, Query, Response
+from minio.error import MinioException
 from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints, field_validator
 
-from ..cases.schema import DatosClinicos
+from ..cases.images import CASOS, ImagenControlada, ImagenRechazada, leer_dibujo
+from ..cases.load import crear_subida
+from ..cases.router import servir_original
+from ..cases.schema import DatosClinicos, Ojo
 from ..config import get_settings
 from ..db import Conexion
 from ..gateway.providers import ErrorProveedor, crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
+from ..storage import get_client
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
 from .reviews import (EnHistorial, PropuestaGuardada, PropuestaNoEncontrada, PropuestaRevisada, Revision,
                       RevisionNoValida, abrir_guardada, historial, revisar, ver)
@@ -49,6 +55,8 @@ class ConsultaAlarmas(_Consulta):
 
 
 class ConsultaDiferenciales(_Consulta):
+    # SHA-256 del dibujo de cada ojo, ya comprobado con /cases/image. Se guarda con el caso; la IA no lo recibe.
+    imagenes: dict[Ojo, Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]] = {}
     excluir_caso: Annotated[str, StringConstraints(pattern=r"^CASO-SYN-\d{4,}$")] | None = None
 
 
@@ -86,16 +94,34 @@ def alarms(consulta: ConsultaAlarmas) -> RespuestaAlarmas:
         sin_responder=[p["pregunta"] for id, p in PREGUNTAS.items() if id not in consulta.respuestas])
 
 
+def _guardar_imagenes(consulta: ConsultaDiferenciales) -> list[ImagenControlada]:
+    """Antes de llamar al modelo: un fallo despues haria perder una propuesta de varios minutos."""
+    if not consulta.imagenes:
+        return []
+    s = get_settings()
+    try:
+        imagenes = [leer_dibujo(CASOS, sha, ojo) for ojo, sha in consulta.imagenes.items()]
+        subir = crear_subida(get_client(s), s.minio_bucket_originals)
+        for i in imagenes:
+            subir(i)
+    except ImagenRechazada as exc:
+        raise HTTPException(422, str(exc)) from None
+    except (MinioException, urllib3.exceptions.HTTPError, RuntimeError):
+        raise HTTPException(503, "No se pudo guardar la imagen") from None
+    return imagenes
+
+
 @router.post("/differentials")
 def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
     """Diagnósticos diferenciales preliminares para que el médico los revise. Puede tardar varios minutos."""
     if consulta.datos.imagenes:
         raise HTTPException(422, "El análisis de imágenes aún no está disponible")
     _sin_datos_personales(consulta.datos)
+    imagenes = _guardar_imagenes(consulta)
     s = get_settings()
     try:
         return proponer(conn, s.ollama_url, crear_proveedor(s), consulta.datos, s.bibliography_processing,
-                        consulta.excluir_caso)
+                        consulta.excluir_caso, imagenes)
     except EnvioBloqueado as exc:
         raise HTTPException(403, f"La política de datos bloqueó la consulta: {exc}") from None
     except RespuestaNoValida:
@@ -125,6 +151,18 @@ def saved_differentials(run_id: uuid.UUID, conn: Conexion) -> PropuestaGuardada:
         return abrir_guardada(conn, run_id)
     except PropuestaNoEncontrada as exc:
         raise HTTPException(404, str(exc)) from None
+
+
+@router.get("/differentials/{run_id}/images/{ojo}", response_class=Response)
+def consultation_image(run_id: uuid.UUID, ojo: Ojo, conn: Conexion) -> Response:
+    """Imagen que acompañaba al caso guardado, comprobada contra su SHA-256."""
+    fila = conn.execute(
+        "SELECT i.object_key, i.sha256, i.media_type FROM clinical.consultation_images i "
+        "JOIN clinical.consultations c ON c.id = i.consultation_id "
+        "WHERE c.run_id = %s AND i.eye = %s AND i.modality = 'fondo_de_ojo'", (run_id, ojo)).fetchone()
+    if fila is None:
+        raise HTTPException(404, "Ese caso no tiene una imagen de ese ojo")
+    return servir_original(*fila)
 
 
 @router.post("/differentials/{run_id}/reviews", status_code=201)

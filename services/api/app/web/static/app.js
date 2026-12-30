@@ -7,6 +7,7 @@ const NUMERICOS = ["presion_intraocular_mmHg", "excavacion_papilar"];
 const LISTAS = ["sintomas", "antecedentes", "medicacion", "estudios"];
 const ZONAS = ["alarmas", "casos", "biblio"];
 let consulta = 0; // descarta las respuestas de una consulta anterior
+const imagenes = {}; // SHA-256 de la imagen aceptada de cada ojo; null mientras se comprueba
 let version = 0; // cambia con cada dato editado; una propuesta solo vale para los datos que la originaron
 
 const EJEMPLO = {
@@ -84,21 +85,26 @@ function tabla(titulo, pares) {
   return t;
 }
 
+const NOMBRES = { fondo_de_ojo: "Fondo de ojo", oct: "OCT" };
+
+function figura(ruta, pie) {
+  const f = crear("figure");
+  const img = crear("img");
+  img.src = ruta;
+  img.alt = pie;
+  f.append(img, crear("figcaption", pie, "meta"));
+  return f;
+}
+
 function pintarCasos(r) {
   const nodos = r.casos.map((c) => {
     const a = crear("article");
     a.append(crear("h3", `${c.diagnostico_confirmado} (${c.diagnostico_ojo})`),
       crear("p", `${c.caso_id}, caso inventado. Confirmación: ${c.forma_confirmacion}`, "meta"));
-    const nombres = { fondo_de_ojo: "Fondo de ojo", oct: "OCT" };
     const calidades = { no_evaluada: "calidad no evaluada", apta: "calidad apta", no_apta: "calidad no apta" };
     for (const i of c.imagenes) {
-      const f = crear("figure");
-      const img = crear("img");
-      const pie = `${nombres[i.modalidad]}, ${i.ojo}. Dibujo sintético, ${calidades[i.calidad]}.`;
-      img.src = `/cases/${encodeURIComponent(c.caso_id)}/images/${encodeURIComponent(i.sha256)}`;
-      img.alt = pie;
-      f.append(img, crear("figcaption", pie, "meta"));
-      a.append(f);
+      a.append(figura(`/cases/${encodeURIComponent(c.caso_id)}/images/${encodeURIComponent(i.sha256)}`,
+        `${NOMBRES[i.modalidad]}, ${i.ojo}. Dibujo sintético, ${calidades[i.calidad]}.`));
     }
     const x = c.comparacion;
     // Las diferencias van primero: es lo que evita confiar de mas en el parecido.
@@ -385,6 +391,7 @@ const fechaLocal = (f) => new Date(f).toLocaleString("es", { dateStyle: "medium"
 
 function pintarGuardado(r, alGuardar) {
   const nodos = [crear("h4", "El caso"), r.caso ? listaDe(r.caso_en_texto) : crear("p", "No se guardó: la propuesta es anterior a esa función."),
+    ...r.imagenes.map((i) => figura(`/assistant/differentials/${encodeURIComponent(r.run_id)}/images/${i.ojo}`, `${NOMBRES[i.modalidad]}, ${i.ojo}. Dibujo sintético. La IA no lo vio.`)),
     crear("h4", `Lo que propuso la IA (${r.modelo})`),
     r.propuesta.length ? listaDe(r.propuesta.map(conOjo)) : crear("p", "No propuso ningún diagnóstico.")];
   if (!r.revisiones.length) nodos.push(crear("p", "Sin revisión del médico."));
@@ -461,7 +468,9 @@ async function prepararIA() {
   $("proponer").addEventListener("click", async () => {
     const datos = datosValidos();
     if (!datos) return;
+    if (Object.values(imagenes).includes(null)) return avisar("Esperá a que termine de comprobarse la imagen.", true);
     const pedida = version;
+    const enviadas = { ...imagenes };
     $("proponer").disabled = true;
     $("ia").replaceChildren(crear("p", "El modelo local está trabajando. Suele tardar entre 7 y 13 minutos en este equipo, según el caso. "
       + "Si cambiás un dato o cerrás la página, la propuesta terminada queda en «Casos guardados»."));
@@ -473,7 +482,7 @@ async function prepararIA() {
     };
     contar();
     const reloj = setInterval(contar, 1000);
-    await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos }), (r) => pintarPropuesta(r));
+    await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos, imagenes: enviadas }), (r) => pintarPropuesta(r));
     clearInterval(reloj);
     $("proponer").textContent = "Proponer diagnósticos";
     $("proponer").disabled = false;
@@ -557,7 +566,7 @@ $("archivo-pdf").addEventListener("change", async () => {
   $("cargar-pdf").disabled = false;
 });
 
-// --- Imagen del fondo de cada ojo: se comprueba en el servidor y solo se muestra. ---
+// --- Imagen del fondo de cada ojo: se comprueba en el servidor; no cambia los resultados. ---
 
 function prepararImagen(zona) {
   const ojo = zona.dataset.ojo;
@@ -570,6 +579,7 @@ function prepararImagen(zona) {
   let url = null;
   const vaciar = (nodos = []) => {
     turno += 1;
+    delete imagenes[ojo];
     if (url) URL.revokeObjectURL(url);
     url = null;
     quitar.hidden = true;
@@ -592,10 +602,12 @@ function prepararImagen(zona) {
     if (!elegido) return;
     vaciar([crear("p", "Comprobando la imagen…", "meta")]); // si se rechaza, no queda la anterior como si fuera la nueva
     archivo.value = "";
+    imagenes[ojo] = null;
     const pedida = turno;
     try {
       const r = await pedir(`/cases/image?ojo=${ojo}`, elegido);
       if (pedida !== turno) return;
+      imagenes[ojo] = r.sha256;
       url = URL.createObjectURL(elegido);
       const img = crear("img");
       img.src = url;

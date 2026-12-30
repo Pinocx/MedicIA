@@ -4,7 +4,7 @@ El medico decide siempre. Aqui no se calcula ninguna probabilidad.
 """
 import hashlib
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -12,6 +12,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from ..cases.compare import Comparacion, texto_clinico
+from ..cases.images import ImagenControlada
 from ..cases.schema import DatosClinicos
 from ..cases.similar import CasoSimilar, buscar_similares
 from ..embeddings import comprobar_modelo, embed_fragmentos
@@ -53,6 +54,7 @@ AVISOS = (
     "Las explicaciones las redacta el modelo y pueden atribuir al paciente algo que no consta: "
     "compáralas siempre con el dato señalado.",
 )
+AVISO_IMAGENES = "La IA no vio las imágenes: solo recibió el texto del caso."
 
 
 @dataclass(frozen=True)
@@ -149,8 +151,9 @@ def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, 
 
 
 def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: DatosClinicos,
-             bibliography_processing: str, excluir: str | None = None) -> Propuesta:
-    """Lanza OSError o RuntimeError si falta el modelo de embeddings, y los errores del gateway."""
+             bibliography_processing: str, excluir: str | None = None,
+             imagenes: Sequence[ImagenControlada] = ()) -> Propuesta:
+    """Las imagenes, ya guardadas en MinIO, solo se registran junto al caso. Lanza OSError o RuntimeError si falta el modelo de embeddings, y los errores del gateway."""
     if not hay_examen(datos):
         # Sin exploracion no se pregunta al modelo: responderia igual.
         return Propuesta("abstencion", "No consta ningún hallazgo del examen ni ningún estudio.",
@@ -175,11 +178,16 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
                   crear_formato(list(d), list(casos), list(citas)))
     r = ejecutar(conn, proveedor, tarea, partes, bibliography_processing)
     # Solo llegan casos sinteticos (ADR-0002) y el gateway ya descarto los que tienen datos personales.
-    conn.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) "
-                 "VALUES (%s, true, %s, %s)", (r.run_id, Jsonb(datos.model_dump(mode="json")), Jsonb(d)))
+    consulta = conn.execute(
+        "INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) VALUES (%s, true, %s, %s) "
+        "RETURNING id", (r.run_id, Jsonb(datos.model_dump(mode="json")), Jsonb(d))).fetchone()[0]
+    for i in imagenes:
+        conn.execute("INSERT INTO clinical.consultation_images (consultation_id, modality, eye, object_key, sha256, "
+                     "media_type, size_bytes) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                     (consulta, i.dato.modalidad, i.dato.ojo, i.clave, i.sha256, i.tipo, len(i.contenido)))
     conn.commit()
 
-    avisos = [*AVISOS, *([aviso] if aviso else [])]
+    avisos = [*AVISOS, *([AVISO_IMAGENES] if imagenes else []), *([aviso] if aviso else [])]
     if not casos:
         avisos.append("No hay casos anteriores suficientemente similares.")
     if similares.sin_vector:

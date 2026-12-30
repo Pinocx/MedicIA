@@ -11,9 +11,9 @@ import psycopg
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from ..cases.schema import DatosClinicos
+from ..cases.schema import DatosClinicos, Ojo
 from ..search.bibliography import abrir
-from .service import AVISOS, Hipotesis, crear_hipotesis
+from .service import AVISO_IMAGENES, AVISOS, Hipotesis, crear_hipotesis
 
 TAREA = "diagnosticos_diferenciales"
 Corto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -62,12 +62,19 @@ class RevisionGuardada(Revision):
     fecha: datetime
 
 
+class ImagenConsulta(BaseModel):
+    modalidad: str
+    ojo: Ojo
+    sha256: str
+
+
 class PropuestaRevisada(BaseModel):
     run_id: uuid.UUID
     fecha: datetime
     modelo: str
     caso: DatosClinicos | None  # None: propuesta anterior a que se guardara el caso
     caso_en_texto: list[str]  # el mismo caso, un dato por linea
+    imagenes: list[ImagenConsulta]  # las que tenia a la vista el medico; la IA no las recibio
     propuesta: list[Diagnostico]  # lo que propuso la IA, sin cambios
     revisiones: list[RevisionGuardada]  # de la mas antigua a la vigente
 
@@ -143,6 +150,13 @@ def revisar(conn: psycopg.Connection, run_id: uuid.UUID, r: Revision) -> uuid.UU
     return id
 
 
+def imagenes_de(conn: psycopg.Connection, run_id: uuid.UUID) -> list[ImagenConsulta]:
+    return [ImagenConsulta(modalidad=m, ojo=o, sha256=s) for m, o, s in conn.execute(
+        "SELECT i.modality, i.eye, i.sha256 FROM clinical.consultation_images i "
+        "JOIN clinical.consultations c ON c.id = i.consultation_id WHERE c.run_id = %s ORDER BY i.eye, i.modality",
+        (run_id,))]
+
+
 def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     fecha, modelo, propuesta = _propuesta(conn, run_id)
     fila = conn.execute("SELECT data, numbered_data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
@@ -150,7 +164,7 @@ def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment FROM ai.reviews "
                          "WHERE run_id = %s ORDER BY orden", (run_id,)).fetchall()
     return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso, propuesta=propuesta,
-                             caso_en_texto=list(datos.values()),
+                             caso_en_texto=list(datos.values()), imagenes=imagenes_de(conn, run_id),
                              revisiones=[
         RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c,
                          diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
@@ -186,7 +200,7 @@ def abrir_guardada(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaGuar
     casos = {k: v for k, v in fuentes.items() if k.startswith("C") and k != "CASO_ACTUAL"}
     citas = {k: uuid.UUID(v) for k, v in fuentes.items() if k.startswith("F")}
     vigentes = abrir(conn, list(citas.values()))
-    avisos = list(AVISOS)
+    avisos = [*AVISOS, *([AVISO_IMAGENES] if imagenes_de(conn, run_id) else [])]
     if any(citas[x] not in vigentes for h in salida["hipotesis"] for x in h["citas"]):
         avisos.append("Esta propuesta señalaba citas que ya no están disponibles.")
     diagnosticos = conn.execute("SELECT external_id, confirmed_diagnosis FROM clinical.cases WHERE external_id = ANY(%s)",

@@ -16,6 +16,7 @@ from PIL import Image
 from .schema import CasoConfirmado, ImagenCaso
 
 MAX_BYTES = 20_000_000
+CASOS = Path("/data/synthetic/casos")
 LADO = (224, 6000)
 FORMATOS = {".png": ("PNG", "image/png"), ".jpg": ("JPEG", "image/jpeg"), ".jpeg": ("JPEG", "image/jpeg")}
 # Bloques PNG que solo describen la imagen; los de texto, fecha, EXIF o privados se rechazan.
@@ -93,6 +94,27 @@ def controlar(b: bytes, extension: str) -> str:
     if tiene_texto(b):
         raise ImagenRechazada("tiene texto visible")
     return tipo
+
+
+def nombre_admitido(root: Path, sha: str, ojo: str) -> str:
+    """Nombre del dibujo de la lista. No abre el archivo: uno ajeno podria ser de un paciente."""
+    nombre = sumas_admitidas(root).get(sha)
+    if nombre is None:
+        raise ImagenRechazada("No es uno de los dibujos sintéticos del proyecto. Las fotos de pacientes no se admiten")
+    del_nombre = Path(nombre).stem[-2:]
+    if del_nombre in ("OD", "OI") and del_nombre != ojo:
+        raise ImagenRechazada(f"Ese dibujo es del otro ojo ({del_nombre})")
+    return nombre
+
+
+def leer_dibujo(root: Path, sha: str, ojo: str) -> ImagenControlada:
+    """Un dibujo de fondo de ojo de la lista, leido de la carpeta del proyecto."""
+    ruta = root / "imagenes" / nombre_admitido(root, sha, ojo)
+    b = ruta.read_bytes() if ruta.is_file() else b""
+    if hashlib.sha256(b).hexdigest() != sha:
+        raise ImagenRechazada("El dibujo no está en la carpeta del proyecto o cambió")
+    return ImagenControlada(ImagenCaso(archivo=f"imagenes/{ruta.name}", modalidad="fondo_de_ojo", ojo=ojo), b, sha,
+                            controlar(b, ruta.suffix))
 
 
 def leer_imagenes(caso: CasoConfirmado, root: Path) -> list[ImagenControlada]:

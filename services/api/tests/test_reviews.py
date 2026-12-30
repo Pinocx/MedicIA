@@ -1,3 +1,4 @@
+import json
 import uuid
 from dataclasses import asdict
 
@@ -8,8 +9,10 @@ from psycopg.types.json import Jsonb
 
 from test_assistant import ABSTENCION, DATOS, Falso, db as con_contexto, pedir, respuesta, vacia  # noqa: F401 - fija antes las variables de entorno
 
-from app.assistant import service
+from app.assistant import router as assistant_router, service
 from app.assistant.reviews import abrir_guardada, en_orden, ver
+from app.cases import router as cases_router
+from app.cases.images import ImagenRechazada, leer_dibujo, sumas_admitidas
 from app.db import conexion
 from app.gateway.providers import ErrorProveedor
 from app.main import app
@@ -198,3 +201,72 @@ def test_una_propuesta_antigua_se_ve_sin_el_caso(db, cliente):
 def test_revisar_no_crea_un_caso_anterior(db, cliente):
     enviar(cliente, crear(db), ACEPTA_Y_RECHAZA)
     assert db.execute("SELECT count(*) FROM clinical.cases").fetchone() == (0,)
+
+
+# --- Imagen guardada con el caso ---
+
+@pytest.fixture
+def con_imagenes(cliente_con_contexto, synthetic_dir, monkeypatch):
+    """Cliente, modelo, archivos guardados y SHA-256 de los dibujos de cada ojo del caso 11."""
+    from test_case_images import Minio
+    casos, minio, modelo = synthetic_dir / "casos", Minio(), Falso()
+    monkeypatch.setattr(assistant_router, "CASOS", casos)
+    monkeypatch.setattr(assistant_router, "crear_proveedor", lambda s: modelo)
+    for r in (assistant_router, cases_router):
+        monkeypatch.setattr(r, "get_client", lambda s: minio)
+    sumas = {nombre: sha for sha, nombre in sumas_admitidas(casos).items()}
+    return cliente_con_contexto, modelo, minio, {o: sumas[f"CASO-SYN-0011-{o}.png"] for o in ("OD", "OI")}
+
+
+def consultar(cliente, imagenes):
+    return cliente.post("/assistant/differentials", json={
+        "synthetic": True, "datos": DATOS.model_dump(mode="json"), "imagenes": imagenes})
+
+
+def test_la_imagen_se_guarda_con_el_caso_y_la_ia_no_la_recibe(con_contexto, con_imagenes, synthetic_dir):
+    cliente, modelo, minio, sumas = con_imagenes
+    r = consultar(cliente, sumas)
+    assert r.status_code == 200, r.text
+    run = r.json()["trazabilidad"]["run_id"]
+    assert service.AVISO_IMAGENES in r.json()["avisos"]
+    assert not any(s in json.dumps(modelo.recibido, default=str) for s in (*sumas.values(), "imagenes", ".png"))
+    v = cliente.get(f"/assistant/differentials/{run}/reviews").json()
+    assert {i["ojo"]: i["sha256"] for i in v["imagenes"]} == sumas and v["caso"]["imagenes"] == []
+    for ojo in ("OD", "OI"):
+        i = cliente.get(f"/assistant/differentials/{run}/images/{ojo}")
+        assert i.status_code == 200 and i.content == (synthetic_dir / f"casos/imagenes/CASO-SYN-0011-{ojo}.png").read_bytes()
+    assert service.AVISO_IMAGENES in cliente.get(f"/assistant/differentials/{run}").json()["avisos"]
+    with pytest.raises(psycopg.errors.IntegrityError):
+        con_contexto.execute("UPDATE clinical.consultation_images SET eye = 'OI' WHERE eye = 'OD'")
+    con_contexto.rollback()
+    for clave in minio.objetos:
+        minio.objetos[clave] += b"x"
+    assert cliente.get(f"/assistant/differentials/{run}/images/OD").status_code == 500
+
+
+def test_sin_imagen_no_avisa_ni_devuelve_una(con_imagenes):
+    cliente, _, minio, _ = con_imagenes
+    r = consultar(cliente, {}).json()
+    assert service.AVISO_IMAGENES not in r["avisos"] and not minio.objetos
+    assert cliente.get(f"/assistant/differentials/{r['trazabilidad']['run_id']}/images/OD").status_code == 404
+
+
+def test_una_imagen_no_admitida_se_rechaza_antes_de_llamar_al_modelo(con_imagenes):
+    cliente, modelo, minio, sumas = con_imagenes
+    for imagenes in ({"OD": "0" * 64}, {"OD": sumas["OI"]}, {"OD": "../x"}, {"ambos": sumas["OD"]}):
+        assert consultar(cliente, imagenes).status_code == 422
+    assert not modelo.recibido and not minio.objetos
+
+
+def test_si_no_se_puede_guardar_la_imagen_no_se_llama_al_modelo(con_imagenes):
+    cliente, modelo, minio, sumas = con_imagenes
+    minio.alterar = True
+    assert consultar(cliente, sumas).status_code == 503 and not modelo.recibido
+
+
+def test_un_dibujo_cambiado_en_la_carpeta_no_se_usa(tmp_path):
+    (tmp_path / "imagenes").mkdir()
+    (tmp_path / "imagenes/SHA256SUMS").write_text(f"{'a' * 64}  X-OD.png\n", encoding="utf-8")
+    (tmp_path / "imagenes/X-OD.png").write_bytes(b"otra cosa")
+    with pytest.raises(ImagenRechazada, match="cambió"):
+        leer_dibujo(tmp_path, "a" * 64, "OD")

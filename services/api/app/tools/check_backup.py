@@ -24,6 +24,16 @@ def contar_tablas(conn: psycopg.Connection) -> dict[str, int]:
             for e, t in tablas}
 
 
+def sumas_citadas(conn: psycopg.Connection) -> dict[str, str]:
+    """SHA-256 de cada archivo que cita la base. Una copia anterior a una tabla no la tiene."""
+    citas = (("ingest", "documents", "original_object_key"), ("clinical", "case_images", "object_key"),
+             ("clinical", "consultation_images", "object_key"))
+    return {clave: sha for e, t, columna in citas
+            if conn.execute("SELECT to_regclass(%s)", (f"{e}.{t}",)).fetchone()[0]
+            for clave, sha in conn.execute(sql.SQL("SELECT {}, sha256 FROM {}").format(
+                sql.Identifier(columna), sql.Identifier(e, t)))}
+
+
 def comparar_tablas(en_uso: dict[str, int], copia: dict[str, int]) -> list[str]:
     return [f"{t}: {en_uso.get(t, 'no existe')} en uso, {copia.get(t, 'no existe')} en la copia"
             for t in sorted(en_uso.keys() | copia.keys()) if en_uso.get(t) != copia.get(t)]
@@ -59,8 +69,7 @@ def main() -> None:
         with get_conn(s) as uso, get_conn(s.model_copy(update={"postgres_db": TEMPORAL})) as copia:
             en_uso = contar_tablas(uso)
             fallos = comparar_tablas(en_uso, contar_tablas(copia))
-            sumas = dict(copia.execute("SELECT original_object_key, sha256 FROM ingest.documents UNION "
-                                       "SELECT object_key, sha256 FROM clinical.case_images").fetchall())
+            sumas = sumas_citadas(copia)
     finally:
         with get_conn(s) as admin:
             admin.autocommit = True
