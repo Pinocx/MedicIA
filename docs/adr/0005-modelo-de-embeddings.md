@@ -87,3 +87,24 @@ Acierto entre los 5 primeros, aceptando la respuesta en cualquier fuente:
 - Aceptar cualquier fuente es generoso: basta con que el fragmento contenga las palabras esperadas.
 - Las preguntas ya se usaron para decidir; hacen falta otras, revisadas por un oftalmólogo.
 - Algunos libros escaneados tienen palabras partidas, lo que perjudica la búsqueda por palabras.
+
+## Un fragmento por libro (2026-12-30)
+**Causa del 0,25:** exigir un libro concreto era un mal criterio, porque unos 40 documentos explican lo mismo.
+Los fallos reales venían de tener solo 3 lugares para libros y de que uno solo ocupara varios.
+
+**Cambio:** se muestra primero el mejor fragmento de cada libro, y la pantalla pide 8 resultados, 5 de libros y 3 de
+reportes. La regla para aceptarlo se fijó antes de medir: no perder aciertos con 3 ni con 5 lugares.
+
+Preguntas con la respuesta en algún libro de los mostrados:
+
+| Preguntas | Antes en pantalla (3 libros) | Mismo cambio de lugares, sin variar (5) | Ahora (5) |
+|---|---|---|---|
+| 24 nuevas, escritas antes de medir | 15 | 16 | **18** |
+| 20 anteriores | 15 | 17 | 18 |
+
+- Con 24 preguntas, dos de diferencia no son concluyentes. El cambio se acepta porque no empeora y porque
+  muestra 5 libros distintos en lugar de 3 o 4.
+- Una de cada cuatro preguntas nuevas sigue sin respuesta en pantalla.
+- En los reportes, el acierto con 8 resultados es 0,96. Con 5 baja de 0,96 a 0,92: una pregunta que antes
+  respondía un segundo fragmento del mismo libro.
+- Las preguntas nuevas ya se usaron para decidir. Las escribió Claude, no un oftalmólogo.

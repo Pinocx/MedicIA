@@ -14,7 +14,7 @@ from app.ingest.extract import guardar_paginas  # noqa: E402
 from app.main import app  # noqa: E402
 from app.migrate import apply_migrations  # noqa: E402
 from app.search import bibliography  # noqa: E402
-from app.search.bibliography import fusionar, por_palabras, repartir  # noqa: E402
+from app.search.bibliography import fusionar, por_palabras, repartir, variar  # noqa: E402
 from app.db import conexion  # noqa: E402
 from app.tools.evaluate_search import SIN_ACIERTO, primera  # noqa: E402
 
@@ -186,3 +186,19 @@ def test_los_libros_no_tapan_a_los_reportes(db, modelo, cliente):
 
 def test_primera_posicion_correcta():
     assert primera(["a", "b"], {"b"}) == 2 and primera(["a"], {"z"}) == SIN_ACIERTO
+
+
+def test_muestra_varios_libros_antes_de_repetir_uno(db, modelo, cliente):
+    documento(db, "uno", ["glaucoma y su tratamiento", "glaucoma y sus causas"])
+    documento(db, "dos", ["otra cosa", "glaucoma en general"])
+    r = preguntar(cliente, "glaucoma", limite=3)["resultados"]
+    assert [x["documento"] for x in r][:2] in (["uno", "dos"], ["dos", "uno"]) and len(r) == 3
+
+
+def test_variar_conserva_el_orden_y_no_pierde_fragmentos(db):
+    ids = []
+    for nombre in ("uno", "dos"):
+        doc = documento(db, nombre, ["a", "b"])
+        ids += [i for i, in db.execute("SELECT id FROM ingest.chunks WHERE document_id = %s ORDER BY ordinal", (doc,))]
+    a1, a2, b1, b2 = ids
+    assert variar(db, [a2, a1, b1, b2]) == [a2, b1, a1, b2] and variar(db, []) == []

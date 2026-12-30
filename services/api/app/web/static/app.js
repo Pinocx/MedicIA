@@ -212,7 +212,7 @@ form.addEventListener("submit", async (ev) => {
   // Si el caso se rechaza, por ejemplo por un dato personal, su texto no se usa para buscar.
   const bibliografia = similares.catch((e) => {
     if (e.codigo === 422) throw new Error("No se buscó porque el caso fue rechazado.");
-  }).then(() => pedir("/bibliography/search", { pregunta: pregunta(datos) }));
+  }).then(() => pedir("/bibliography/search", { pregunta: pregunta(datos), limite: 8 }));
   const bien = await Promise.all([
     mostrar(numero, "alarmas", pedir("/assistant/alarms", { ...caso, respuestas: leerRespuestas() }), pintarAlarmas),
     mostrar(numero, "casos", similares, pintarCasos),

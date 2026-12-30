@@ -100,6 +100,17 @@ def fusionar(*listas: list[uuid.UUID]) -> list[uuid.UUID]:
     return sorted(puntos, key=lambda x: -puntos[x])
 
 
+def variar(conn: psycopg.Connection, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+    """Primero el mejor fragmento de cada documento; los demas quedan al final, en su orden."""
+    documento = dict(conn.execute("SELECT id, document_id FROM ingest.chunks WHERE id = ANY(%s)", (ids,)).fetchall())
+    vistos: set = set()
+    primeros, resto = [], []
+    for i in ids:
+        (resto if documento.get(i) in vistos else primeros).append(i)
+        vistos.add(documento.get(i))
+    return primeros + resto
+
+
 def repartir(libros: list[uuid.UUID], reportes: list[uuid.UUID], limite: int) -> list[uuid.UUID]:
     """Primero los libros y despues los reportes, con lugares reservados; lo que a uno le sobra lo usa el otro."""
     para_reportes = max(limite * REPORTES_DE_CADA_5 // 5, 1 if limite > 1 else 0)
@@ -139,7 +150,9 @@ def buscar(conn: psycopg.Connection, url: str, pregunta: str, limite: int = 5) -
         palabras = por_palabras(conn, pregunta, COBERTURA if vector else 0, reportes)
         modos["significado"].update(significado)
         modos["palabras"].update(palabras)
-        grupos.append(fusionar(significado, palabras))
+        lista = fusionar(significado, palabras)
+        # Varios libros explican lo mismo: verlos juntos ayuda mas que repetir uno (medido con evaluate_search).
+        grupos.append(lista if reportes else variar(conn, lista))
     elegidos = repartir(*grupos, limite)
     datos = abrir(conn, elegidos)
     return [Resultado(chunk_id=i, **datos[i], encontrado_por=[m for m, ids in modos.items() if i in ids])
