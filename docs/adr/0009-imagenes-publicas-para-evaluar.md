@@ -173,6 +173,17 @@ Los controles no superaron el corte, así que se midieron los modelos.
 - **Para fondo de ojo no hay motivo para cambiar FLAIR por VisionFM**, que además no permite uso comercial. Su posible
   aporte es OCT, que FLAIR no cubre y que todavía no se midió.
 
+## Evaluación del control de calidad, fijada antes de ver resultados
+`app/vision/quality.py` avisa si una foto es chica, oscura, clara, borrosa o no parece un fondo de ojo (RF-07). Sus
+límites se fijaron **con dibujos sintéticos**; estas fotos solo lo evalúan y no se usarán para ajustarlos.
+- Conjuntos: HYGD (747 fotos) e IDRiD (516), por separado.
+- **Fotos originales rechazadas:** 5 % como máximo. Son fotos que sus autores consideraron utilizables.
+- **Fotos arruinadas a propósito** (borrosas, oscuras, claras o sin color): debe detectar al menos el 90 % de cada tipo.
+- Una regla que no cumpla en ambos conjuntos no se usa para bloquear.
+- Informativo: rechazos según el puntaje de calidad de HYGD. Ese puntaje lo asignó una red neuronal de sus autores
+  (FundusQ-Net), no un oftalmólogo.
+- No mide si la foto alcanza para diagnosticar. En OCT no hay con qué evaluarlo todavía.
+
 ## Evaluación de vectores en OCT, fijada antes de tener las imágenes
 **Pendiente: el conjunto OCTDL está propuesto, no aprobado ni descargado.**
 - OCTDL, versión 4: 2.064 imágenes de 821 pacientes, CC BY 4.0, [Mendeley Data](https://data.mendeley.com/datasets/sncdhf53xc/4).
