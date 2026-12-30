@@ -81,6 +81,28 @@ descargarlo el 2026-12-30.
   límite inferior no supera 0,70, igual que antes.
 - Superarlo no lo valida: es un solo hospital y casi dos tercios tienen la enfermedad.
 
+## Resultado de FLAIR en glaucoma (2026-12-30)
+747 imágenes, menos de medio segundo por imagen.
+
+| Medida | Con / sin | AUROC | Intervalo del 95 % |
+|---|---|---|---|
+| Glaucoma, por paciente | 186 / 102 | 0,756 | 0,702 a 0,813 |
+
+**No se descarta, pero por muy poco:** el límite inferior supera el corte por 0,002, menos que la
+precisión del propio método. Se interpreta como un resultado débil:
+- Al comparar un paciente con glaucoma y otro sin él, ordena mal alrededor de uno de cada cuatro pares.
+- **No es suficiente para mostrar al médico una señal de glaucoma.** Esa función sigue sin habilitarse.
+- Es muy inferior al 0,934 de retinopatía diabética, pero no son comparables: cambian la enfermedad y
+  los pacientes, y FLAIR sí se entrenó con IDRiD.
+- Es un solo hospital, y no se estudió si influye la calidad de las fotos.
+- Repetir la medición con otros textos hasta que mejore invalidaría el criterio. Cualquier ajuste
+  necesita otras imágenes para comprobarlo.
+
+Archivo medido: SHA-256 `a2b57611b4fb26e10c35c96de383be9ba28dc210f86090ae95c9ef00656bd8c8`; las 750
+sumas publicadas por los autores coinciden.
+Datos: O. Abramovich y otros, *Hillel Yaffe Glaucoma Dataset (HYGD)*, versión 1.1.0, PhysioNet, 2026,
+doi 10.13026/m92s-0z95, ODC-By 1.0.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

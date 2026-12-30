@@ -1,4 +1,4 @@
-"""ZIP inventado con la estructura de IDRiD: ninguna imagen real."""
+"""ZIP inventados con la estructura de IDRiD y HYGD: ninguna imagen real."""
 import json
 import sys
 import zipfile
@@ -86,7 +86,8 @@ class Falso:
 def ejecutar(monkeypatch, tmp_path, *args):
     for v in ("POSTGRES_PASSWORD", "MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD"):
         monkeypatch.setenv(v, "x")
-    monkeypatch.setattr(ev, "ZIP", crear(tmp_path / "x.zip"))
+    monkeypatch.setattr(ev, "CARPETA", tmp_path)
+    crear(tmp_path / "B. Disease Grading.zip")
     monkeypatch.setattr(ev, "crear_adaptadores", lambda *_: {"flair": Falso()})
     monkeypatch.setattr(sys, "argv", ["x", "--salida", str(tmp_path / "r.json"), *args])
     ev.main()
@@ -106,7 +107,49 @@ def test_con_limite_no_mide_ni_escribe(monkeypatch, tmp_path, capsys):
 
 
 def test_sin_el_archivo_explica_que_falta(monkeypatch, tmp_path):
-    monkeypatch.setattr(ev, "ZIP", tmp_path / "no.zip")
+    monkeypatch.setattr(ev, "CARPETA", tmp_path)
     monkeypatch.setattr(sys, "argv", ["x"])
     with pytest.raises(SystemExit, match="0009"):
         ev.main()
+
+
+# --- HYGD ---
+
+HYGD = {"1_0": ("1", "GON+"), "1_1": ("1", "GON+"), "2_0": ("2", "GON-"), "3_0": ("3", "GON-")}
+
+
+def crear_hygd(ruta, casos=HYGD, imagenes=None):
+    with zipfile.ZipFile(ruta, "w") as z:
+        for n in imagenes or casos:
+            z.writestr(f"hygd/Images/{n}.jpg", b"\xff\xd8\xff" + bytes([casos.get(n, ("", ""))[1] == "GON+"]))
+        z.writestr("hygd/Labels.csv", "Image Name,Patient,Label,Quality Score,\n"
+                   + "".join(f"{n}.jpg,{p},{e},5,\n" for n, (p, e) in casos.items()))
+    return ruta
+
+
+def test_hygd_lee_paciente_y_etiqueta(tmp_path):
+    with zipfile.ZipFile(crear_hygd(tmp_path / "x.zip")) as z:
+        assert [e for _, e in ev.leer_hygd(z)] == [("1", 1), ("1", 1), ("2", 0), ("3", 0)]
+
+
+@pytest.mark.parametrize("cambios, error", [
+    ({"imagenes": ["1_0"]}, "no coinciden"), ({"casos": {"1_0": ("1", "otra")}}, "no coinciden"),
+    ({"casos": {"1_0": ("1", "GON+"), "1_1": ("1", "GON-")}}, "etiquetas distintas")])
+def test_hygd_etiquetas_no_validas(tmp_path, cambios, error):
+    with zipfile.ZipFile(crear_hygd(tmp_path / "x.zip", **cambios)) as z, pytest.raises(ValueError, match=error):
+        ev.leer_hygd(z)
+
+
+def test_hygd_cuenta_pacientes_y_no_imagenes():
+    # El paciente 1 tiene una foto mala y dos buenas: cuenta una sola vez, con su media.
+    r = ev.medir_hygd([(("1", 1), [0, -1]), (("1", 1), [0, 3]), (("1", 1), [0, 4]), (("2", 0), [0, 1])])
+    g = r["glaucoma_por_paciente"]
+    assert (g["positivos"], g["negativos"], g["auroc"]) == (1, 1, 1) and not r["descartado"]
+    assert ev.medir_hygd([(("1", 1), [1, 0]), (("2", 0), [0, 1])])["descartado"]
+
+
+def test_hygd_informe_agregado(monkeypatch, tmp_path):
+    crear_hygd(tmp_path / "hygd-1.1.0.zip")
+    ejecutar(monkeypatch, tmp_path, "--conjunto", "hygd")
+    texto = (tmp_path / "r.json").read_text(encoding="utf-8")
+    assert json.loads(texto)["textos"] == ["no glaucoma", "glaucoma"] and "1_0" not in texto

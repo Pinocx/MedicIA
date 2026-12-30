@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una primera medición optimista en retinopatía diabética ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz y revisión médica | Pendiente |
@@ -141,7 +141,7 @@ docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si
 `POST /assistant/alarms` señala posibles urgencias con reglas fijas, sin IA. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
 
 ## Modelos de imagen
-`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación**; pasó un primer filtro en retinopatía diabética, que no lo valida. No hay endpoint. Se configura en `.env`:
+`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación**; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma; eso no lo valida. No hay endpoint. Se configura en `.env`:
 
 | Variable | Valor por defecto | Uso |
 |---|---|---|
@@ -169,10 +169,11 @@ Las direcciones y versiones exactas están en el registro. Para probar FLAIR con
 docker compose exec api python -m app.tools.try_vision
 ```
 
-Para medir FLAIR, copiá `B. Disease Grading.zip` de IDRiD en `data/eval_images/`, sin descomprimirlo ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)):
+Para medir FLAIR, copiá `B. Disease Grading.zip` de IDRiD y el ZIP de HYGD, con el nombre `hygd-1.1.0.zip`, en `data/eval_images/`, sin descomprimirlos ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)):
 
 ```bash
-docker compose exec api python -m app.tools.evaluate_vision
+docker compose exec api python -m app.tools.evaluate_vision                   # IDRiD, retinopatía diabética
+docker compose exec api python -m app.tools.evaluate_vision --conjunto hygd   # HYGD, glaucoma
 ```
 
 Copiar los pesos no habilita un modelo: debe figurar como `disponible` en el registro y en `VISION_MODELS`.

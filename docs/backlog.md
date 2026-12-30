@@ -34,7 +34,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | MIA-14 | Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
 | MIA-15 | Hallazgos descriptivos de imágenes | 2.3 | RF-06, RF-07 | Se abstiene con imágenes no aptas |
 | MIA-23 | **Hecha, sin modelos reales** (ADR-0008 sin aceptar). Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
-| MIA-24 | **Hecha, solo para investigación** (el uso comercial espera D-08; pasó un primer filtro solo en retinopatía diabética, ADR-0009). FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |
+| MIA-24 | **Hecha, solo para investigación** (el uso comercial espera D-08; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma, ADR-0009). FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |
 | MIA-25 | Modelo para OCT | 2.3.3 | RF-04, RF-06 | D-09 resuelta; evaluado con separación por paciente |
 | MIA-26 | **Adaptadores hechos; modelos bloqueados** hasta tener autorización escrita. RETFound y VisionFM | 2.3.2 | RF-04, RF-06, RF-27 | Funcionan sin red; comprueban el SHA-256; no arrancan en modo comercial |
 | MIA-27 | **Código listo, apagado** hasta que un especialista apruebe el protocolo. Signos de alarma por reglas fijas | 2.4 | Falta en el PRD | No depende de ningún modelo; señala el dato; una lista vacía no descarta una urgencia |

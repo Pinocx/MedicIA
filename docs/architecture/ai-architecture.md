@@ -1,6 +1,6 @@
 # Arquitectura de IA
 
-> Existen las dos búsquedas (secciones 1 y 2), el gateway con su política los diagnósticos diferenciales, solo con texto, y la base para los modelos de imagen, con FLAIR habilitado solo para investigación, con una primera medición optimista en retinopatía diabética (ADR-0009). El resto es diseño pendiente.
+> Existen las dos búsquedas (secciones 1 y 2), el gateway con su política los diagnósticos diferenciales, solo con texto, y la base para los modelos de imagen, con FLAIR habilitado solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma (ADR-0009). El resto es diseño pendiente.
 
 Hay cuatro funciones distintas, que se prueban por separado.
 
