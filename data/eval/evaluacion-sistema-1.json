@@ -1,0 +1,336 @@
+{
+  "version": "sistema-1",
+  "casos": [
+    {
+      "id": "ev-01",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "50-59",
+        "sexo": "F",
+        "motivo_consulta": "Le trataron una supuesta migraña, pero desde anoche ve nublado con el ojo derecho.",
+        "sintomas": [
+          "dolor en la ceja derecha",
+          "náuseas",
+          "aros de colores en los focos"
+        ],
+        "evolucion": "Empezó en el cine; no cede con analgésicos.",
+        "antecedentes": [
+          "usa anteojos de mucho aumento para lejos y cerca"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/150",
+            "OI": "20/20"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 49,
+            "OI": 15
+          },
+          "segmento_anterior": {
+            "OD": "Córnea turbia, pupila semidilatada que no reacciona y cámara muy baja",
+            "OI": "Cámara baja"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "cierre angular|angulo cerrado|angulo estrecho",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0003"
+        ],
+        "bibliografia": "angle.closure|cierre angular|angulo cerrado|closed.angle"
+      }
+    },
+    {
+      "id": "ev-02",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "30-39",
+        "sexo": "M",
+        "motivo_consulta": "No puede ver bien con el ojo izquierdo desde el lunes; ve hilos negros que se mueven.",
+        "sintomas": [
+          "visión nublada sin dolor"
+        ],
+        "evolucion": "Repentino, sin golpes.",
+        "antecedentes": [
+          "diabetes tipo 1 desde la infancia, con mal control"
+        ],
+        "medicacion": [
+          "insulina"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/30",
+            "OI": "20/300"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 15
+          },
+          "fondo_de_ojo": {
+            "OD": "Vasos nuevos sobre el disco óptico y manchas algodonosas",
+            "OI": "Sangre en el vítreo que impide ver detalles"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "proliferativ|hemorragia vitrea|hemovitreo",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0006"
+        ],
+        "bibliografia": "proliferative|proliferativa|vitreous h(a)?emorrhage|hemorragia vitrea"
+      }
+    },
+    {
+      "id": "ev-03",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "80-89",
+        "sexo": "F",
+        "motivo_consulta": "Los renglones del diario se le doblan con el ojo derecho desde hace dos semanas.",
+        "sintomas": [
+          "mancha en el centro"
+        ],
+        "evolucion": "Empeora día a día.",
+        "antecedentes": [
+          "fumadora"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/125",
+            "OI": "20/30"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 15,
+            "OI": 14
+          },
+          "fondo_de_ojo": {
+            "OD": "Sangre bajo la retina y elevación grisácea en la mácula",
+            "OI": "Drusas blandas grandes"
+          }
+        },
+        "estudios": [
+          "OCT del ojo derecho: líquido subretiniano e intrarretiniano"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "neovascular|exudativa|humeda|membrana neovascular",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0009"
+        ],
+        "bibliografia": "neovascular|exudative|wet amd|exudativa|anti-?vegf"
+      }
+    },
+    {
+      "id": "ev-04",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "70-79",
+        "sexo": "F",
+        "motivo_consulta": "Se golpea con personas que se acercan de costado y ya tuvo dos caídas en la escalera.",
+        "sintomas": [
+          "dificultad para ubicarse de noche"
+        ],
+        "evolucion": "Lenta, a lo largo de años.",
+        "antecedentes": [
+          "su madre quedó ciega de mayor, no sabe la causa"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/30",
+            "OI": "20/25"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 27,
+            "OI": 26
+          },
+          "excavacion_papilar": {
+            "OD": 0.85,
+            "OI": 0.8
+          },
+          "gonioscopia": "Ángulo abierto en los dos ojos",
+          "fondo_de_ojo": {
+            "OD": "Anillo neurorretiniano adelgazado",
+            "OI": "Anillo neurorretiniano adelgazado"
+          }
+        },
+        "estudios": [
+          "Campo visual: defecto arqueado en los dos ojos"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "glaucoma",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0001",
+          "CASO-SYN-0002"
+        ],
+        "bibliografia": "open.angle|angulo abierto|poag"
+      }
+    },
+    {
+      "id": "ev-05",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "70-79",
+        "sexo": "M",
+        "motivo_consulta": "Le duele cada vez más el ojo izquierdo, que casi no ve desde ayer.",
+        "sintomas": [
+          "dolor intenso",
+          "ojo rojo"
+        ],
+        "evolucion": "Cuatro días después de una cirugía de catarata en ese ojo.",
+        "antecedentes": [
+          "cirugía de catarata del ojo izquierdo hace cuatro días"
+        ],
+        "medicacion": [
+          "gotas de antibiótico y corticoide"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/30",
+            "OI": "Movimiento de manos"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 15,
+            "OI": 18
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Hipopion de 1 mm, fibrina en la cámara anterior y párpado hinchado"
+          },
+          "fondo_de_ojo": {
+            "OI": "No se ve por turbidez del vítreo"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "endoftalmitis",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "endophthalmitis|endoftalmitis"
+      }
+    },
+    {
+      "id": "ev-06",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "70-79",
+        "sexo": "M",
+        "motivo_consulta": "Mientras desayunaba se le apagó la visión del ojo derecho, sin dolor.",
+        "sintomas": [
+          "pérdida total de visión en segundos"
+        ],
+        "evolucion": "Hace dos horas; no mejora.",
+        "antecedentes": [
+          "arritmia sin tratamiento",
+          "colesterol alto"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "Percibe luz",
+            "OI": "20/25"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 14
+          },
+          "segmento_anterior": {
+            "OD": "Defecto pupilar aferente",
+            "OI": "Sin alteraciones"
+          },
+          "fondo_de_ojo": {
+            "OD": "Retina pálida con una mancha rojo cereza en la fóvea y arteriolas muy finas",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "(oclusion|obstruccion|embolia).{0,30}arteria|arteria central",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "artery occlusion|arterial occlusion|oclusion.{0,30}arteria|crao"
+      }
+    },
+    {
+      "id": "ev-07",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "20-29",
+        "sexo": "F",
+        "motivo_consulta": "Desde ayer no tolera la luz con el ojo izquierdo y siente que tiene algo clavado.",
+        "sintomas": [
+          "dolor",
+          "lagrimeo",
+          "secreción amarillenta"
+        ],
+        "evolucion": "Empeora rápido.",
+        "antecedentes": [
+          "nada en la pileta con lentes de contacto blandas"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/80"
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Infiltrado blanco de 2 mm en la córnea, con defecto que tiñe con fluoresceína y reacción en la cámara anterior"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "queratitis|ulcera corneal|ulcera de cornea|absceso corneal",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "keratitis|queratitis|corneal ulcer|ulcera corneal"
+      }
+    },
+    {
+      "id": "ev-08",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "40-49",
+        "sexo": "desconocido",
+        "motivo_consulta": "Molestia en los ojos.",
+        "sintomas": [],
+        "evolucion": null,
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/20"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": null,
+        "urgente": false,
+        "abstencion": true,
+        "similares": [],
+        "bibliografia": null
+      }
+    }
+  ]
+}
