@@ -2,7 +2,8 @@ import hashlib
 from typing import Annotated, Literal
 
 import urllib3
-from fastapi import APIRouter, HTTPException, Path, Response
+from fastapi import APIRouter, HTTPException, Path, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from minio.error import MinioException
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
@@ -13,6 +14,7 @@ from ..privacy.pii import detectar_en_datos
 from ..storage import get_client
 from .compare import texto_clinico
 from .schema import DatosClinicos
+from .sheet import MAX_BYTES, Hoja, HojaNoLegible, leer_hoja
 from .similar import CasoSimilar, buscar_similares
 
 router = APIRouter(prefix="/cases", tags=["cases"])
@@ -61,6 +63,23 @@ def similar(consulta: ConsultaCaso, conn: Conexion) -> RespuestaCasos:
     if r.sin_vector:
         avisos.append(f"{r.sin_vector} casos no se compararon porque falta su vector.")
     return RespuestaCasos(casos=r.casos, casos_consultados=r.consultados, avisos=avisos)
+
+
+@router.post("/sheet", openapi_extra={"requestBody": {"required": True, "content": {
+    "application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
+async def sheet(request: Request) -> Hoja:
+    """Lee una hoja clínica inventada, en PDF con texto, y propone los valores del formulario. No guarda nada."""
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/pdf":
+        raise HTTPException(415, "Solo se admiten archivos PDF")
+    contenido = bytearray()
+    async for parte in request.stream():
+        contenido += parte
+        if len(contenido) > MAX_BYTES:
+            raise HTTPException(413, f"El PDF pesa más de {MAX_BYTES // 1024 // 1024} MB")
+    try:
+        return await run_in_threadpool(leer_hoja, bytes(contenido))
+    except HojaNoLegible as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
 @router.get("/{caso_id}/images/{sha256}", response_class=Response)

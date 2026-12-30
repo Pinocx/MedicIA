@@ -11,6 +11,7 @@ form { display: grid; gap: .9rem; border-top: 4px solid var(--medico); }
 section { border-top: 4px solid var(--borde); overflow-wrap: anywhere; }
 .alarmas { border-top-color: var(--alarma); } .casos { border-top-color: var(--caso); } .biblio { border-top-color: var(--fuente); }
 .titulo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.cargas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; } #hoja:not(:empty) { background: #f3f7fb; border-radius: 4px; padding: .7rem .9rem; overflow-wrap: anywhere; } #hoja p { margin: 0 0 .4rem; } #hoja ul { margin: 0; padding-left: 1.2rem; }
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 label { display: block; font-weight: 600; } small, .nota, .meta { font-weight: 400; color: var(--suave); font-size: .9rem; }
 input, select, textarea { width: 100%; font: inherit; font-weight: 400; color: inherit; padding: .45rem .55rem; border: 1px solid #8796a3; border-radius: 4px; background: #fff; }

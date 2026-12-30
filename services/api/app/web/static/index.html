@@ -14,7 +14,10 @@
 </header>
 <main>
 <form id="caso" autocomplete="off" novalidate>
-  <div class="titulo"><h2>Datos del caso</h2><button type="button" id="ejemplo" class="secundario">Cargar un ejemplo</button></div>
+  <div class="titulo"><h2>Datos del caso</h2><span class="cargas"><button type="button" id="cargar-pdf" class="secundario">Cargar una hoja en PDF</button>
+    <button type="button" id="ejemplo" class="secundario">Cargar un ejemplo</button></span></div>
+  <input type="file" id="archivo-pdf" accept="application/pdf,.pdf" hidden>
+  <div id="hoja" role="status"></div>
   <fieldset id="preguntas" hidden><legend>Posibles urgencias</legend>
     <p class="nota">Borrador sin aprobar por un especialista. Lo que no responda queda sin responder: no cuenta como «no».</p></fieldset>
   <div class="fila">

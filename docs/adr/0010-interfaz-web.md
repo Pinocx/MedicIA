@@ -46,6 +46,16 @@ pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
 - Los datos numerados se guardan como los vio el modelo: recalcularlos podría atribuir un argumento al dato equivocado.
 - No queda registrado quién revisó.
 
+## Hoja clínica en PDF (2026-12-30)
+«Cargar una hoja en PDF» completa el formulario (`POST /cases/sheet`, `app/cases/sheet.py`). Pedido del usuario.
+- **Solo casos inventados.** El PDF se lee en este equipo y en memoria: no se guarda. Si tiene posibles datos personales
+  se rechaza entero, pero el detector no reconoce un nombre suelto. Después de cargar hay que volver a confirmar que el
+  caso es inventado.
+- Reglas fijas, sin IA: reconoce rótulos y no adivina. Lo que no reconoce, o no dice de qué ojo es, se muestra aparte.
+- El diagnóstico y el plan no se cargan, para no influir en la consulta. No detecta un diagnóstico escrito en otro campo.
+- La edad pasa a un rango de diez años.
+- No lee escaneos, fotos ni campos rellenables, y en una tabla no separa los textos por ojo. Hasta 5 páginas y 5 MB.
+
 ## Página original de cada cita (2026-12-30)
 Cada fragmento tiene un botón que muestra la página citada, dibujada desde el PDF guardado en MinIO local.
 

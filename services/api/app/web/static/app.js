@@ -50,9 +50,10 @@ function pregunta(datos) {
 }
 
 async function pedir(ruta, cuerpo) {
+  const esPdf = cuerpo instanceof Blob;
   let r;
   try {
-    r = await fetch(ruta, cuerpo && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    r = await fetch(ruta, cuerpo && { method: "POST", headers: { "Content-Type": esPdf ? "application/pdf" : "application/json" }, body: esPdf ? cuerpo : JSON.stringify(cuerpo) });
   } catch {
     throw new Error("No se pudo conectar con Medic IA.");
   }
@@ -531,8 +532,34 @@ form.addEventListener("input", () => {
   avisar("");
 });
 
+// La hoja reemplaza todo el formulario: mezclar dos casos seria peor que volver a escribir uno.
+function completar(hoja) {
+  form.reset();
+  for (const [nombre, v] of Object.entries(hoja.campos)) form.elements[nombre].value = v;
+  form.dispatchEvent(new Event("input"));
+  const n = Object.keys(hoja.campos).length;
+  const nodos = [crear("p", `Se completaron ${n} campos. Compará cada uno con la hoja antes de consultar.`), ...hoja.avisos.map((t) => crear("p", t))];
+  if (hoja.no_cargado.length) nodos.push(crear("p", "No se cargó, revisalo a mano:"), listaDe(hoja.no_cargado));
+  $("hoja").replaceChildren(...nodos);
+}
+
+$("cargar-pdf").addEventListener("click", () => $("archivo-pdf").click());
+$("archivo-pdf").addEventListener("change", async () => {
+  const archivo = $("archivo-pdf").files[0];
+  if (!archivo) return;
+  $("cargar-pdf").disabled = true;
+  try {
+    completar(await pedir("/cases/sheet", new Blob([archivo], { type: "application/pdf" })));
+  } catch (e) {
+    $("hoja").replaceChildren(crear("p", `${e.message}. El formulario no cambió.`, "error"));
+  }
+  $("archivo-pdf").value = ""; // permite volver a elegir el mismo archivo
+  $("cargar-pdf").disabled = false;
+});
+
 $("ejemplo").addEventListener("click", () => {
   form.reset();
+  $("hoja").replaceChildren();
   for (const [nombre, v] of Object.entries(EJEMPLO)) form.elements[nombre].value = v;
   form.elements.synthetic.checked = true;
   form.dispatchEvent(new Event("input"));

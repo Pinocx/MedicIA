@@ -131,6 +131,8 @@ docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 
 `POST /assistant/differentials/{run_id}/reviews` guarda si el médico acepta, edita o rechaza cada diagnóstico, y su diagnóstico final, sin cambiar la propuesta. `run_id` viene en `trazabilidad`. `GET` en la misma ruta muestra el caso, la propuesta y todas sus revisiones. `GET /assistant/differentials` lista las propuestas guardadas, de la más reciente a la más antigua, y `GET /assistant/differentials/{run_id}` abre una con sus argumentos y citas.
 
+`POST /cases/sheet` lee una hoja clínica **inventada**, en PDF con texto, y completa el formulario de `/ui` sin guardarla ([ADR-0010](docs/adr/0010-interfaz-web.md)). Para crear hojas de prueba a partir de los casos sintéticos: `docker compose exec api python -m app.tools.make_sheet` (quedan en `reports/hojas/`).
+
 > **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
 
 Para probarlo con consultas de `data/eval/consultas-casos.json`:
