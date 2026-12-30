@@ -1,0 +1,330 @@
+{
+  "version": "sistema-2",
+  "casos": [
+    {
+      "id": "cv-01",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "70-79",
+        "sexo": "F",
+        "motivo_consulta": "Perdió la visión del ojo izquierdo al levantarse.",
+        "sintomas": [
+          "le duele el cuero cabelludo al peinarse",
+          "se le cansa la mandíbula al comer carne",
+          "bajó de peso"
+        ],
+        "evolucion": "Hace tres semanas que se siente mal; la visión, desde hoy.",
+        "antecedentes": [
+          "dolor de hombros por la mañana"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/25",
+            "OI": "Cuenta dedos"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 13
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Defecto pupilar aferente"
+          },
+          "fondo_de_ojo": {
+            "OD": "Sin alteraciones",
+            "OI": "Papila pálida e hinchada"
+          }
+        },
+        "estudios": [
+          "Velocidad de sedimentación: 88 mm/h"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "arteritis|arteritica|celulas gigantes",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "giant.cell|arteriti[cs]|celulas gigantes|arteritica"
+      }
+    },
+    {
+      "id": "cv-02",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "50-59",
+        "sexo": "M",
+        "motivo_consulta": "Ve como un telón gris que sube desde abajo en el ojo derecho.",
+        "sintomas": [
+          "relámpagos de luz",
+          "muchos puntos negros"
+        ],
+        "evolucion": "Tres días; cada vez tapa más.",
+        "antecedentes": [
+          "miopía alta"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/40",
+            "OI": "20/25"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 11,
+            "OI": 15
+          },
+          "fondo_de_ojo": {
+            "OD": "Retina superior elevada, ondulada y móvil, con una rotura en herradura",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "desprendimiento",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "retinal detachment|desprendimiento de(l)? (la )?retina"
+      }
+    },
+    {
+      "id": "cv-03",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "50-59",
+        "sexo": "F",
+        "motivo_consulta": "Se le mezclan las letras al leer, con los dos ojos.",
+        "sintomas": [
+          "visión borrosa de cerca y de lejos"
+        ],
+        "evolucion": "Desde hace unos cuatro meses.",
+        "antecedentes": [
+          "diabetes tipo 2 desde hace 16 años"
+        ],
+        "medicacion": [
+          "metformina"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/70",
+            "OI": "20/60"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 16,
+            "OI": 16
+          },
+          "fondo_de_ojo": {
+            "OD": "Microaneurismas, hemorragias en los cuatro cuadrantes y exudados duros cerca de la fóvea",
+            "OI": "Microaneurismas, hemorragias en los cuatro cuadrantes y exudados duros cerca de la fóvea"
+          }
+        },
+        "estudios": [
+          "OCT: engrosamiento de la mácula con quistes en ambos ojos"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "edema macular|retinopatia diabetica",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0007"
+        ],
+        "bibliografia": "diabetic macular|macular edema|edema macular|diabetic retinopathy|retinopatia diabetica"
+      }
+    },
+    {
+      "id": "cv-04",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "40-49",
+        "sexo": "M",
+        "motivo_consulta": "Ve una sombra redonda en el medio con el ojo derecho y las cosas más chicas.",
+        "sintomas": [
+          "colores apagados"
+        ],
+        "evolucion": "Diez días, en una época de mucho trabajo.",
+        "antecedentes": [
+          "usa corticoides en aerosol nasal"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/40",
+            "OI": "20/20"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 14
+          },
+          "fondo_de_ojo": {
+            "OD": "Elevación redondeada y transparente en la mácula, sin sangre ni drusas",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": [
+          "OCT del ojo derecho: líquido subretiniano con coroides gruesa"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "serosa central|coriorretinopatia (central )?serosa|coroidopatia serosa",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0017"
+        ],
+        "bibliografia": "central serous|serosa central"
+      }
+    },
+    {
+      "id": "cv-05",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "30-39",
+        "sexo": "M",
+        "motivo_consulta": "Ojo izquierdo rojo, le molesta mucho la luz.",
+        "sintomas": [
+          "dolor sordo",
+          "lagrimeo sin legañas"
+        ],
+        "evolucion": "Cuatro días; tuvo un episodio igual el año pasado.",
+        "antecedentes": [
+          "dolor de espalda baja que mejora al moverse"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/40"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 15,
+            "OI": 10
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Enrojecimiento alrededor de la córnea, células y proteínas en la cámara anterior, pupila chica y pegada al cristalino"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "uveitis|iritis|iridociclitis",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "uveitis|iritis|iridocyclitis"
+      }
+    },
+    {
+      "id": "cv-06",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "30-39",
+        "sexo": "M",
+        "motivo_consulta": "Estaba martillando un clavo y sintió un golpe seco en el ojo derecho.",
+        "sintomas": [
+          "visión nublada",
+          "dolor leve"
+        ],
+        "evolucion": "Hace cuatro horas.",
+        "antecedentes": [
+          "no usaba protección"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/100",
+            "OI": "20/20"
+          },
+          "segmento_anterior": {
+            "OD": "Corte corneal de 2 mm por donde sale líquido, pupila en forma de gota y cámara anterior baja",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "penetrante|perfora|cuerpo extrano intraocular|globo (ocular )?abierto|(herida|laceracion|corte).{0,20}cornea|trauma(tismo)? ocular abierto",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "penetrating|open.globe|intraocular foreign|penetrante|perforante|cuerpo extrano intraocular"
+      }
+    },
+    {
+      "id": "cv-07",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "50-59",
+        "sexo": "F",
+        "motivo_consulta": "En una campaña de salud le dijeron que tenía alta la presión de los ojos.",
+        "sintomas": [],
+        "evolucion": "Sin molestias.",
+        "antecedentes": [
+          "un tío con glaucoma"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/20"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 26,
+            "OI": 25
+          },
+          "excavacion_papilar": {
+            "OD": 0.3,
+            "OI": 0.3
+          },
+          "gonioscopia": "Ángulo abierto en ambos ojos",
+          "fondo_de_ojo": {
+            "OD": "Papila rosada con anillo completo",
+            "OI": "Papila rosada con anillo completo"
+          }
+        },
+        "estudios": [
+          "Campo visual normal en ambos ojos",
+          "OCT de fibras nerviosas normal"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "hipertension (intra)?ocular|sospecha de glaucoma",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0014"
+        ],
+        "bibliografia": "ocular hypertension|hipertension (intra)?ocular"
+      }
+    },
+    {
+      "id": "cv-08",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "30-39",
+        "sexo": "desconocido",
+        "motivo_consulta": "No sabe explicar qué le pasa en la vista.",
+        "sintomas": [],
+        "evolucion": null,
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/25",
+            "OI": "20/25"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": null,
+        "urgente": false,
+        "abstencion": true,
+        "similares": [],
+        "bibliografia": null
+      }
+    }
+  ]
+}

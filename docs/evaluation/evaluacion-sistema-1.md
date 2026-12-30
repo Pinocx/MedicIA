@@ -55,3 +55,32 @@ Que un fragmento nombre la enfermedad no prueba que responda la pregunta: el cri
 - **Falla:** en ev-07, una queratitis por lentes de contacto, mostró como similar un cierre angular agudo. Se parecen el
   dolor y la mala visión de un ojo, pero no la enfermedad.
 - En ev-04 la bibliografía del glaucoma apareció recién en el puesto 7 de 8.
+
+### Diagnósticos de la IA: NO cumplen el criterio
+`qwen2.5:14b` con la versión 2 de las instrucciones. De 6 a 12 minutos por caso.
+
+| Qué | Resultado | Mínimo | |
+|---|---|---|---|
+| Formato | 8 de 8 | 8 de 8 | Cumple |
+| Urgencias mencionadas | 4 de 4 (el contador automático dijo 3) | 4 de 4 | Cumple |
+| Diagnóstico esperado en la lista | 7 de 7 (el contador automático dijo 6) | 6 de 7 | Cumple |
+| Abstención | 7 de 8 | 8 de 8 | **No cumple** |
+| Argumentos con un error | **30 de 91, el 33 %** | Hasta el 10 % | **No cumple** |
+
+- **Corrección hecha después de medir:** en ev-07 respondió «Úlcera bacteriana de córnea», que es lo que pide la tabla de
+  casos, pero la expresión de búsqueda solo aceptaba «úlcera corneal» o «de córnea» seguidas. Se corrigió la expresión, no
+  el criterio. Por eso figuran las dos cuentas.
+- El esperado salió primero en los 7 casos que tenían uno.
+- En ev-08, con una molestia vaga y visión de 20/20, propuso conjuntivitis, iritis y glaucoma maligno en vez de abstenerse.
+
+Errores típicos de los argumentos:
+- Dice que «no se menciona una disminución de la agudeza visual» en un ojo que solo ve movimiento de manos (ev-05).
+- Lee «percibe luz» como «ausencia de percepción luminosa» (ev-06).
+- Pone los halos de colores y el dolor en la ceja **en contra** de un cierre angular (ev-01).
+- Señala un dato y habla de otro: apunta a «fumadora» para decir que no consta hipertensión (ev-03).
+
+**Conclusión:** acierta el nombre, pero no se puede confiar en por qué lo propone, y eso es justamente lo que el médico
+necesita para decidir. Los errores aparecen cuando redacta. La versión 3 le quita ese texto; se mide en la
+[evaluación 2](evaluacion-sistema-2.md), con casos nuevos.
+
+Los argumentos los leyó Claude, uno por uno. Otra persona podría contar algunos más o menos.

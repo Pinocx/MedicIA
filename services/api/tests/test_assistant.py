@@ -37,8 +37,8 @@ DATOS = DatosClinicos(
 
 
 def hipotesis(nombre="Cierre angular agudo", **cambios):
-    return {"diagnostico": nombre, "ojo": "OD", "a_favor": [{"dato": "D5", "explicacion": "Presión muy alta."}],
-            "en_contra": [{"dato": "NO_CONSTA", "explicacion": "No se describe la pupila."}],
+    return {"diagnostico": nombre, "ojo": "OD", "a_favor": ["D5"], "en_contra": ["D6"],
+            "esperable_que_no_consta": ["Pupila en midriasis media"],
             "casos_similares": ["C1"], "citas": ["F1"]} | cambios
 
 
@@ -152,7 +152,9 @@ def test_no_se_ofrece_el_propio_caso(db):
 def test_propuesta_con_evidencia_y_citas_reales(db):
     p = pedir(db, Falso())
     h, otra = p.hipotesis
-    assert (h.a_favor[0].dato, h.en_contra[0].dato) == ("Presión intraocular OD: 50.0 mmHg", None)
+    assert [(e.dato, e.explicacion) for e in h.a_favor] == [("Presión intraocular OD: 50.0 mmHg", None)]
+    assert [(e.dato, e.explicacion) for e in h.en_contra] == [
+        ("Presión intraocular OI: 17.0 mmHg", None), (None, "Pupila en midriasis media")]
     assert h.casos_similares == [p.casos_consultados[0].caso_id] and h.citas == [p.bibliografia[0].chunk_id]
     assert (otra.casos_similares, otra.citas) == ([], [])
     assert any("No es un diagnóstico" in a for a in p.avisos) and any("urgencia" in a for a in p.avisos)
@@ -162,17 +164,17 @@ def test_propuesta_con_evidencia_y_citas_reales(db):
 @pytest.mark.parametrize("mala", [
     respuesta(hipotesis(citas=["F9"]), hipotesis("Otra")),
     respuesta(hipotesis(casos_similares=["C99"]), hipotesis("Otra")),
-    respuesta(hipotesis(a_favor=[{"dato": "D99", "explicacion": "Inventado."}]), hipotesis("Otra")),
-    respuesta(hipotesis(a_favor=[{"dato": "NO_CONSTA", "explicacion": "Inventado."}]), hipotesis("Otra")),
-    respuesta(hipotesis(a_favor=[{"dato": "D5", "explicacion": "Igual que en el caso C99."}]), hipotesis("Otra")),
-    respuesta(hipotesis(a_favor=[{"dato": "D5", "explicacion": "Halos (D4) típicos."}]), hipotesis("Otra")),
+    respuesta(hipotesis(a_favor=["D99"]), hipotesis("Otra")),
+    respuesta(hipotesis(a_favor=["NO_CONSTA"]), hipotesis("Otra")),
+    respuesta(hipotesis(esperable_que_no_consta=["Lo mismo que en C99"]), hipotesis("Otra")),
+    respuesta(hipotesis(a_favor=[{"dato": "D5", "explicacion": "Con texto propio."}]), hipotesis("Otra")),
     respuesta(limitaciones=["Según F7, faltan datos."]),
     respuesta(hipotesis(a_favor=[]), hipotesis("Otra")),
-    respuesta(hipotesis(en_contra=[]), hipotesis("Otra")),
+    respuesta(hipotesis(esperable_que_no_consta=[]), hipotesis("Otra")),
     respuesta(hipotesis()),
     respuesta(hipotesis(), hipotesis("CIERRE angular agudo")),
     respuesta(hipotesis(probabilidad=0.9), hipotesis("Otra")),
-    respuesta(hipotesis(a_favor=[{"dato": "D5", "explicacion": "Hay 80 % de probabilidad."}]), hipotesis("Otra")),
+    respuesta(hipotesis(esperable_que_no_consta=["Dolor, 80 % de probabilidad"]), hipotesis("Otra")),
     respuesta(estado="abstencion", motivo_abstencion="x y"),
     ABSTENCION | {"motivo_abstencion": None}])
 def test_se_descarta_una_respuesta_que_incumple_las_reglas(db, mala):
@@ -183,11 +185,16 @@ def test_se_descarta_una_respuesta_que_incumple_las_reglas(db, mala):
 
 def test_un_porcentaje_clinico_no_es_una_probabilidad():
     f = crear_formato(["D1"], [], [])
-    ok = hipotesis(a_favor=[{"dato": "D1", "explicacion": "Hipopión que ocupa el 30 % de la cámara."}],
+    ok = hipotesis(a_favor=["D1"], en_contra=[], esperable_que_no_consta=["Hipopión en el 30 % de la cámara"],
                    casos_similares=[], citas=[])
     assert f.model_validate(respuesta(ok, ok | {"diagnostico": "Otra"}))
     with pytest.raises(ValidationError):
         f.model_validate(respuesta(ok, ok | {"diagnostico": "Glaucoma, confianza 90%"}))
+
+
+def test_un_dato_en_las_dos_listas_queda_solo_en_contra(db):
+    h = pedir(db, Falso(respuesta(hipotesis(a_favor=["D5", "D4", "D5"], en_contra=["D4"]), hipotesis("Otra")))).hipotesis[0]
+    assert [e.dato for e in h.a_favor] == ["Presión intraocular OD: 50.0 mmHg"] and h.en_contra[0].dato == "Síntoma: Halos"
 
 
 def test_el_modelo_puede_abstenerse(db):

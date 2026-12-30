@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from ..cases.schema import DatosClinicos, Ojo
 from ..search.bibliography import abrir
-from .service import AVISO_IMAGENES, AVISOS, Hipotesis, crear_hipotesis
+from .service import AVISO_EXPLICACIONES, AVISO_IMAGENES, AVISOS, Hipotesis, crear_hipotesis
 
 TAREA = "diagnosticos_diferenciales"
 Corto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -213,6 +213,8 @@ def abrir_guardada(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaGuar
     citas = {k: uuid.UUID(v) for k, v in fuentes.items() if k.startswith("F")}
     vigentes = abrir(conn, list(citas.values()))
     avisos = [*AVISOS, *([AVISO_IMAGENES] if imagenes_de(conn, run_id) else [])]
+    if any(isinstance(x, dict) for h in salida["hipotesis"] for x in h["a_favor"]):
+        avisos.append(AVISO_EXPLICACIONES)
     if any(citas[x] not in vigentes for h in salida["hipotesis"] for x in h["citas"]):
         avisos.append("Esta propuesta señalaba citas que ya no están disponibles.")
     diagnosticos = conn.execute("SELECT external_id, confirmed_diagnosis FROM clinical.cases WHERE external_id = ANY(%s)",

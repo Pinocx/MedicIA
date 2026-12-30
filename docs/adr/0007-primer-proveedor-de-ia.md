@@ -60,6 +60,12 @@ Tardó 12,5 minutos con unos 1400 tokens de salida. Lo revisó Claude, no un oft
 - Atribuyó el dolor a un dato que no lo menciona.
 - El límite de salida subió de 2048 a 3072 tokens para que una respuesta larga no se corte.
 
+### Versión 3 de las instrucciones (2026-12-30)
+En la [evaluación 1](../evaluation/evaluacion-sistema-1.md) `qwen2.5:14b` nombró los 7 diagnósticos esperados, pero un
+tercio de sus argumentos tenía errores. Desde la versión 3 **solo señala datos del caso**, a favor y en contra, sin
+explicarlos, y nombra signos esperables que no constan. Un dato señalado en las dos listas se muestra solo en contra.
+Las propuestas anteriores conservan sus explicaciones y su aviso.
+
 `qwen3.8:27b` pesa 17 GB y, con los programas habituales abiertos, quedaban 12 GB libres: no se probó.
 Ningún modelo evaluado en este equipo sirve todavía para proponer diagnósticos.
 

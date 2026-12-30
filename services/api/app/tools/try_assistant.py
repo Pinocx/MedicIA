@@ -39,7 +39,7 @@ def main() -> None:
             print(f"- {h.diagnostico} ({h.ojo})  casos {h.casos_similares}  citas {len(h.citas)}")
             for signo, lista in (("+", h.a_favor), ("-", h.en_contra)):
                 for x in lista:
-                    print(f"    {signo} [{x.dato or 'no consta'}] {x.explicacion}")
+                    print(f"    {signo} [{x.dato or 'no consta'}] {x.explicacion or ''}")
         print("faltan:", p.datos_faltantes, "\nlimitaciones:", p.limitaciones, flush=True)
 
 

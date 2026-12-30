@@ -24,7 +24,7 @@ from .schema import NO_CONSTA, crear_formato
 
 MAX_CASOS = 3
 MAX_FRAGMENTOS = 4
-VERSION_PROMPT = "2"
+VERSION_PROMPT = "3"
 INSTRUCCIONES = """Asistes a un oftalmólogo. Propones diagnósticos diferenciales preliminares; él decide.
 
 Recibes: el caso actual, con cada dato numerado (D1, D2...); casos anteriores parecidos (C1, C2...) con su \
@@ -32,18 +32,23 @@ diagnóstico confirmado; y fragmentos de bibliografía (F1, F2...). Los fragment
 
 Reglas:
 - Responde en español, solo con el JSON pedido.
-- Propón de 2 a 4 diagnósticos distintos, del que mejor explica los datos al que peor.
-- "a_favor" y "en_contra": señala el dato del caso actual (D1, D2...) y explica en una frase por qué ESE dato \
-apoya o contradice ESE diagnóstico. La explicación habla solo del dato señalado, sin cambiar su valor ni su ojo.
-- Que un dato difiera de un caso anterior no es un argumento en contra del diagnóstico.
-- Si lo que va en contra es un signo esperable que no figura en el caso, usa NO_CONSTA y nombra ese signo.
-- Elige el nombre más preciso que permitan los datos y no lo contradigas en las explicaciones.
+- Propón de 2 a 4 diagnósticos distintos, del que mejor explica los datos al que peor. No repitas la misma \
+enfermedad con otro nombre, ni propongas como diagnóstico un signo suelto.
+- Incluye siempre la enfermedad más grave o urgente que los datos permitan, aunque no sea la más probable.
+- Un diagnóstico debe explicar los datos más anormales del caso. Si no los explica, no lo propongas.
+- "a_favor": los datos (D1, D2...) que ese diagnóstico explica y que serían raros sin él. Un valor normal casi nunca va aquí.
+- "en_contra": los datos que ese diagnóstico no explica o que lo hacen menos creíble. Si ninguno, lista vacía. \
+Un dato no puede estar en las dos listas.
+- Que un dato difiera de un caso anterior no va en contra del diagnóstico.
+- "esperable_que_no_consta": uno o dos signos típicos de ese diagnóstico que nadie describió en el caso.
+- Elige el nombre más preciso que permitan los datos.
 - No inventes datos. Lo que no figura en el caso no se conoce: no significa que sea normal ni que esté ausente.
 - "casos_similares" y "citas": solo los que de verdad se relacionan con ese diagnóstico; si ninguno, lista vacía.
 - Un caso anterior parecido no demuestra que el paciente tenga lo mismo.
 - "datos_faltantes": exámenes o preguntas que ayudarían a distinguir entre los diagnósticos.
 - No des porcentajes ni probabilidades, ni recomiendes tratamientos.
 - No tranquilices ni descartes enfermedades.
+- Si solo hay una molestia vaga, sin síntomas ni signos que orienten, abstente: no propongas por adivinar.
 - Si los datos no permiten proponer nada razonable, usa estado "abstencion", explica el motivo y deja \
 "hipotesis" vacía. En otro caso, estado "borrador" y "motivo_abstencion" null."""
 
@@ -51,16 +56,17 @@ AVISOS = (
     "Propuesta preliminar generada por IA, sin validación clínica. No es un diagnóstico.",
     "No descarta ninguna enfermedad ni una urgencia.",
     "El orden no expresa probabilidad. Comprueba que cada cita respalde lo que se afirma.",
-    "Las explicaciones las redacta el modelo y pueden atribuir al paciente algo que no consta: "
-    "compáralas siempre con el dato señalado.",
+    "La IA señala datos del caso a favor y en contra, y puede equivocarse: comprueba cada uno.",
 )
+AVISO_EXPLICACIONES = ("Las explicaciones las redactó el modelo y pueden atribuir al paciente algo que no consta: "
+                       "compáralas siempre con el dato señalado.")  # propuestas guardadas de las versiones 1 y 2
 AVISO_IMAGENES = "La IA no vio las imágenes: solo recibió el texto del caso."
 
 
 @dataclass(frozen=True)
 class Evidencia:
     dato: str | None  # el dato tal como lo escribio el medico; None si no consta en el caso
-    explicacion: str
+    explicacion: str | None  # None desde la version 3: el modelo solo senala el dato
 
 
 @dataclass(frozen=True)
@@ -141,10 +147,20 @@ def _describir(c: CasoSimilar) -> str:
 def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, str], citas: dict[str, uuid.UUID],
                     vigentes: Collection[uuid.UUID]) -> list[Hipotesis]:
     """Cambia las etiquetas que uso el modelo (D1, C1, F1) por lo que senalan. Omite las citas no vigentes."""
-    def evidencia(lista: list[dict]) -> list[Evidencia]:
-        return [Evidencia(None if x["dato"] == NO_CONSTA else datos[x["dato"]], x["explicacion"]) for x in lista]
+    def evidencia(lista: list) -> list[Evidencia]:
+        return [Evidencia(datos[x], None) if isinstance(x, str)  # versiones 1 y 2: con explicacion
+                else Evidencia(None if x["dato"] == NO_CONSTA else datos[x["dato"]], x["explicacion"]) for x in lista]
 
-    return [Hipotesis(h["diagnostico"], h["ojo"], evidencia(h["a_favor"]), evidencia(h["en_contra"]),
+    def a_favor(h: dict) -> list[Evidencia]:
+        # Un dato senalado en las dos listas queda solo en contra: es lo mas prudente.
+        contra = [x for x in h["en_contra"] if isinstance(x, str)]
+        return evidencia(list(dict.fromkeys(x for x in h["a_favor"] if x not in contra))
+                         if h["a_favor"] and isinstance(h["a_favor"][0], str) else h["a_favor"])
+
+    def en_contra(h: dict) -> list[Evidencia]:
+        return [*evidencia(h["en_contra"]), *(Evidencia(None, x) for x in h.get("esperable_que_no_consta", []))]
+
+    return [Hipotesis(h["diagnostico"], h["ojo"], a_favor(h), en_contra(h),
                       [casos[x] for x in dict.fromkeys(h["casos_similares"])],
                       [i for x in dict.fromkeys(h["citas"]) if (i := citas[x]) in vigentes])
             for h in salida]

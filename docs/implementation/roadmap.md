@@ -49,7 +49,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 3.1 | Evaluación con casos sintéticos no incluidos en la base | En curso: las búsquedas cumplen el criterio; faltan los diagnósticos ([resultados](../evaluation/evaluacion-sistema-1.md)) |
+| 3.1 | Evaluación con casos sintéticos no incluidos en la base | En curso: las búsquedas cumplen el criterio; los diagnósticos no, por errores en un tercio de los argumentos ([resultados](../evaluation/evaluacion-sistema-1.md)) |
 | 3.2 | Revisión de resultados por un oftalmólogo | Pendiente. El usuario prevé dársela en un servidor en línea (abajo) |
 | 3.3 | ADR y revisión de privacidad para casos reales anonimizados | Pendiente |
 | 3.4 | Validación clínica y evaluación regulatoria | Pendiente |

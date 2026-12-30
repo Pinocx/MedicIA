@@ -338,7 +338,7 @@ function pintarHipotesis(h, numero, r) {
   a.append(crear("h3", `${h.diagnostico} (${h.ojo})`));
   for (const [titulo, lista] of [["En contra", h.en_contra], ["A favor", h.a_favor]]) {
     const ul = crear("ul");
-    ul.append(...lista.map((e) => crear("li", `${(e.dato ?? "No consta en el caso").replace(/\.$/, "")}. La IA dice: ${e.explicacion}`)));
+    ul.append(...lista.map((e) => crear("li", [(e.dato ?? "No consta en el caso").replace(/\.$/, ""), e.explicacion && `La IA dice: ${e.explicacion}`].filter(Boolean).join(". "))));
     a.append(crear("h4", titulo), ul);
   }
   if (h.casos_similares.length) {

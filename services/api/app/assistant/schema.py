@@ -2,6 +2,7 @@
 
 Solo puede senalar datos, casos y fragmentos que se le enviaron: las etiquetas validas
 forman parte del esquema, asi que una cita inventada invalida la respuesta entera.
+Desde la version 3 no redacta por que un dato apoya un diagnostico: ahi atribuia hallazgos que no constan.
 """
 import re
 from collections.abc import Collection
@@ -9,7 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, create_model, model_validator
 
-NO_CONSTA = "NO_CONSTA"  # un dato que falta tambien puede ir en contra
+NO_CONSTA = "NO_CONSTA"  # solo en las propuestas guardadas de las versiones 1 y 2
 _PROBABILIDAD = re.compile(r"\d\s*(%|por ciento).{0,40}\b(probab|riesgo|certeza|confianza)|"
                            r"\b(probab|riesgo|certeza|confianza)\w*.{0,40}\d\s*(%|por ciento)", re.I)
 _ETIQUETA = re.compile(r"\b[DCF]\d+\b")
@@ -29,14 +30,6 @@ def _texto(maximo: int, etiquetas: Collection[str]):
 
 class _Estricto(BaseModel):
     model_config = ConfigDict(extra="forbid")
-
-
-class _Evidencia(_Estricto):
-    @model_validator(mode="after")
-    def _habla_de_su_dato(self):
-        if any(e != self.dato for e in _ETIQUETA.findall(self.explicacion) if e.startswith("D")):
-            raise ValueError("la explicacion habla de otro dato")
-        return self
 
 
 class RespuestaBase(_Estricto):
@@ -65,16 +58,14 @@ def crear_formato(datos: list[str], casos: list[str], fragmentos: list[str]) -> 
     def texto(maximo: int):
         return _texto(maximo, [*datos, *casos, *fragmentos])
 
-    a_favor = create_model("AFavor", __base__=_Evidencia, dato=(Literal[tuple(datos)], ...),
-                           explicacion=(texto(250), ...))
-    en_contra = create_model("EnContra", __base__=_Evidencia, dato=(Literal[(*datos, NO_CONSTA)], ...),
-                             explicacion=(texto(250), ...))
     hipotesis = create_model(
         "Hipotesis", __base__=_Estricto,
         diagnostico=(texto(120), ...),
         ojo=(Literal["OD", "OI", "ambos"], ...),
-        a_favor=(Annotated[list[a_favor], Field(min_length=1, max_length=4)], ...),
-        en_contra=(Annotated[list[en_contra], Field(min_length=1, max_length=3)], ...),
+        a_favor=(Annotated[list[Literal[tuple(datos)]], Field(min_length=1, max_length=5)], ...),
+        en_contra=(_lista_de(datos, 4), ...),
+        # Obligatorio: nunca una hipotesis sin nada que la ponga en duda.
+        esperable_que_no_consta=(Annotated[list[texto(120)], Field(min_length=1, max_length=2)], ...),
         casos_similares=(_lista_de(casos, 3), ...),
         citas=(_lista_de(fragmentos, 3), ...))
     return create_model(

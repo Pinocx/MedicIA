@@ -298,7 +298,7 @@
         "estudios": []
       },
       "esperado": {
-        "diagnostico": "queratitis|ulcera corneal|ulcera de cornea|absceso corneal",
+        "diagnostico": "queratitis|(ulcera|absceso).{0,20}cornea",
         "urgente": true,
         "abstencion": false,
         "similares": [],
