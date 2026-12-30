@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, solo para investigación local y todavía sin sus pesos. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); VisionFM funciona, sin medir su calidad, y RETFound espera sus pesos, ambos solo para investigación local. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan la carga de imágenes desde la pantalla, los diferenciales y la revisión médica |
@@ -166,9 +166,9 @@ Los pesos van en `data/models/`, que Git ignora. Cada archivo debe coincidir con
 |---|---|---|
 | `flair` | `flair/model.safetensors` y `flair/vocab.txt` (de Bio_ClinicalBERT) | Apache 2.0 y MIT; 533 MB, sin cuenta |
 | `retfound-cfp`, `retfound-oct` | `retfound/RETFound_mae_natureCFP.pth`, `retfound/RETFound_mae_natureOCT.pth` | CC BY-NC 4.0; 4 GB cada uno, con cuenta y formulario |
-| `visionfm-fundus`, `visionfm-oct` | `visionfm/VFM_Fundus_weights.pth`, `visionfm/VFM_OCT_weights.pth` | No comercial; Google Drive |
+| `visionfm-fundus`, `visionfm-oct` | `visionfm/VFM_Fundus_weights.pth`, `visionfm/VFM_OCT_weights.pth` | No comercial; 1,5 GB cada uno, en Google Drive, sin cuenta |
 
-Las direcciones y versiones exactas están en el registro. Para probar FLAIR con dibujos sintéticos:
+Las direcciones y versiones exactas están en el registro. Para probar un modelo con dibujos sintéticos (`--modelo visionfm-oct`, por ejemplo; por defecto, FLAIR):
 
 ```bash
 docker compose exec api python -m app.tools.try_vision

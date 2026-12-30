@@ -7,9 +7,11 @@ una carpeta local y deben coincidir por completo con la arquitectura.
 import argparse
 import hashlib
 import io
+import pickle
 from functools import lru_cache
 from pathlib import Path
 
+import numpy
 import timm
 import torch
 import torchvision
@@ -49,10 +51,19 @@ def sha256(ruta: Path) -> str:
     return _sha256(str(ruta), e.st_size, e.st_mtime_ns)
 
 
+# Lo unico, aparte de tensores, que traen los archivos de los autores: sus argumentos y, en VisionFM, un
+# numero de NumPy, con el nombre de NumPy 1 o 2. No se agregan otros sin revisar que hacen.
+_PERMITIDOS = [argparse.Namespace, numpy.dtype, type(numpy.dtype("float64")), numpy._core.multiarray.scalar,
+               (numpy._core.multiarray.scalar, "numpy.core.multiarray.scalar")]
+
+
 def _leer_pth(ruta: Path) -> dict:
-    # weights_only impide ejecutar codigo del archivo. Los de RETFound y VisionFM incluyen sus argumentos.
-    with torch.serialization.safe_globals([argparse.Namespace]):
-        return torch.load(ruta, map_location="cpu", weights_only=True, mmap=True)
+    # weights_only impide ejecutar codigo del archivo.
+    try:
+        with torch.serialization.safe_globals(_PERMITIDOS):
+            return torch.load(ruta, map_location="cpu", weights_only=True, mmap=True)
+    except pickle.UnpicklingError as exc:
+        raise ErrorModelo("el archivo de pesos contiene elementos no permitidos") from exc
 
 
 def _cargar_exacto(modelo: torch.nn.Module, estado: dict, faltan: set[str] = frozenset(),

@@ -85,7 +85,7 @@ vocabulario del texto.
 probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con los reales:
 
 - Los 520 tensores de FLAIR coinciden en nombre y forma con la cabecera del archivo publicado.
-  En RETFound y VisionFM el formato se dedujo del código de sus autores: falta confirmarlo.
+  En RETFound el formato se dedujo del código de sus autores: falta confirmarlo. VisionFM, confirmado (abajo).
 - Rechaza pesos con otro SHA-256 o que no encajen por completo, y no ejecuta código de los `.pth`.
 - El contenedor no tiene salida a internet. Guarda un solo modelo en memoria y lo libera tras 2
   minutos sin uso.
@@ -117,7 +117,18 @@ El usuario decidió usarlos en su equipo, como prueba y sin fin comercial. Antes
   desarrollar el producto puede no contar como uso no comercial. Hay que preguntarlo a los autores junto con la
   autorización; hasta entonces, nada obtenido con ellos (vectores, clasificadores, mediciones) pasa al producto.
 - Ninguno da un hallazgo por sí solo: entregan un vector. Hace falta entrenar un clasificador.
-- VisionFM espera sus pesos: los autores no publican el SHA-256, así que se fija al descargarlos.
+
+**VisionFM funciona con sus pesos reales**, de fondo de ojo y de OCT, descargados del enlace de sus autores:
+- Los pesos encajan por completo con la arquitectura. El vector tiene 768 números. Unos 10 s la primera imagen, con
+  la carga, y de 0,2 a 0,3 s las siguientes, con 0,7 GB de memoria.
+- Los autores no publican el SHA-256. El del registro es el del archivo descargado: detecta cambios posteriores,
+  pero no prueba que sea el original.
+- El archivo trae un número de NumPy que el lector seguro rechazaba. Se permitió solo ese tipo; todo lo demás sigue
+  bloqueado y no se ejecuta código.
+- Se probó con dibujos sintéticos. Los vectores cambian con las lesiones dibujadas, pero **eso no mide su calidad**.
+  La arquitectura se comparó leyendo el código de los autores, sin ejecutarlo para comparar los números.
+
+RETFound sigue sin sus pesos: piden una cuenta y un formulario.
 
 ## Evidencia publicada
 - [FOCUS](https://arxiv.org/pdf/2609.33158) evalúa los cuatro modelos de retina. Ninguna familia

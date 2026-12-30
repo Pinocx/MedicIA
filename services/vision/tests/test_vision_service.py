@@ -5,6 +5,7 @@ import hashlib
 import io
 import time
 
+import numpy
 import pytest
 import timm
 import torch
@@ -40,7 +41,7 @@ def guardar_vit(id, ruta, extra=None):
         contenido = {"model": estado, "args": argparse.Namespace(lr=1), "epoch": 1}
     else:
         contenido = {"teacher": {f"module.backbone.{k}": v for k, v in estado.items()} | {
-            "module.head.mlp.0.weight": torch.zeros(2, 2)}, "epoch": 1}
+            "module.head.mlp.0.weight": torch.zeros(2, 2)}, "args": argparse.Namespace(lr=1), "best": numpy.float64(0.5)}
     torch.save(contenido, ruta)
 
 
@@ -161,13 +162,15 @@ def test_rechaza_una_carga_parcial(carpeta, modelo):
     assert r.status_code == 422 and "arquitectura" in r.text
 
 
-def test_un_pth_con_codigo_no_se_ejecuta(carpeta):
+@pytest.mark.parametrize("modelo", VITS)
+def test_un_pth_con_codigo_no_se_ejecuta(carpeta, modelo):
     class Malo:
         def __reduce__(self):
             return (open, (str(carpeta / "ejecutado"), "w"))
 
-    torch.save({"model": {}, "x": Malo()}, carpeta / models.MODELOS["retfound-cfp"].archivo)
-    assert pedir(carpeta, "retfound-cfp").status_code == 500 and not (carpeta / "ejecutado").exists()
+    torch.save({"model": {}, "x": Malo()}, carpeta / models.MODELOS[modelo].archivo)
+    r = pedir(carpeta, modelo)
+    assert r.status_code == 422 and "no permitidos" in r.text and not (carpeta / "ejecutado").exists()
 
 
 def test_flair_comprueba_su_vocabulario(carpeta):

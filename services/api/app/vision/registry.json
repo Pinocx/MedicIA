@@ -258,8 +258,8 @@
   {
     "id": "visionfm-fundus",
     "familia": "VisionFM",
-    "version": "sin fijar",
-    "estado": "no_integrado",
+    "version": "descarga 2026-12-30",
+    "estado": "disponible",
     "simulado": false,
     "modalidades": [
       "fondo_de_ojo"
@@ -270,7 +270,8 @@
       }
     ],
     "checkpoint": {
-      "ubicacion": "https://github.com/ABILab-CUHK/VisionFM"
+      "ubicacion": "https://drive.google.com/file/d/13uWm0a02dCWyARUcrCdHZIcEgRfBmVA4/view",
+      "sha256": "9a3176a0308066d6e9c9cf40fc03bfd5fa4580dd3dc62ddb2b5b8db4f2e4f350"
     },
     "framework": "PyTorch",
     "dependencias": [
@@ -301,13 +302,13 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Solo investigacion local; falta fijar el SHA-256 al descargar los pesos. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita."
+    "notas": "Un codificador por modalidad. Solo investigacion local. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita. Los autores no publican el SHA-256: es el del archivo descargado."
   },
   {
     "id": "visionfm-oct",
     "familia": "VisionFM",
-    "version": "sin fijar",
-    "estado": "no_integrado",
+    "version": "descarga 2026-12-30",
+    "estado": "disponible",
     "simulado": false,
     "modalidades": [
       "oct"
@@ -318,7 +319,8 @@
       }
     ],
     "checkpoint": {
-      "ubicacion": "https://github.com/ABILab-CUHK/VisionFM"
+      "ubicacion": "https://drive.google.com/file/d/1o6E-ine2QLx2pxap-c77u-SU0FjxwypA/view",
+      "sha256": "a730da64bc46b46fa6b32837d56cd169bf17422916e43b0f9b81f298286b8325"
     },
     "framework": "PyTorch",
     "dependencias": [
@@ -349,7 +351,7 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Solo investigacion local; falta fijar el SHA-256 al descargar los pesos. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita."
+    "notas": "Un codificador por modalidad. Solo investigacion local. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita. Los autores no publican el SHA-256: es el del archivo descargado."
   },
   {
     "id": "ret-clip",

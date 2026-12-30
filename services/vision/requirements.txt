@@ -5,3 +5,4 @@ safetensors>=0.5,<1.0
 timm==1.0.32
 tokenizers
 transformers==5.27.1
+numpy==2.5.5
