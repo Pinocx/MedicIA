@@ -13,13 +13,14 @@ medirlo proceden de pacientes, y ADR-0002 solo admite datos clínicos sintético
    identifiquen a los pacientes**, con una licencia que permita este uso.
 2. **Solo para evaluar modelos.** No se usan para entrenar, ni como casos, ni en la búsqueda de casos
    similares, ni en demostraciones.
-3. Cada conjunto se aprueba por separado y se añade a la tabla. Hoy solo está IDRiD.
+3. Cada conjunto se aprueba por separado y se añade a la tabla. Hoy están IDRiD y HYGD.
 4. Las historias clínicas, los casos y las imágenes propias **siguen siendo solo sintéticos**. No
    cambian `CLINICAL_DATA_MODE`, las restricciones de la base ni la política del gateway.
 
 | Conjunto | Contenido | Licencia | Fuente | Archivo |
 |---|---|---|---|---|
 | IDRiD | Fondo de ojo; 103 imágenes de prueba con grado de retinopatía diabética | CC BY 4.0 | [IEEE DataPort](https://ieee-dataport.org/open-access/indian-diabetic-retinopathy-image-dataset-idrid), con cuenta gratuita | `B. Disease Grading.zip`, 202,57 MB |
+| HYGD 1.1.0 | Fondo de ojo; 747 imágenes de 288 pacientes, con o sin neuropatía óptica glaucomatosa | ODC-By 1.0 | [PhysioNet](https://physionet.org/content/hillel-yaffe-glaucoma-dataset/1.1.0/), sin cuenta | `hygd-1.1.0.zip`, 118,5 MB |
 
 ## Revisión de privacidad
 
@@ -67,7 +68,20 @@ Archivo medido: SHA-256 `8a9f4752b35d74cc35ff48b21ad44f295a6f800110ec218fc2d1c26
 Datos: P. Porwal y otros, *Indian Diabetic Retinopathy Image Dataset (IDRiD)*, IEEE DataPort, 2018,
 doi 10.21227/H25W98, CC BY 4.0.
 
+## Evaluación de FLAIR en glaucoma, fijada antes de ver resultados
+HYGD no figura entre los conjuntos con los que se entrenó FLAIR. El responsable autorizó sumarlo y
+descargarlo el 2026-12-30.
+- Las 747 imágenes, sin excluir ninguna por calidad.
+- Textos: `no glaucoma` y `glaucoma`, los nombres de clase que publican los autores de FLAIR. No se
+  prueban otros.
+- **Se mide por paciente:** la puntuación es la media de sus imágenes, porque varias fotos de una misma
+  persona no son datos independientes. Son 186 pacientes con glaucoma y 102 sin él; ninguno tiene ambas
+  etiquetas.
+- Medida única: AUROC por paciente con intervalo del 95 %. **Descarta** a FLAIR para glaucoma si el
+  límite inferior no supera 0,70, igual que antes.
+- Superarlo no lo valida: es un solo hospital y casi dos tercios tienen la enfermedad.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.
-- Un conjunto que FLAIR no haya visto: es el paso siguiente; hay que elegirlo y aprobarlo aquí.
+- Un conjunto de retinopatía diabética que FLAIR no haya visto: sigue pendiente.
