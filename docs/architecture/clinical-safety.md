@@ -26,6 +26,13 @@
 ## Revisión médica
 El médico puede ver los datos, las imágenes, los casos y las fuentes; aceptar, editar o rechazar; y registrar su decisión.
 
+Hoy, por API (`/assistant/differentials/{run_id}/reviews`) y solo sobre diagnósticos diferenciales:
+- Cada hipótesis exige una decisión: una omitida no se toma como aceptada.
+- La propuesta y las revisiones no se modifican. Para corregirse se agrega otra revisión; la última es la vigente.
+- Revisar no crea un caso anterior (RF-26).
+- **Falta:** la pantalla, y registrar quién revisa, porque todavía no hay usuarios. Las consultas tampoco se guardan:
+  queda la propuesta, no los datos del caso que la originó.
+
 ## Antes de cualquier uso con pacientes
 1. Uso previsto y exclusiones definidos.
 2. ADR y revisión de privacidad para datos reales.

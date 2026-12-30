@@ -20,14 +20,14 @@
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
 | `ai.run_sources` | Casos y fragmentos enviados en cada uso, con la etiqueta que vio el modelo | Existe |
 | `ai.vision_runs` | Imagen, modalidad, ojo, tarea, modelo, checkpoint, estado, tipo de salida, vector y nivel de validación | Existe, solo para imágenes sintéticas |
-| `reviews` | Decisión, cambios y diagnóstico final | Propuesta |
+| `ai.reviews` | Decisión por hipótesis, correcciones, diagnóstico final y comentario. No se modifica: una corrección es otra fila | Existe |
 
 ## Reglas
 - `cases` contiene casos anteriores confirmados; `consultations`, casos en estudio. No se mezclan.
 - Un caso sin diagnóstico confirmado no entra en `cases`.
 - La base impide casos no sintéticos en `documents` y `cases`; deberá hacerlo también en `consultations`.
 - Los datos por ojo se guardan como OD y OI, nunca como un único valor.
-- La propuesta de la IA no se sobrescribe con la decisión del médico.
+- La propuesta de la IA no se sobrescribe con la decisión del médico: la base impide modificar un uso terminado (`ai.runs`) o una revisión.
 - Los archivos no se guardan en PostgreSQL.
 
 ## Cambios de esquema

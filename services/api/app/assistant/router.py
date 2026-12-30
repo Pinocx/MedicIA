@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
@@ -10,6 +11,7 @@ from ..gateway.providers import crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
+from .reviews import PropuestaNoEncontrada, PropuestaRevisada, Revision, RevisionNoValida, revisar, ver
 from .service import Propuesta, proponer
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -56,7 +58,7 @@ class RespuestaAlarmas(BaseModel):
     version: str = VERSION
 
 
-def _sin_datos_personales(datos: DatosClinicos) -> None:
+def _sin_datos_personales(datos: BaseModel) -> None:
     if hallazgos := detectar_en_datos(datos.model_dump(mode="json")):
         raise HTTPException(422, f"Posibles datos personales ({'; '.join(hallazgos)})")
 
@@ -99,3 +101,25 @@ def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
         raise HTTPException(502, "El modelo dio una respuesta que no cumple las reglas y se descartó") from None
     except (OSError, RuntimeError):
         raise HTTPException(503, "El modelo local no está disponible; comprueba Ollama") from None
+
+
+@router.post("/differentials/{run_id}/reviews", status_code=201)
+def review(run_id: uuid.UUID, revision: Revision, conn: Conexion) -> PropuestaRevisada:
+    """Guarda la decisión del médico sobre cada hipótesis, sin cambiar la propuesta. Para corregirse, se envía otra."""
+    _sin_datos_personales(revision)
+    try:
+        revisar(conn, run_id, revision)
+        return ver(conn, run_id)
+    except PropuestaNoEncontrada as exc:
+        raise HTTPException(404, str(exc)) from None
+    except RevisionNoValida as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@router.get("/differentials/{run_id}/reviews")
+def reviews(run_id: uuid.UUID, conn: Conexion) -> PropuestaRevisada:
+    """La propuesta original y todas sus revisiones, en orden. La última es la vigente."""
+    try:
+        return ver(conn, run_id)
+    except PropuestaNoEncontrada as exc:
+        raise HTTPException(404, str(exc)) from None
