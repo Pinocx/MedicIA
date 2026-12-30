@@ -247,6 +247,28 @@ function selectorDeOjo() {
   return s;
 }
 
+const ROLES = { oftalmologo: "Oftalmólogo", residente: "Residente", pruebas: "Pruebas" };
+const quien = (r) => `${ROLES[r.rol]} ${r.numero}${r.rol === "pruebas" ? " (no es una opinión médica)" : ""}`;
+
+function campoRevisor() {
+  const zona = crear("div", null, "fila");
+  const rol = crear("select");
+  for (const [v, t] of [["", "Elegir"], ...Object.entries(ROLES)]) {
+    const o = crear("option", t);
+    o.value = v;
+    rol.append(o);
+  }
+  const numero = crear("input");
+  Object.assign(numero, { type: "number", min: 1, max: 99, step: 1 });
+  zona.append(campo("Quién revisa", rol), campo("Número (1 a 99)", numero));
+  const leer = () => {
+    if (rol.value && numero.value && numero.checkValidity()) return { rol: rol.value, numero: Number(numero.value) };
+    (rol.value ? numero : rol).focus();
+    throw new Error("Indicá quién revisa: el rol y un número de 1 a 99.");
+  };
+  return { zona, leer };
+}
+
 function campoDiagnostico(titulo) {
   const zona = crear("div", null, "fila");
   const nombre = crear("input");
@@ -351,6 +373,7 @@ function pintarPropuesta(r, alGuardar = () => {}) {
   if (!r.trazabilidad) return nodos; // no se uso ningun modelo: no hay propuesta que revisar
 
   const final = campoDiagnostico("Tu diagnóstico final (opcional)");
+  const revisor = campoRevisor();
   const comentario = crear("textarea");
   Object.assign(comentario, { rows: 2, maxLength: 2000 });
   const guardar = crear("button", "Guardar mi revisión");
@@ -360,7 +383,7 @@ function pintarPropuesta(r, alGuardar = () => {}) {
   guardar.addEventListener("click", async () => {
     guardar.disabled = true;
     try {
-      const cuerpo = { decisiones: decisiones.map((d) => d.leer()), diagnostico_final: final.leer() };
+      const cuerpo = { decisiones: decisiones.map((d) => d.leer()), diagnostico_final: final.leer(), revisor: revisor.leer() };
       if (comentario.value.trim()) cuerpo.comentario = comentario.value.trim();
       const v = await pedir(`/assistant/differentials/${encodeURIComponent(r.trazabilidad.run_id)}/reviews`, cuerpo);
       estado.className = "";
@@ -373,8 +396,8 @@ function pintarPropuesta(r, alGuardar = () => {}) {
     guardar.disabled = false;
   });
   const cierre = crear("div", null, "revision");
-  cierre.append(final.zona, campo("Comentario (opcional)", comentario),
-    crear("p", "No escribas datos de una persona real.", "meta"), guardar, estado);
+  cierre.append(final.zona, campo("Comentario (opcional)", comentario), revisor.zona,
+    crear("p", "No escribas datos de una persona real, tampoco tu nombre: usá siempre el mismo rol y número.", "meta"), guardar, estado);
   nodos.push(crear("h3", "Tu revisión"), cierre,
     crear("p", `Modelo: ${r.trazabilidad.modelo}. Propuesta ${r.trazabilidad.run_id}.`, "meta"));
   return nodos;
@@ -397,7 +420,7 @@ function pintarGuardado(r, alGuardar) {
   if (!r.revisiones.length) nodos.push(crear("p", "Sin revisión del médico."));
   r.revisiones.forEach((v, i) => {
     const vigente = i === r.revisiones.length - 1 ? "vigente" : "reemplazada";
-    nodos.push(crear("h4", `Revisión ${i + 1}, ${vigente}. ${fechaLocal(v.fecha)}`));
+    nodos.push(crear("h4", `Revisión ${i + 1}, ${vigente}. ${quien(v.revisor)}. ${fechaLocal(v.fecha)}`));
     const lineasRevision = v.decisiones.map((d) => {
       const correccion = d.correccion ? `, corregida a ${conOjo(d.correccion)}` : `, ${d.decision}`;
       return `${conOjo(r.propuesta[d.hipotesis - 1])}${correccion}${d.motivo ? `. Motivo: ${d.motivo}` : ""}`;
@@ -429,11 +452,11 @@ function pintarHistorial(lista) {
   return lista.map((x) => {
     const a = crear("article");
     const resumen = crear("p", null, "meta");
-    const resumir = (n, final) => {
-      resumen.textContent = `${fechaLocal(x.fecha)}. ${n ? `Revisiones: ${n}` : "Sin revisar"}`
+    const resumir = (n, final, revisor) => {
+      resumen.textContent = `${fechaLocal(x.fecha)}. ${n ? `Revisiones: ${n}. La última, de: ${quien(revisor)}` : "Sin revisar"}`
         + (final ? `. Diagnóstico final: ${conOjo(final)}` : "");
     };
-    resumir(x.revisiones, x.diagnostico_final);
+    resumir(x.revisiones, x.diagnostico_final, x.revisor);
     const abrir = crear("button", "Ver detalle", "secundario");
     const detalle = crear("div");
     abrir.type = "button";
@@ -447,7 +470,7 @@ function pintarHistorial(lista) {
       let nodos;
       try {
         nodos = pintarGuardado(await pedir(`/assistant/differentials/${encodeURIComponent(x.run_id)}/reviews`),
-          (v) => resumir(v.revisiones.length, v.revisiones.at(-1).diagnostico_final));
+          (v) => resumir(v.revisiones.length, v.revisiones.at(-1).diagnostico_final, v.revisiones.at(-1).revisor));
       } catch (e) {
         nodos = [crear("p", e.message, "error")];
       }

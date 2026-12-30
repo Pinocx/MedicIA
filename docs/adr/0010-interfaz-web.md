@@ -44,7 +44,10 @@ pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
 - «Casos guardados» muestra cada caso con su propuesta y todas sus revisiones, y permite revisarla después con
   los mismos argumentos y citas. Va en una sección aparte, que avisa que no corresponde al caso del formulario.
 - Los datos numerados se guardan como los vio el modelo: recalcularlos podría atribuir un argumento al dato equivocado.
-- No queda registrado quién revisó.
+- Cada revisión exige un rol (oftalmólogo, residente o pruebas) y un número, y se ven en el historial: una prueba posterior
+  no debe parecer la opinión del médico. Es una lista cerrada, sin nombres, porque el detector de datos personales no
+  reconoce un nombre suelto. **Lo declara quien revisa y no prueba su identidad**: eso exige usuarios y otro ADR.
+  **Decisión automática del 2026-12-30**: el usuario no respondió en 2 minutos y se siguió la opción recomendada.
 
 ## Hoja clínica en PDF (2026-12-30)
 «Cargar una hoja en PDF» completa el formulario (`POST /cases/sheet`, `app/cases/sheet.py`). Pedido del usuario.

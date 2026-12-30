@@ -41,7 +41,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 2.3.3 | Modelo para OCT | Pendiente; espera D-09 |
 | 2.4 | Diagnósticos diferenciales con casos y citas | Código listo, con tests, solo texto; ningún modelo evaluado razona con calidad suficiente |
 | 2.5 | Interfaz del médico | Primera versión en `/ui`: caso, casos similares, bibliografía e imagen del fondo, solo para mirarla; diferenciales apagados por defecto (ADR-0010, propuesto) |
-| 2.6 | Revisión: aceptar, editar o rechazar | Hecha; en la pantalla está apagada hasta tener un modelo apto. Falta saber quién revisa |
+| 2.6 | Revisión: aceptar, editar o rechazar | Hecha; en la pantalla está apagada hasta tener un modelo apto. Cada revisión lleva un rol y un número declarados; no hay usuarios |
 
 **Se completa cuando:** se cumple la sección 7 del PRD.
 

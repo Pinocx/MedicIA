@@ -55,8 +55,28 @@ def crear(db, salida=None, estado="completed", tarea="diagnosticos_diferenciales
     return id
 
 
+OFTALMOLOGO = {"rol": "oftalmologo", "numero": 1}
+
+
 def enviar(cliente, run, revision):
-    return cliente.post(f"/assistant/differentials/{run}/reviews", json=revision)
+    return cliente.post(f"/assistant/differentials/{run}/reviews", json={"revisor": OFTALMOLOGO} | revision)
+
+
+@pytest.mark.parametrize("revisor", [
+    None, {}, {"rol": "oftalmologo"}, {"rol": "Juan Ejemplo", "numero": 1}, {"rol": "oftalmologo", "numero": 0},
+    {"rol": "oftalmologo", "numero": 100}, {"rol": "oftalmologo", "numero": "1"}, OFTALMOLOGO | {"nombre": "Juan Ejemplo"}])
+def test_sin_saber_quien_revisa_no_se_guarda(db, cliente, revisor):
+    assert enviar(cliente, crear(db), ACEPTA_Y_RECHAZA | {"revisor": revisor}).status_code == 422
+    assert db.execute("SELECT count(*) FROM ai.reviews").fetchone() == (0,)
+
+
+def test_se_distingue_quien_hizo_cada_revision(db, cliente):
+    run, prueba = crear(db), {"rol": "pruebas", "numero": 2}
+    assert cliente.get("/assistant/differentials").json()[0]["revisor"] is None
+    enviar(cliente, run, ACEPTA_Y_RECHAZA)
+    v = enviar(cliente, run, ACEPTA_Y_RECHAZA | {"revisor": prueba}).json()
+    assert [r["revisor"] for r in v["revisiones"]] == [OFTALMOLOGO, prueba]
+    assert cliente.get("/assistant/differentials").json()[0]["revisor"] == prueba
 
 
 def test_guarda_la_decision_junto_a_la_propuesta(db, cliente):

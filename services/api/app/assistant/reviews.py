@@ -51,7 +51,14 @@ class Decision(_Estricto):
         return self
 
 
+class Revisor(_Estricto):
+    """Una lista cerrada, sin texto libre: el detector de datos personales no reconoce un nombre suelto."""
+    rol: Literal["oftalmologo", "residente", "pruebas"]
+    numero: int = Field(ge=1, le=99, strict=True)
+
+
 class Revision(_Estricto):
+    revisor: Revisor  # lo declara quien revisa: no prueba su identidad
     decisiones: list[Decision] = Field(max_length=10)
     diagnostico_final: Diagnostico | None = None  # None: todavia sin diagnostico
     comentario: Largo | None = None
@@ -85,6 +92,7 @@ class EnHistorial(BaseModel):
     motivo_consulta: str | None  # None: propuesta anterior a que se guardara el caso
     revisiones: int
     diagnostico_final: Diagnostico | None  # el de la revision vigente
+    revisor: Revisor | None  # quien hizo la revision vigente
 
 
 class CasoSenalado(BaseModel):
@@ -143,9 +151,10 @@ def revisar(conn: psycopg.Connection, run_id: uuid.UUID, r: Revision) -> uuid.UU
         raise RevisionNoValida("la revision esta vacia")
     final = r.diagnostico_final
     id = conn.execute(
-        "INSERT INTO ai.reviews (run_id, decisions, final_diagnosis, final_eye, comment) VALUES (%s, %s, %s, %s, %s) "
+        "INSERT INTO ai.reviews (run_id, decisions, final_diagnosis, final_eye, comment, reviewer_role, "
+        "reviewer_number) VALUES (%s, %s, %s, %s, %s, %s, %s) "
         "RETURNING id", (run_id, Jsonb([d.model_dump(mode="json") for d in r.decisiones]),
-                         final and final.diagnostico, final and final.ojo, r.comentario)).fetchone()[0]
+                         final and final.diagnostico, final and final.ojo, r.comentario, r.revisor.rol, r.revisor.numero)).fetchone()[0]
     conn.commit()
     return id
 
@@ -161,30 +170,33 @@ def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     fecha, modelo, propuesta = _propuesta(conn, run_id)
     fila = conn.execute("SELECT data, numbered_data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
     caso, datos = (DatosClinicos.model_validate(fila[0]), en_orden(fila[1])) if fila else (None, {})
-    filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment FROM ai.reviews "
+    filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment, reviewer_role, "
+                         "reviewer_number FROM ai.reviews "
                          "WHERE run_id = %s ORDER BY orden", (run_id,)).fetchall()
     return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso, propuesta=propuesta,
                              caso_en_texto=list(datos.values()), imagenes=imagenes_de(conn, run_id),
                              revisiones=[
-        RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c,
+        RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c, revisor=Revisor(rol=rol, numero=numero),
                          diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
-        for i, f, d, dx, ojo, c in filas])
+        for i, f, d, dx, ojo, c, rol, numero in filas])
 
 
 def historial(conn: psycopg.Connection, limite: int) -> list[EnHistorial]:
     """Las propuestas terminadas, de la mas reciente a la mas antigua."""
     filas = conn.execute("""
         SELECT r.id, r.created_at, c.data ->> 'motivo_consulta',
-               (SELECT count(*) FROM ai.reviews v WHERE v.run_id = r.id), u.final_diagnosis, u.final_eye
+               (SELECT count(*) FROM ai.reviews v WHERE v.run_id = r.id), u.final_diagnosis, u.final_eye,
+               u.reviewer_role, u.reviewer_number
         FROM ai.runs r
         LEFT JOIN clinical.consultations c ON c.run_id = r.id
-        LEFT JOIN LATERAL (SELECT final_diagnosis, final_eye FROM ai.reviews v
+        LEFT JOIN LATERAL (SELECT final_diagnosis, final_eye, reviewer_role, reviewer_number FROM ai.reviews v
                            WHERE v.run_id = r.id ORDER BY orden DESC LIMIT 1) u ON true
         WHERE r.task = %s AND r.status = 'completed'
         ORDER BY r.created_at DESC, r.id LIMIT %s""", (TAREA, limite)).fetchall()
     return [EnHistorial(run_id=i, fecha=f, motivo_consulta=m, revisiones=n,
-                        diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
-            for i, f, m, n, dx, ojo in filas]
+                        diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None,
+                        revisor=Revisor(rol=rol, numero=numero) if rol else None)
+            for i, f, m, n, dx, ojo, rol, numero in filas]
 
 
 def abrir_guardada(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaGuardada:
