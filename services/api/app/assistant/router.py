@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints, field
 from ..cases.schema import DatosClinicos
 from ..config import get_settings
 from ..db import Conexion
-from ..gateway.providers import crear_proveedor
+from ..gateway.providers import ErrorProveedor, crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
@@ -100,6 +100,8 @@ def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
         raise HTTPException(403, f"La política de datos bloqueó la consulta: {exc}") from None
     except RespuestaNoValida:
         raise HTTPException(502, "El modelo dio una respuesta que no cumple las reglas y se descartó") from None
+    except ErrorProveedor as exc:  # su mensaje nunca incluye contenido enviado ni recibido
+        raise HTTPException(503, f"El modelo local no pudo responder: {exc}") from None
     except (OSError, RuntimeError):
         raise HTTPException(503, "El modelo local no está disponible; comprueba Ollama") from None
 

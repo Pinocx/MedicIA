@@ -6,7 +6,7 @@ from ..embeddings import _pedir, es_url_local
 
 ESPERA = 1800  # segundos; un modelo grande sin GPU tarda minutos
 CONTEXTO = 16384
-MAX_SALIDA = 2048
+MAX_SALIDA = 3072  # cuatro hipotesis bien explicadas usaron unos 1400; con 2048 quedaba poco margen
 
 
 class ErrorProveedor(RuntimeError):
@@ -44,7 +44,7 @@ class OllamaLocal:
                     return m["digest"]
         except OSError as exc:
             raise ErrorProveedor("Ollama no responde") from exc
-        raise ErrorProveedor("el modelo no esta instalado")
+        raise ErrorProveedor("el modelo no está instalado")
 
     def generar(self, instrucciones: str, datos: str, esquema: dict) -> str:
         try:
@@ -54,9 +54,9 @@ class OllamaLocal:
                 "messages": [{"role": "system", "content": instrucciones}, {"role": "user", "content": datos}],
             }, ESPERA)
         except OSError as exc:
-            raise ErrorProveedor("Ollama no responde o rechazo la peticion") from exc
+            raise ErrorProveedor("Ollama no responde o rechazó la petición") from exc
         if r.get("done_reason") != "stop":
-            raise ErrorProveedor("la respuesta quedo cortada")
+            raise ErrorProveedor("la respuesta era demasiado larga y quedó cortada")
         # Si el contexto se lleno, Ollama descarta el principio sin avisar.
         if r.get("prompt_eval_count", 0) + r.get("eval_count", 0) >= CONTEXTO:
             raise ErrorProveedor("el contexto no cabe en el modelo")

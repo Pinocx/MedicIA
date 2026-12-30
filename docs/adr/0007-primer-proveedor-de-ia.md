@@ -52,6 +52,14 @@ Sin la indexación en marcha: de 7 a 8,5 minutos por consulta y 12 GB de memoria
 alarma se separan del modelo: hay un [borrador](../specialties/signos-de-alarma.md), apagado hasta que lo
 apruebe un especialista.
 
+### `qwen2.5:14b`, primera consulta del usuario
+Caso inventado: visión roja repentina en un ojo, con diabetes e hipertensión, y hemorragias en llama en un solo sector.
+Tardó 12,5 minutos con unos 1400 tokens de salida. Lo revisó Claude, no un oftalmólogo.
+- La primera hipótesis, oclusión de rama venosa, es coherente con el fondo de ojo descrito.
+- Puso una presión normal (18 mmHg) **a favor** de un glaucoma agudo, y dijo que en ese cuadro la visión «suele ser mejor» que 20/50.
+- Atribuyó el dolor a un dato que no lo menciona.
+- El límite de salida subió de 2048 a 3072 tokens para que una respuesta larga no se corte.
+
 `qwen3.8:27b` pesa 17 GB y, con los programas habituales abiertos, quedaban 12 GB libres: no se probó.
 Ningún modelo evaluado en este equipo sirve todavía para proponer diagnósticos.
 

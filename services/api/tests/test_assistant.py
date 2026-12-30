@@ -259,3 +259,8 @@ def test_api_rechaza_casos_no_admitidos(cliente, cambio):
     (ErrorProveedor("Ollama no responde"), 503), (respuesta(hipotesis(citas=["F9"]), hipotesis("Otra")), 502)])
 def test_api_errores(cliente, contesta, codigo):
     assert cliente(Falso(contesta)).status_code == codigo
+
+
+def test_api_dice_por_que_fallo_el_modelo(cliente):
+    r = cliente(Falso(ErrorProveedor("la respuesta era demasiado larga y quedó cortada")))
+    assert r.status_code == 503 and "quedó cortada" in r.json()["detail"]

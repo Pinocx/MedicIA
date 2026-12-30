@@ -462,8 +462,19 @@ async function prepararIA() {
     if (!datos) return;
     const pedida = version;
     $("proponer").disabled = true;
-    $("ia").replaceChildren(crear("p", "Consultando al modelo local. Puede tardar varios minutos."));
+    $("ia").replaceChildren(crear("p", "El modelo local está trabajando. Suele tardar entre 7 y 13 minutos en este equipo, según el caso. "
+      + "Si cambiás un dato o cerrás la página, la propuesta terminada queda en «Casos guardados»."));
+    // El tiempo va en el boton: sigue a la vista si se cambia un dato, y no interrumpe a un lector de pantalla.
+    const inicio = Date.now();
+    const contar = () => {
+      const s = Math.floor((Date.now() - inicio) / 1000);
+      $("proponer").textContent = `Trabajando… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    contar();
+    const reloj = setInterval(contar, 1000);
     await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos }), (r) => pintarPropuesta(r));
+    clearInterval(reloj);
+    $("proponer").textContent = "Proponer diagnósticos";
     $("proponer").disabled = false;
   });
 }
