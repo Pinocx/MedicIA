@@ -15,7 +15,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 1.3 | Extracción de texto por página | Código listo, con tests; las secciones se detectan en 1.5 |
 | 1.4 | Detección de datos personales | Código listo, con tests; falta la revisión manual de lo marcado |
 | 1.5 | División jerárquica en fragmentos | Código listo, con tests; sin marcadores ni encabezados conocidos no detecta secciones |
-| 1.6 | Embeddings locales e indexación | Código listo, con tests; indexados los 33 reportes limpios, faltan los libros |
+| 1.6 | Embeddings locales e indexación | Código listo, con tests; indexados los 72 documentos limpios y confirmados (16.857 fragmentos) |
 | 1.7 | Búsqueda híbrida con citas | Código listo, con tests; medida solo con los 33 reportes en inglés |
 
 ### B. Casos anteriores
@@ -58,4 +58,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía faltan la revisión de lo marcado y la indexación de los libros.
+Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía falta la revisión de lo marcado.

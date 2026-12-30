@@ -20,6 +20,7 @@ class Fragmento(BaseModel):
     chunk_id: uuid.UUID
     documento: str
     archivo: str
+    tipo: str = Field(description="'case_report' es un caso suelto publicado; el resto, libros, guias y similares")
     seccion: list[str]
     pagina_inicio: int = Field(description="Posición en el PDF, no el número impreso")
     pagina_fin: int
@@ -38,7 +39,7 @@ class Respuesta(BaseModel):
 # POST y no GET: la pregunta puede llevar datos del caso y una URL queda en los registros.
 @router.post("/search")
 def search(consulta: Consulta, conn: Conexion) -> Respuesta:
-    """Fragmentos relevantes, en orden. El orden no expresa probabilidad de enfermedad."""
+    """Fragmentos relevantes: primero libros y guias, despues reportes de casos, cada grupo en orden. El orden no expresa probabilidad de enfermedad."""
     resultados, aviso = buscar(conn, get_settings().ollama_url, consulta.pregunta, consulta.limite)
     return Respuesta(resultados=[Encontrado(**vars(r)) for r in resultados], aviso=aviso)
 

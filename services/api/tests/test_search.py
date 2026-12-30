@@ -14,7 +14,7 @@ from app.ingest.extract import guardar_paginas  # noqa: E402
 from app.main import app  # noqa: E402
 from app.migrate import apply_migrations  # noqa: E402
 from app.search import bibliography  # noqa: E402
-from app.search.bibliography import fusionar, por_palabras  # noqa: E402
+from app.search.bibliography import fusionar, por_palabras, repartir  # noqa: E402
 from app.db import conexion  # noqa: E402
 from app.tools.evaluate_search import SIN_ACIERTO, primera  # noqa: E402
 
@@ -45,12 +45,13 @@ def cliente(db):
     app.dependency_overrides.clear()
 
 
-def documento(conn, nombre, textos, titulo="Discussion", pii="clean", digest=DIGEST):
+def documento(conn, nombre, textos, titulo="Discussion", pii="clean", digest=DIGEST,
+              tipo="textbook"):
     """Un fragmento por pagina; el fragmento i lleva el vector i."""
     doc = conn.execute(
         "INSERT INTO ingest.documents (source_kind, original_object_key, sha256, source_path, is_synthetic, "
-        "rights_status) VALUES ('bibliography', 'k', %s, %s, false, 'open_access') RETURNING id",
-        (nombre, nombre + ".pdf")).fetchone()[0]
+        "rights_status, doc_profile) VALUES ('bibliography', 'k', %s, %s, false, 'open_access', %s) RETURNING id",
+        (nombre, nombre + ".pdf", tipo)).fetchone()[0]
     guardar_paginas(conn, doc, textos, "original")
     conn.execute("UPDATE ingest.documents SET pii_status = 'clean' WHERE id = %s", (doc,))
     guardar(conn, doc, [Seccion(0, nombre, 1, "documento", None, 0, 1),
@@ -164,6 +165,23 @@ def test_respeta_el_limite(db, modelo, cliente):
     documento(db, "A", [f"Timolol {i}." for i in range(8)])
     assert len(preguntar(cliente, "timolol")["resultados"]) == 5
     assert len(preguntar(cliente, "timolol", limite=2)["resultados"]) == 2
+
+
+@pytest.mark.parametrize("limite, libros, reportes, esperado", [
+    (5, 9, 9, (3, 2)), (10, 9, 9, (6, 4)), (4, 9, 9, (3, 1)), (2, 9, 9, (1, 1)), (1, 9, 9, (1, 0)),
+    (5, 9, 1, (4, 1)), (5, 1, 9, (1, 4)), (5, 0, 2, (0, 2)), (1, 0, 9, (0, 1)), (5, 0, 0, (0, 0))])
+def test_reparto_de_lugares(limite, libros, reportes, esperado):
+    r = repartir([f"L{i}" for i in range(libros)], [f"R{i}" for i in range(reportes)], limite)
+    assert (sum(x[0] == "L" for x in r), sum(x[0] == "R" for x in r)) == esperado
+    assert r == sorted(r)  # libros primero y cada grupo en su orden
+
+
+def test_los_libros_no_tapan_a_los_reportes(db, modelo, cliente):
+    for i in range(8):
+        documento(db, f"Libro {i}", ["Timolol en glaucoma."])
+    documento(db, "Caso", ["Otra cosa.", "Rare timolol reaction."], tipo="case_report")
+    r = preguntar(cliente, "timolol")["resultados"]
+    assert [x["tipo"] for x in r] == ["textbook"] * 3 + ["case_report"] * 2
 
 
 def test_primera_posicion_correcta():

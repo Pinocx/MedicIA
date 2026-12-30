@@ -1,20 +1,25 @@
 """Mide la busqueda en bibliografia tal como esta en la base (MIA-07).
 
+Compara la busqueda vigente, con libros y reportes por separado, con una sola lista mezclada. Un acierto
+"exacto" exige la fuente prevista; "cualquiera" acepta la respuesta en otra fuente: es mas justo con
+varios libros, pero mas generoso, porque basta con que el fragmento contenga las palabras esperadas.
 Omite las preguntas cuyas fuentes no estan indexadas.
 
 Uso: python -m app.tools.evaluate_search
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 from ..config import get_settings
 from ..db import get_conn
 from ..embeddings import comprobar_modelo, embed_consulta
-from ..search.bibliography import COBERTURA, VISIBLES, fusionar, por_palabras, por_significado
-from .compare_embeddings import diferencia, es_correcto, resumen
+from ..search.bibliography import COBERTURA, REPORTE, VISIBLES, fusionar, por_palabras, por_significado, repartir
+from .compare_embeddings import es_correcto, resumen
 
 SIN_ACIERTO = 10**6
+LIMITES = (5, 10)
 
 
 def primera(ids: list, correctos: set) -> int:
@@ -29,30 +34,32 @@ def main() -> None:
     s = get_settings()
     digest = comprobar_modelo(s.ollama_url)
     with get_conn(s) as conn:
-        fragmentos = [(i, {"fuente": f, "seccion": t, "texto": x}) for i, f, t, x in
-                      conn.execute(f"SELECT c.id, d.source_path, s.title, c.text FROM {VISIBLES}")]
+        fragmentos = [(i, tipo, {"fuente": f, "seccion": t, "texto": x}) for i, tipo, f, t, x in conn.execute(
+            f"SELECT c.id, d.doc_profile, d.source_path, s.title, c.text FROM {VISIBLES}")]
+        tipos = {i: tipo for i, tipo, _ in fragmentos}
         for archivo in archivos:
-            preguntas = json.loads(Path(archivo).read_text(encoding="utf-8"))
-            pos: dict[str, list[int]] = {"significado": [], "palabras": [], "hibrida": []}
-            omitidas, detalle = 0, []
-            for p in preguntas:
-                correctos = {i for i, f in fragmentos if es_correcto(p, f)}
-                if not correctos:
+            pos: dict[tuple, list[int]] = {}
+            omitidas = 0
+            for p in json.loads(Path(archivo).read_text(encoding="utf-8")):
+                exactos = {i for i, _, f in fragmentos if es_correcto(p, f)}
+                if not exactos:
                     omitidas += 1
                     continue
-                sig = por_significado(conn, embed_consulta(s.ollama_url, p["pregunta"]), digest)
-                pal = por_palabras(conn, p["pregunta"])
-                for modo, ids in (("significado", sig), ("palabras", pal), ("hibrida", fusionar(sig, por_palabras(conn, p["pregunta"], COBERTURA)))):
-                    pos[modo].append(primera(ids, correctos))
-                detalle.append((p["id"], *(v[-1] if v[-1] < SIN_ACIERTO else "-" for v in pos.values())))
-            print(f"\n{Path(archivo).name}: {len(detalle)} preguntas, {omitidas} omitidas (fuente sin indexar)")
-            if not detalle:
-                continue
-            for modo, v in pos.items():
-                print(f"  {modo:<12}" + "  ".join(f"{k} {x:.2f}" for k, x in resumen(v).items()))
-            d, lo, hi = diferencia(pos["hibrida"], pos["significado"])
-            print(f"  MRR hibrida - significado: {d:+.3f} [{lo:+.3f}, {hi:+.3f}]")
-            print("  posiciones (significado, palabras, hibrida):", *(f"{i}:{a}/{b}/{c}" for i, a, b, c in detalle))
+                correctos = {"exacta": exactos,
+                             "cualquiera": {i for i, _, f in fragmentos if re.search(p["respuesta"], f["texto"], re.I)}}
+                grupo = "reportes" if tipos[next(iter(exactos))] == REPORTE else "libros"
+                vector = embed_consulta(s.ollama_url, p["pregunta"])
+                mezcla, libros, reportes = (
+                    fusionar(por_significado(conn, vector, digest, g), por_palabras(conn, p["pregunta"], COBERTURA, g))
+                    for g in (None, False, True))
+                for n in LIMITES:
+                    for modo, ids in (("mezclada", mezcla[:n]), ("vigente", repartir(libros, reportes, n))):
+                        for fuente, ok in correctos.items():
+                            pos.setdefault((grupo, n, modo, fuente), []).append(primera(ids, ok))
+            print(f"\n{Path(archivo).name}: {omitidas} preguntas omitidas (fuente sin indexar)")
+            for (grupo, n, modo, fuente), v in sorted(pos.items()):
+                print(f"  {grupo:<9} {len(v):>3} preguntas  {modo:<9} fuente {fuente:<11} "
+                      f"acierto@{n} {resumen(v)[f'acierto@{n}']:.2f}")
 
 
 if __name__ == "__main__":

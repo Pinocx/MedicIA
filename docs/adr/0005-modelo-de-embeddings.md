@@ -68,3 +68,22 @@ ollama pull bge-m3
 ollama pull nomic-embed-text-v2-moe
 docker compose exec api python -m app.tools.compare_embeddings --libro "Bradford" --out /reports/embeddings.json
 ```
+
+## Medición con los libros (2026-12-30)
+Con 16.857 fragmentos, de los que solo 644 son de reportes de casos, los libros tapaban a los reportes.
+Ahora se buscan por separado: de cada 5 resultados, 3 son de libros y guías y 2 de reportes, cada uno
+con su tipo a la vista. Son también dos clases de evidencia distintas (ADR-0004).
+
+Acierto entre los 5 primeros, aceptando la respuesta en cualquier fuente:
+
+| Preguntas | Una sola lista | Por separado |
+|---|---|---|
+| 24 sobre reportes | 0,50 | 0,96 |
+| 12 de términos, sobre reportes | 0,58 | 1,00 |
+| 20 sobre libros | 0,85 | 0,75 |
+
+- Exigiendo la fuente prevista, los libros bajan de 0,45 a 0,25: varios libros responden lo mismo, y las
+  preguntas se escribieron cuando no estaban indexados.
+- Aceptar cualquier fuente es generoso: basta con que el fragmento contenga las palabras esperadas.
+- Las preguntas ya se usaron para decidir; hacen falta otras, revisadas por un oftalmólogo.
+- Algunos libros escaneados tienen palabras partidas, lo que perjudica la búsqueda por palabras.

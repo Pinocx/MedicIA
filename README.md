@@ -8,7 +8,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 
 | Parte del objetivo | Estado |
 |---|---|
-| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
+| Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
 | Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una primera medición optimista en retinopatía diabética ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
