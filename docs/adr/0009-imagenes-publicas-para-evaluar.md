@@ -155,6 +155,24 @@ Desde ahora toda medición con clasificador lleva estos controles (`evaluate_vec
 - Límites conocidos: FLAIR se entrenó con IDRiD, y VisionFM pudo hacerlo; el resultado sería optimista. IDRiD no
   identifica a los pacientes, así que no se puede comprobar si alguno está en ambos grupos.
 
+## Resultado de los vectores en retinopatía diabética (2026-12-30)
+Los controles no superaron el corte, así que se midieron los modelos.
+
+| Qué recibe el clasificador | AUROC, grado 2 o más | Intervalo del 95 % |
+|---|---|---|
+| Vector de FLAIR | 0,948 | 0,910 a 0,981 |
+| Vector de VisionFM | 0,890 | 0,821 a 0,944 |
+| Control: miniatura de 8 x 8 | 0,720 | 0,615 a 0,808 |
+| Control: ancho de la foto | 0,500 | Todas miden lo mismo |
+
+- **Ninguno se descarta, y los dos superan a la miniatura:** FLAIR por 0,228 (0,137 a 0,330) y VisionFM por 0,170
+  (0,075 a 0,274). Sus vectores contienen información que no está en el color general de la foto.
+- **FLAIR supera a VisionFM por 0,058** (0,015 a 0,109). No es una comparación limpia: FLAIR se entrenó con IDRiD,
+  y no se sabe si VisionFM también.
+- Son 103 fotos de un solo origen. El intervalo no incluye la variación por entrenar con otras imágenes.
+- **Para fondo de ojo no hay motivo para cambiar FLAIR por VisionFM**, que además no permite uso comercial. Su posible
+  aporte es OCT, que FLAIR no cubre y que todavía no se midió.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

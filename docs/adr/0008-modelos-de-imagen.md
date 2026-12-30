@@ -125,7 +125,8 @@ El usuario decidió usarlos en su equipo, como prueba y sin fin comercial. Antes
   pero no prueba que sea el original.
 - El archivo trae un número de NumPy que el lector seguro rechazaba. Se permitió solo ese tipo; todo lo demás sigue
   bloqueado y no se ejecuta código.
-- Medido en glaucoma, el resultado no es concluyente: las fotos tienen un atajo ajeno a la enfermedad (ADR-0009).
+- En retinopatía diabética su vector sirve (AUROC 0,890), pero el de FLAIR dio más (0,948, optimista). En glaucoma, no
+  concluyente. En OCT, sin medir (ADR-0009).
 - Se probó con dibujos sintéticos. Los vectores cambian con las lesiones dibujadas, pero **eso no mide su calidad**.
   La arquitectura se comparó leyendo el código de los autores, sin ejecutarlo para comparar los números.
 
