@@ -4,6 +4,7 @@
 
 ## Vigente
 - Casos clínicos solo sintéticos, con restricción en configuración y base de datos.
+- Imágenes públicas solo para evaluar modelos, fuera de la base y de Git (ADR-0009).
 - Bibliografía real solo en local, fuera de Git.
 - Rechazo de casos con posibles datos personales al cargarlos, mediante reglas; no detecta nombres sueltos.
 - Detección por reglas de datos de pacientes en el texto de la bibliografía; la base impide indexar lo dudoso o sin revisar.

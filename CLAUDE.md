@@ -21,6 +21,8 @@ Ante una contradicción, avisar; no elegir en silencio.
 ## Datos: dos categorías con reglas distintas
 1. **Historias clínicas, casos e imágenes de pacientes: SOLO sintéticos.** Nunca generar,
    pedir ni pegar datos reales. Cambiarlo requiere ADR y revisión de privacidad.
+   Única excepción (ADR-0009): conjuntos públicos aprobados, solo para evaluar modelos, en
+   `data/eval_images/`; nunca como casos ni en el repositorio.
    La BD lo impone (`clinical_records_must_be_synthetic`).
 2. **Bibliografía oftalmológica: puede ser real**, con estas condiciones:
    - Vive solo en `data/incoming_originals/` y MinIO local; nunca se commitea.

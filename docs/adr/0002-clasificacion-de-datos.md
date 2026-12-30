@@ -1,6 +1,6 @@
 # ADR-0002: Clasificacion de datos (clinicos vs bibliografia)
 
-- Estado: Aceptado
+- Estado: Aceptado. Modificado por ADR-0009: admite imágenes públicas solo para evaluar modelos
 - Fecha: 2026-12-11
 
 ## Contexto

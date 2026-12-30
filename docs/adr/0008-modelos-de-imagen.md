@@ -2,7 +2,7 @@
 
 - Estado: Propuesto. La base común y los adaptadores están programados; FLAIR funciona solo en modo investigación
 - Fecha: 2026-12-29
-- Relacionado con: D-02 y D-04, que siguen abiertas; ADR-0002 y ADR-0007
+- Relacionado con: D-02 y D-04; ADR-0002, ADR-0007 y ADR-0009
 
 ## Contexto
 Se evaluó aprovechar modelos de oftalmología ya entrenados, en lugar de entrenar uno desde cero.
@@ -102,7 +102,7 @@ probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con l
   lesiones dibujadas no subieron como se esperaría. Son dibujos esquemáticos: **no mide su calidad**.
   Sí muestra que **no rechaza textos ni imágenes ajenos a lo que aprendió**, y que un coseno suelto
   no significa nada. Antes de mostrarlo hacen falta un control de calidad de la imagen, textos
-  cerrados y versionados, y una evaluación con imágenes adecuadas (D-02).
+  cerrados y versionados, y la evaluación del ADR-0009.
 
 **RETFound y VisionFM siguen bloqueados**: tener el adaptador no cambia su licencia.
 
@@ -115,7 +115,7 @@ probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con l
 
 ## Límites y riesgos
 - **Sin imágenes no se puede medir la calidad.** Los conjuntos públicos vienen de pacientes reales:
-  exigen resolver D-02 y modificar ADR-0002.
+  el ADR-0009 los admite solo para evaluar.
 - FLAIR se entrenó con conjuntos públicos, algunos no comerciales, y su codificador de texto deriva
   de Bio_ClinicalBERT, entrenado con notas clínicas de MIMIC-III. Es parte de la revisión legal.
 - Sus datos incluyen Messidor-2, IDRiD, APTOS y PAPILA: evaluarlo con ellos puede inflar el resultado.
@@ -129,4 +129,4 @@ probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con l
 - Integrar los tres modelos desde el inicio: descartado por licencia y complejidad.
 
 ## Para aceptarlo
-Revisión legal de FLAIR y decisión sobre D-02.
+Revisión legal de FLAIR y su evaluación (ADR-0009).

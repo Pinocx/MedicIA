@@ -63,7 +63,7 @@ Glaucoma, retinopatía diabética y degeneración macular asociada a la edad. De
 
 ## 5. Requisitos no funcionales
 
-- **Datos clínicos:** solo sintéticos (ADR-0002).
+- **Datos clínicos:** solo sintéticos (ADR-0002), salvo imágenes públicas para evaluar modelos (ADR-0009).
 - **Bibliografía:** procesamiento local y revisión de derechos por documento.
 - **Uso previsto:** comercial en el futuro. Modelos, datos y dependencias del producto necesitan derechos que lo permitan (ADR-0008).
 - **Costo:** cero; software libre y servicios locales de preferencia.

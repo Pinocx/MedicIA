@@ -1,0 +1,52 @@
+# ADR-0009: Imágenes públicas de pacientes, solo para evaluar modelos
+
+- Estado: Aceptado. El responsable del proyecto delegó la decisión en la opción recomendada
+- Fecha: 2026-12-30
+- Modifica: ADR-0002. Resuelve: D-02, solo para evaluar modelos
+
+## Contexto
+FLAIR funciona, pero con dibujos sintéticos no se puede saber si acierta. Las imágenes que permiten
+medirlo proceden de pacientes, y ADR-0002 solo admite datos clínicos sintéticos.
+
+## Decisión
+1. Se admiten **conjuntos públicos de imágenes de ojo, publicados por sus autores sin datos que
+   identifiquen a los pacientes**, con una licencia que permita este uso.
+2. **Solo para evaluar modelos.** No se usan para entrenar, ni como casos, ni en la búsqueda de casos
+   similares, ni en demostraciones.
+3. Cada conjunto se aprueba por separado y se añade a la tabla. Hoy solo está IDRiD.
+4. Las historias clínicas, los casos y las imágenes propias **siguen siendo solo sintéticos**. No
+   cambian `CLINICAL_DATA_MODE`, las restricciones de la base ni la política del gateway.
+
+| Conjunto | Contenido | Licencia | Fuente | Archivo |
+|---|---|---|---|---|
+| IDRiD | Fondo de ojo; 103 imágenes de prueba con grado de retinopatía diabética | CC BY 4.0 | [IEEE DataPort](https://ieee-dataport.org/open-access/indian-diabetic-retinopathy-image-dataset-idrid), con cuenta gratuita | `B. Disease Grading.zip`, 202,57 MB |
+
+## Revisión de privacidad
+
+| Riesgo | Control |
+|---|---|
+| Reidentificar a un paciente por su retina | No se cruza con otros datos ni se buscan coincidencias |
+| Datos personales en metadatos o nombres | Los metadatos no se leen ni se guardan; el informe solo lleva resultados agregados |
+| Salida del equipo | El servicio `vision` no tiene internet; ninguna imagen va a proveedores externos |
+| Publicación accidental | `data/eval_images/` está en `.gitignore` |
+| Mezcla con los casos | La herramienta no escribe en la base de datos ni guarda vectores |
+| Conservación | El archivo se lee sin descomprimir y se borra cuando deja de hacer falta |
+
+Es una revisión técnica, no legal. No se verificó de forma independiente cómo obtuvieron los autores
+el consentimiento ni la anonimización.
+
+## Evaluación de FLAIR, fijada antes de ver resultados
+- Las 103 imágenes de prueba, y los nombres de clase que publican los autores de FLAIR. No se ajustan
+  textos ni umbrales con estas imágenes.
+- Medida principal: AUROC para detectar retinopatía diabética de grado 2 o más, con intervalo del
+  95 %. Secundaria: cualquier grado.
+- **Descarta** a FLAIR para esta tarea si el límite inferior del intervalo no supera 0,70.
+- **Superarlo no lo valida.** FLAIR incluyó IDRiD en su entrenamiento, así que el resultado puede ser
+  mejor que el real. Harán falta imágenes que no haya visto y la revisión de un oftalmólogo.
+
+El 0,70 es un criterio propio para descartar pronto, no un umbral clínico.
+
+## Alternativas
+- Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
+- Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.
+- Un conjunto que FLAIR no haya visto: es el paso siguiente; hay que elegirlo y aprobarlo aquí.

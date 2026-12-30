@@ -8,6 +8,10 @@ data/models/*
 *.pth
 *.safetensors
 
+# --- Imagenes publicas de pacientes para evaluar (ADR-0009): NUNCA al repo ---
+data/eval_images/*
+!data/eval_images/.gitkeep
+
 # --- Derivados regenerables ---
 data/normalized/*
 !data/normalized/.gitkeep

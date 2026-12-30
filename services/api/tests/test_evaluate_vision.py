@@ -1,0 +1,112 @@
+"""ZIP inventado con la estructura de IDRiD: ninguna imagen real."""
+import json
+import sys
+import zipfile
+
+import pytest
+
+from app.tools import evaluate_vision as ev
+from app.vision.contract import Parecido, Similitud
+
+IMAGENES = "B. Disease Grading/1. Original Images/{}/{}.jpg"
+ETIQUETAS = "B. Disease Grading/2. Groundtruths/{}. IDRiD_Disease Grading_{} Labels.csv"
+GRADOS = {"IDRiD_001": 0, "IDRiD_002": 0, "IDRiD_003": 1, "IDRiD_004": 2, "IDRiD_005": 3, "IDRiD_006": 4}
+
+
+def crear(ruta, grados=GRADOS, imagenes=None):
+    with zipfile.ZipFile(ruta, "w") as z:
+        z.writestr(IMAGENES.format("a. Training Set", "IDRiD_001"), b"entrenamiento")
+        z.writestr(ETIQUETAS.format("a", "Training"), "Image name,Retinopathy grade\nIDRiD_001,4\n")
+        for n in imagenes or grados:
+            z.writestr(IMAGENES.format("b. Testing Set", n), b"\xff\xd8\xff" + bytes([grados.get(n, 0)]))
+        z.writestr(ETIQUETAS.format("b", "Testing"), "Image name,Retinopathy grade,Risk of macular edema ,\n"
+                   + "".join(f"{n},{g},0,\n" for n, g in grados.items()) + ",,,\n")
+    return ruta
+
+
+def test_lee_solo_las_imagenes_de_prueba(tmp_path):
+    with zipfile.ZipFile(crear(tmp_path / "x.zip")) as z:
+        lista = ev.leer_prueba(z)
+    assert [g for _, g in lista] == list(GRADOS.values()) and all("Testing Set" in r for r, _ in lista)
+
+
+@pytest.mark.parametrize("cambios", [{"imagenes": ["IDRiD_001"]}, {"grados": {"IDRiD_001": 7}},
+                                     {"imagenes": [*GRADOS, "IDRiD_999"]}])
+def test_etiquetas_que_no_coinciden(tmp_path, cambios):
+    with zipfile.ZipFile(crear(tmp_path / "x.zip", **cambios)) as z, pytest.raises(ValueError, match="no coinciden"):
+        ev.leer_prueba(z)
+
+
+def test_otro_archivo(tmp_path):
+    with zipfile.ZipFile(tmp_path / "x.zip", "w") as z:
+        z.writestr("a.txt", "x")
+        with pytest.raises(ValueError, match="estructura"):
+            ev.leer_prueba(z)
+
+
+@pytest.mark.parametrize("positivos, negativos, esperado", [
+    ([2, 3], [0, 1], 1), ([0, 1], [2, 3], 0), ([1], [1], 0.5), ([1, 3], [2, 0], 0.75)])
+def test_auroc(positivos, negativos, esperado):
+    assert ev.auroc(positivos, negativos) == esperado
+
+
+def test_intervalo_repetible_y_contiene_el_valor():
+    r = ev.con_intervalo([3, 5, 1, 4], [2, 0, 3, 1])
+    assert r == ev.con_intervalo([3, 5, 1, 4], [2, 0, 3, 1]) and r["ic95"][0] <= r["auroc"] <= r["ic95"][1]
+    with pytest.raises(ValueError):
+        ev.con_intervalo([1], [])
+
+
+def perfecto(grado):
+    return [1.0 if i == grado else 0.0 for i in range(5)]
+
+
+def test_medir_descarta_segun_el_limite_inferior():
+    grados = [0, 1, 2, 3, 4] * 6
+    bueno = ev.medir([(g, perfecto(g)) for g in grados])
+    malo = ev.medir([(g, perfecto(4 - g)) for g in grados])
+    assert bueno["grado_2_o_mas"]["auroc"] == bueno["cualquier_grado"]["auroc"] == 1 and not bueno["descartado"]
+    assert malo["descartado"]
+
+
+class Falso:
+    version_preproceso = "v"
+
+    def motivo_no_disponible(self):
+        return None
+
+    def validar(self, imagen, tarea):
+        pass
+
+    def ejecutar(self, imagen, tarea):
+        return Similitud(valores=tuple(Parecido(texto=t, coseno=c)
+                                       for t, c in zip(tarea.textos, perfecto(imagen.contenido[-1]))))
+
+
+def ejecutar(monkeypatch, tmp_path, *args):
+    for v in ("POSTGRES_PASSWORD", "MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD"):
+        monkeypatch.setenv(v, "x")
+    monkeypatch.setattr(ev, "ZIP", crear(tmp_path / "x.zip"))
+    monkeypatch.setattr(ev, "crear_adaptadores", lambda *_: {"flair": Falso()})
+    monkeypatch.setattr(sys, "argv", ["x", "--salida", str(tmp_path / "r.json"), *args])
+    ev.main()
+
+
+def test_informe_agregado_sin_datos_por_imagen(monkeypatch, tmp_path):
+    ejecutar(monkeypatch, tmp_path)
+    texto = (tmp_path / "r.json").read_text(encoding="utf-8")
+    informe = json.loads(texto)
+    assert informe["imagenes"] == 6 and informe["grado_2_o_mas"]["auroc"] == 1
+    assert "IDRiD_00" not in texto and "entrenamiento" in informe["aviso"]
+
+
+def test_con_limite_no_mide_ni_escribe(monkeypatch, tmp_path, capsys):
+    ejecutar(monkeypatch, tmp_path, "--limite", "2")
+    assert "No es una medicion" in capsys.readouterr().out and not (tmp_path / "r.json").exists()
+
+
+def test_sin_el_archivo_explica_que_falta(monkeypatch, tmp_path):
+    monkeypatch.setattr(ev, "ZIP", tmp_path / "no.zip")
+    monkeypatch.setattr(sys, "argv", ["x"])
+    with pytest.raises(SystemExit, match="0009"):
+        ev.main()

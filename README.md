@@ -166,6 +166,12 @@ Las direcciones y versiones exactas están en el registro. Para probar FLAIR con
 docker compose exec api python -m app.tools.try_vision
 ```
 
+Para medir FLAIR, copiá `B. Disease Grading.zip` de IDRiD en `data/eval_images/`, sin descomprimirlo ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)):
+
+```bash
+docker compose exec api python -m app.tools.evaluate_vision
+```
+
 Copiar los pesos no habilita un modelo: debe figurar como `disponible` en el registro y en `VISION_MODELS`.
 Pruebas del servicio, con pesos al azar: `docker compose --profile test run --rm --build vision-test`.
 
