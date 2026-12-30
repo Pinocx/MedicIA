@@ -112,3 +112,27 @@ def test_solo_casos_sinteticos_y_sin_datos_personales(cliente):
     c = cliente(alarms_draft=True)
     assert pedir(c, synthetic=False).status_code == 422
     assert pedir(c, "Escribir a ana@ejemplo.invalid").status_code == 422
+
+
+# --- Fallos encontrados al medir con consultas nuevas ---
+
+@pytest.mark.parametrize("motivo, esperado", [
+    ("De repente no ve con el ojo derecho.", ["perdida_subita"]), ("Se despertó sin ver.", ["perdida_subita"]),
+    ("No ve bien de lejos desde ayer.", []), ("No ve doble desde hoy.", []),
+    ("Láser por desgarro de retina hace diez años.", []),
+    ("Operado hace diez años, ahora ve una cortina.", ["retina"]),
+    ("De golpe el ojo se puso rojo.", [])])
+def test_no_ve_es_un_sintoma_y_lo_antiguo_no_es_una_alarma(motivo, esperado):
+    assert ids(motivo) == esperado
+
+
+def test_medir_cuenta_urgencias_y_falsas_alarmas():
+    from app.tools.evaluate_alarms import medir
+
+    def c(id, esperada, motivo):
+        return {"id": id, "esperada": esperada, "datos": caso(motivo).model_dump(mode="json")}
+
+    r = medir([c("1", "quimico", "Le cayó lejía."), c("2", "retina", "Le cayó lejía."), c("3", "retina", "Control."),
+               c("4", None, "Control."), c("5", None, "Le cayó lejía.")])
+    assert (r["urgencias"], r["avisa"], r["exacta"], r["sin_urgencia"], r["falsas"]) == (3, 2, 1, 2, 1)
+    assert [f[0] for f in r["fallos"]] == ["2", "3", "5"]
