@@ -11,7 +11,7 @@ medirlo proceden de pacientes, y ADR-0002 solo admite datos clínicos sintético
 ## Decisión
 1. Se admiten **conjuntos públicos de imágenes de ojo, publicados por sus autores sin datos que
    identifiquen a los pacientes**, con una licencia que permita este uso.
-2. **Solo para evaluar modelos.** No se usan para entrenar, ni como casos, ni en la búsqueda de casos
+2. **Solo para evaluar modelos.** No se usan para entrenar (salvo el clasificador de prueba, abajo), ni como casos, ni en la búsqueda de casos
    similares, ni en demostraciones.
 3. Cada conjunto se aprueba por separado y se añade a la tabla. Hoy están IDRiD y HYGD.
 4. Las historias clínicas, los casos y las imágenes propias **siguen siendo solo sintéticos**. No
@@ -102,6 +102,25 @@ Archivo medido: SHA-256 `a2b57611b4fb26e10c35c96de383be9ba28dc210f86090ae95c9ef0
 sumas publicadas por los autores coinciden.
 Datos: O. Abramovich y otros, *Hillel Yaffe Glaucoma Dataset (HYGD)*, versión 1.1.0, PhysioNet, 2026,
 doi 10.13026/m92s-0z95, ODC-By 1.0.
+
+## Excepción: clasificador de prueba (2026-12-30)
+VisionFM y RETFound entregan un vector, no un hallazgo. Para saber si ese vector contiene información útil hay que
+entrenar un clasificador encima, y eso contradecía la decisión 2. El responsable no respondió en el plazo que él mismo
+fijó y se siguió la opción recomendada, según su regla permanente. Se permite con estas condiciones:
+- Es lineal, vive en memoria durante la medición y se pierde al terminar. No se guardan ni él ni los vectores.
+- Cada paciente se puntúa con un clasificador que no vio ninguna de sus fotos.
+- Nada de esto pasa al producto. Un clasificador para usar de verdad requiere otro ADR y otros datos.
+
+## Evaluación de vectores en glaucoma, fijada antes de ver resultados
+- HYGD completo: 747 imágenes, 288 pacientes. Los pacientes se reparten en 5 partes, con la misma proporción de
+  enfermos; el reparto es siempre el mismo.
+- Clasificador ridge con la regularización fijada de antemano. No se ajusta nada con los resultados.
+- Medida: AUROC por paciente con intervalo del 95 %. **Descarta** al modelo si el límite inferior no supera 0,70.
+- **FLAIR se mide igual**, con su vector y el mismo clasificador. Su 0,756 anterior no sirve para comparar: no
+  aprendió de estas fotos. Solo se dice que un modelo es mejor si el intervalo de la diferencia no incluye el 0.
+- El intervalo no refleja la variación por entrenar con otros pacientes: es algo más angosto que el real.
+- Son fotos de un solo hospital: el clasificador puede aprender rasgos de sus cámaras y no de la enfermedad.
+  Superar el corte no valida a ningún modelo.
 
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.

@@ -1,0 +1,166 @@
+"""Mide si el vector de un modelo de imagen separa pacientes con y sin glaucoma (ADR-0009, HYGD).
+
+Entrena un clasificador lineal descartable: vive en memoria y se pierde al terminar. Cada paciente se
+puntua con un clasificador que no vio ninguna de sus fotos. Sin base de datos y con resultados agregados.
+No es una funcion clinica.
+
+Uso: python -m app.tools.evaluate_vectors [--modelos visionfm-fundus,flair] [--limite 5]
+"""
+import argparse
+import hashlib
+import json
+import math
+import random
+import time
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ..config import get_settings
+from ..gateway.policy import TipoDato
+from ..vision.adapters import crear_adaptadores
+from ..vision.contract import Imagen, Modalidad, Tarea
+from ..vision.registry import cargar_registro
+from .evaluate_vision import CARPETA, CONJUNTOS, MAX_IMAGEN, MINIMO, auroc, con_intervalo
+
+PARTES = 5
+Caso = tuple[str, int]  # paciente y 1 si tiene glaucoma
+
+
+def repartir_pacientes(casos: list[Caso], partes: int = PARTES) -> dict[str, int]:
+    """Parte de cada paciente, con la misma proporcion de enfermos en todas. Siempre el mismo reparto."""
+    azar, parte = random.Random(0), {}
+    for etiqueta in (0, 1):
+        pacientes = sorted({p for p, e in casos if e == etiqueta})
+        azar.shuffle(pacientes)
+        parte |= {p: i % partes for i, p in enumerate(pacientes)}
+    return parte
+
+
+def _resolver(a: list[list[float]], b: list[float]) -> list[float]:
+    """Cholesky: 'a' es simetrica y definida positiva."""
+    n, m = len(b), []
+    for i in range(n):
+        fila: list[float] = []
+        for j in range(i):
+            fila.append((a[i][j] - math.sumprod(fila, m[j][:j])) / m[j][j])
+        fila.append(math.sqrt(a[i][i] - math.sumprod(fila, fila)))
+        m.append(fila)
+    y: list[float] = []
+    for i in range(n):
+        y.append((b[i] - math.sumprod(m[i][:i], y)) / m[i][i])
+    columnas = [[m[j][i] for j in range(i, n)] for i in range(n)]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (y[i] - math.sumprod(columnas[i][1:], x[i + 1:])) / columnas[i][0]
+    return x
+
+
+def puntuar(vectores: list[list[float]], casos: list[Caso]) -> list[float]:
+    """Puntuacion de cada imagen con un clasificador lineal (ridge) entrenado sin su paciente.
+
+    Sin nada que ajustar: vectores de largo 1 y una regularizacion igual a la varianza media.
+    """
+    unitarios = []
+    for v in vectores:
+        largo = math.hypot(*v)
+        unitarios.append([x / largo for x in v])
+    n = len(unitarios)
+    g = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1):
+            g[i][j] = g[j][i] = math.sumprod(unitarios[i], unitarios[j])
+    parte = repartir_pacientes(casos)
+    puntos = [0.0] * n
+    for k in range(PARTES):
+        dentro = [i for i in range(n) if parte[casos[i][0]] != k]
+        m = len(dentro)
+        medias = [sum(g[i][j] for j in dentro) / m for i in range(n)]  # de cada imagen con las de entrenamiento
+        total = sum(medias[i] for i in dentro) / m
+        nucleo = [[g[i][j] - medias[i] - medias[j] + total for j in dentro] for i in dentro]
+        regla = sum(nucleo[i][i] for i in range(m)) / m
+        for i in range(m):
+            nucleo[i][i] += regla
+        base = sum(casos[i][1] for i in dentro) / m
+        pesos = _resolver(nucleo, [casos[i][1] - base for i in dentro])
+        for i in range(n):
+            if parte[casos[i][0]] == k:
+                puntos[i] = base + math.sumprod([g[i][j] - medias[i] - medias[j] + total for j in dentro], pesos)
+    return puntos
+
+
+def por_paciente(casos: list[Caso], puntos: list[float]) -> dict[Caso, float]:
+    grupos: dict[Caso, list[float]] = {}
+    for c, p in zip(casos, puntos, strict=True):
+        grupos.setdefault(c, []).append(p)
+    return {c: sum(v) / len(v) for c, v in grupos.items()}
+
+
+def resumir(pacientes: dict[Caso, float]) -> dict:
+    r = con_intervalo([v for (_, e), v in pacientes.items() if e], [v for (_, e), v in pacientes.items() if not e])
+    return r | {"descartado": r["ic95"][0] <= MINIMO}
+
+
+def diferencia(a: dict[Caso, float], b: dict[Caso, float], n: int = 1000) -> dict:
+    """AUROC de 'a' menos el de 'b', con los mismos pacientes en cada remuestreo."""
+    azar = random.Random(0)
+    con, sin = ([c for c in a if c[1] == e] for e in (1, 0))
+
+    def resta(x: list[Caso], y: list[Caso]) -> float:
+        return auroc([a[c] for c in x], [a[c] for c in y]) - auroc([b[c] for c in x], [b[c] for c in y])
+
+    m = sorted(resta(azar.choices(con, k=len(con)), azar.choices(sin, k=len(sin))) for _ in range(n))
+    return {"diferencia": round(resta(con, sin), 3), "ic95": [round(m[int(n * 0.025)], 3), round(m[int(n * 0.975) - 1], 3)]}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--modelos", default="visionfm-fundus,flair", help="se compara el primero con cada uno de los demas")
+    ap.add_argument("--limite", type=int, help="solo comprueba el circuito con N imagenes; no mide")
+    ap.add_argument("--salida", default="/reports/evaluacion-vectores-glaucoma.json")
+    args = ap.parse_args()
+    conjunto = CONJUNTOS["hygd"]
+    archivo = CARPETA / conjunto.archivo
+    if not archivo.is_file():
+        raise SystemExit(f"Falta {archivo}. Ver docs/adr/0009-imagenes-publicas-para-evaluar.md")
+    modelos = args.modelos.split(",")
+    registro = cargar_registro()
+    sumas = {m: registro[m].checkpoint.sha256 for m in modelos}
+    adaptadores = crear_adaptadores(get_settings().vision_url, sumas)
+    for m in modelos:
+        if motivo := adaptadores[m].motivo_no_disponible():
+            raise SystemExit(f"{m}: {motivo}")
+    tarea, resultados = Tarea(tipo="caracteristicas"), {}
+    with zipfile.ZipFile(archivo) as z:
+        lista = conjunto.leer(z)[:args.limite]
+        if any(z.getinfo(r).file_size > MAX_IMAGEN for r, _ in lista):
+            raise SystemExit("una imagen es demasiado grande")
+        for m in modelos:
+            vectores, inicio = [], time.perf_counter()
+            for i, (ruta, _) in enumerate(lista, 1):
+                imagen = Imagen(z.read(ruta), Modalidad.FONDO_DE_OJO, "OD", TipoDato.IMAGEN_REAL)
+                adaptadores[m].validar(imagen, tarea)
+                vectores.append(list(adaptadores[m].ejecutar(imagen, tarea).valores))
+                if i % 100 == 0:
+                    print(f"  {m} {i}/{len(lista)}  {time.perf_counter() - inicio:.0f} s", flush=True)
+            if not args.limite:
+                casos = [c for _, c in lista]
+                resultados[m] = por_paciente(casos, puntuar(vectores, casos))
+    if args.limite:
+        print(f"Circuito comprobado con {len(lista)} imagenes. No es una medicion.")
+        return
+    with archivo.open("rb") as f:
+        sha_zip = hashlib.file_digest(f, "sha256").hexdigest()
+    informe = {"fecha": datetime.now(timezone.utc).isoformat(timespec="seconds"), "conjunto": conjunto.nombre,
+               "conjunto_sha256": sha_zip, "imagenes": len(lista), "partes": PARTES, "checkpoints": sumas,
+               "por_paciente": {m: resumir(r) for m, r in resultados.items()},
+               "diferencias": {f"{modelos[0]} - {m}": diferencia(resultados[modelos[0]], resultados[m])
+                               for m in modelos[1:]},
+               "aviso": conjunto.aviso}
+    texto = json.dumps(informe, ensure_ascii=False, indent=2)
+    Path(args.salida).write_text(texto + "\n", encoding="utf-8")
+    print(texto)
+
+
+if __name__ == "__main__":
+    main()
