@@ -16,6 +16,7 @@ from ..config import get_settings
 from ..db import get_conn
 from ..privacy.pii import detectar_en_bibliografia
 from .extract import DERECHOS_CONFIRMADOS
+from .review import decisiones, sin_decidir
 
 
 def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
@@ -36,7 +37,8 @@ def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
                 print(f"  - sin texto, sigue pendiente  {ruta}")
                 continue
             hallazgos = [(n, tipo) for n, t in paginas for tipo in detectar_en_bibliografia(t)]
-            estado = "flagged" if hallazgos else "clean"
+            pendientes = sin_decidir(hallazgos, decisiones(conn, document_id))  # respeta lo que decidio una persona
+            estado = "flagged" if pendientes else "clean"
             if not dry_run:
                 conn.execute("DELETE FROM ingest.pii_findings WHERE document_id = %s", (document_id,))
                 with conn.cursor() as cur:
@@ -44,13 +46,13 @@ def revisar(conn: psycopg.Connection, derechos: list[str], force: bool = False,
                                     "VALUES (%s, %s, %s)", [(document_id, n, k) for n, k in hallazgos])
                 conn.execute("UPDATE ingest.documents SET pii_status = %s, "
                              "stage = CASE WHEN %s THEN 'normalized' ELSE stage END, updated_at = now() WHERE id = %s",
-                             (estado, bool(hallazgos), document_id))
-                if hallazgos:
+                             (estado, bool(pendientes), document_id))
+                if pendientes:
                     # Fragmentos y vectores se borran en cascada: no deben quedar listos para indexar.
                     conn.execute("DELETE FROM ingest.sections WHERE document_id = %s", (document_id,))
         total[estado] += 1
-        detalle = ", ".join(f"pag. {n} {k}" for n, k in hallazgos)
-        print(f"  {'!' if hallazgos else '+'} {estado:<8} {ruta}{f'  [{detalle}]' if detalle else ''}")
+        detalle = ", ".join(f"pag. {n} {k}" for n, k in pendientes)
+        print(f"  {'!' if pendientes else '+'} {estado:<8} {ruta}{f'  [{detalle}]' if detalle else ''}")
     return total
 
 

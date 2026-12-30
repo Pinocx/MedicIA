@@ -17,7 +17,8 @@ HTML = (CARPETA / "index.html").read_text(encoding="utf-8")
 JS = (CARPETA / "app.js").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("ruta, tipo", [("/ui", "text/html"), ("/ui/app.js", "text/javascript"), ("/ui/estilo.css", "text/css")])
+@pytest.mark.parametrize("ruta, tipo", [("/ui", "text/html"), ("/ui/app.js", "text/javascript"), ("/ui/estilo.css", "text/css"),
+                                        ("/ui/revision", "text/html"), ("/ui/revision.js", "text/javascript")])
 def test_sirve_los_archivos_con_politica_de_contenido(ruta, tipo):
     r = cliente.get(ruta)
     assert r.status_code == 200 and r.headers["content-type"].startswith(tipo)
@@ -31,9 +32,9 @@ def test_no_sirve_otros_archivos():
 
 
 def test_sin_recursos_externos_ni_html_dinamico():
-    todo = HTML + JS + (CARPETA / "estilo.css").read_text(encoding="utf-8")
+    todo = "".join(p.read_text(encoding="utf-8") for p in CARPETA.iterdir())
     assert not re.search(r"https?://|innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|localStorage|sessionStorage", todo)
-    assert not re.search(r"<script(?![^>]*src=)|\son\w+=|style=", HTML)
+    assert not re.search(r"<script(?![^>]*src=)|\son\w+=|style=", HTML + (CARPETA / "revision.html").read_text(encoding="utf-8"))
 
 
 def test_los_campos_existen_en_el_esquema():

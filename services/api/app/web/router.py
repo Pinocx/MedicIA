@@ -21,6 +21,16 @@ def pagina() -> FileResponse:
     return FileResponse(CARPETA / "index.html", headers=CABECERAS)
 
 
+@router.get("/revision")
+def revision() -> FileResponse:
+    return FileResponse(CARPETA / "revision.html", headers=CABECERAS)
+
+
+@router.get("/revision.js")
+def codigo_revision() -> FileResponse:
+    return FileResponse(CARPETA / "revision.js", media_type="text/javascript", headers=CABECERAS)
+
+
 @router.get("/app.js")
 def codigo() -> FileResponse:
     return FileResponse(CARPETA / "app.js", media_type="text/javascript", headers=CABECERAS)

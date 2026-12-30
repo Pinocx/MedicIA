@@ -9,6 +9,7 @@
 | `documents` | Origen, SHA-256, etapa, derechos, estado del OCR y estado de datos personales | Existe |
 | `pages` | Texto de cada página, documento, número de página y origen (original u OCR) | Existe |
 | `pii_findings` | Página y tipo de cada posible dato de paciente, sin el texto | Existe |
+| `pii_reviews` | Decisión de una persona sobre cada página marcada: admitirla o excluirla. Vale mientras no cambie el texto de la página | Existe |
 | `sections` | Jerarquía de secciones, página y origen del título | Existe |
 | `chunks` | Texto, palabras para buscar, documento, sección y páginas | Existe |
 | `chunk_embeddings` | Vector de cada fragmento, modelo y su identificador | Existe |

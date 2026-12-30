@@ -88,6 +88,8 @@ La extracción usa la versión con OCR si existe. Por defecto solo toma fuentes 
 
 El paso 7 marca cada documento `clean` o `flagged` y guarda página y tipo en `ingest.pii_findings`, nunca el texto. Admite los datos de autores y editoriales; marca los que parecen de un paciente, incluida la fecha exacta de una consulta. La base impide indexar lo que no esté `clean`. Son reglas: `clean` no garantiza que no haya datos personales, no se analizan las imágenes de los PDF y todavía no hay forma de aprobar a mano un documento marcado.
 
+Las páginas marcadas se revisan en `http://localhost:8000/ui/revision`: cada una se admite o se excluye. Una página excluida no llega a la búsqueda ni se puede abrir desde una cita. Con todas decididas, el documento pasa a `clean` y siguen los pasos 8 y 9.
+
 El paso 8 crea fragmentos de hasta 1200 caracteres que nunca mezclan secciones. Las secciones salen de los marcadores del PDF o, si no sirven, de encabezados habituales de artículos; sin ninguno de los dos, los fragmentos quedan en la raíz del documento. Volver a extraer el texto borra los fragmentos, que se crean de nuevo con este paso.
 
 El paso 9 tarda unos 170 segundos por cada 100 fragmentos en un equipo sin GPU. Guarda por lotes: si se interrumpe, al repetirlo continúa. Solo acepta un Ollama local y la versión del modelo evaluada en el ADR-0005. Si Ollama no usa el puerto habitual, indícalo con `OLLAMA_URL` en `.env`.

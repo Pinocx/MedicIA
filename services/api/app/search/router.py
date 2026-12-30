@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from ..config import get_settings
 from ..db import Conexion
+from ..ingest import review
 from ..storage import get_client
 from .bibliography import VISIBLES, abrir, buscar
 from .pages import OriginalAlterado, dibujar_pagina
@@ -62,13 +63,19 @@ def chunk(chunk_id: uuid.UUID, conn: Conexion) -> Fragmento:
 def page(chunk_id: uuid.UUID, pagina: int, conn: Conexion) -> Response:
     """Imagen de una página citada. Solo las del fragmento, no el libro entero."""
     fila = conn.execute(f"SELECT d.original_object_key, d.sha256 FROM {VISIBLES} WHERE c.id = %s "
-                        "AND %s::bigint BETWEEN c.page_start AND c.page_end", (chunk_id, pagina)).fetchone()
+                        "AND %s::bigint BETWEEN c.page_start AND c.page_end AND NOT EXISTS (SELECT 1 FROM "
+                        "ingest.page_decisions x WHERE x.document_id = d.id AND x.decision = 'excluir' "
+                        "AND x.page_number = %s::bigint)", (chunk_id, pagina, pagina)).fetchone()
     conn.commit()  # sin transaccion abierta mientras se copia el PDF
     if fila is None:
-        raise HTTPException(404, "Esa página no corresponde a la cita")
+        raise HTTPException(404, "Esa página no corresponde a la cita, o se excluyó al revisarla")
+    return _imagen(*fila, pagina)
+
+
+def _imagen(clave: str, sha256: str, pagina: int) -> Response:
     s = get_settings()
     try:
-        jpeg = dibujar_pagina(get_client(s, fast=False), s.minio_bucket_originals, *fila, pagina)
+        jpeg = dibujar_pagina(get_client(s, fast=False), s.minio_bucket_originals, clave, sha256, pagina)
     except OriginalAlterado:
         raise HTTPException(500, "El PDF guardado no coincide con el original y no se muestra") from None
     except (MinioException, urllib3.exceptions.HTTPError, OSError):
@@ -78,3 +85,36 @@ def page(chunk_id: uuid.UUID, pagina: int, conn: Conexion) -> Response:
     # no-store: son paginas de libros con derechos; no deben quedar en el navegador.
     return Response(jpeg, media_type="image/jpeg",
                     headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+# --- Paginas marcadas por posibles datos de un paciente ---
+
+class DecisionPagina(BaseModel):
+    decision: review.Decision
+
+
+@router.get("/flagged")
+def flagged(conn: Conexion) -> list[review.DocumentoMarcado]:
+    """Documentos con páginas marcadas: primero los que esperan una decisión."""
+    return review.marcados(conn)
+
+
+@router.get("/flagged/{document_id}/pages/{pagina}", response_class=Response)
+def flagged_page(document_id: uuid.UUID, pagina: int, conn: Conexion) -> Response:
+    """Imagen de una página marcada, para decidir. Solo las marcadas, no el documento entero."""
+    try:
+        fila = review.original(conn, document_id, pagina)
+    except review.SinMarcar as exc:
+        raise HTTPException(404, str(exc)) from None
+    conn.commit()
+    return _imagen(*fila, pagina)
+
+
+@router.post("/flagged/{document_id}/pages/{pagina}")
+def decide(document_id: uuid.UUID, pagina: int, cuerpo: DecisionPagina, conn: Conexion) -> list[review.DocumentoMarcado]:
+    """Admite o excluye una página. Con todas decididas, el documento se puede dividir e indexar."""
+    try:
+        review.decidir(conn, document_id, pagina, cuerpo.decision)
+    except review.SinMarcar as exc:
+        raise HTTPException(404, str(exc)) from None
+    return review.marcados(conn)

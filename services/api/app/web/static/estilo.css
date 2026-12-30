@@ -37,3 +37,6 @@ legend { font-weight: 600; padding: 0 .4rem; }
 figure { display: inline-block; margin: 0 1rem .5rem 0; width: 14rem; max-width: 100%; } figure img { width: 100%; display: block; border-radius: 4px; }
 @media (max-width: 1200px) { .pregunta { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 1rem; } .ojos { grid-template-columns: 1fr 1fr; } .ojos > span { grid-column: 1 / -1; } .ojos > span:first-child { display: none; } }
+main.una { grid-template-columns: minmax(0, 60rem); justify-content: center; } #documentos { display: grid; gap: 1rem; }
+.documento { background: #fff; border: 1px solid var(--borde); border-top: 4px solid var(--fuente); border-radius: 6px; padding: 1rem 1.25rem; } .documento summary { font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.documento img { width: 100%; min-height: 12rem; border: 1px solid var(--borde); } .documento .cargas { justify-content: flex-start; margin: .6rem 0; }

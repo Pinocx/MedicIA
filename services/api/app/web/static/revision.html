@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medic IA: documentos marcados</title>
+<link rel="stylesheet" href="/ui/estilo.css">
+<script src="/ui/revision.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Documentos marcados</h1>
+  <p class="limite">Un detector vio posibles datos de pacientes en estas páginas. Hasta que las revises, la búsqueda no usa ninguna parte de esos documentos.</p>
+  <p class="limite"><a href="/ui">Volver a la consulta</a></p>
+</header>
+<main class="una">
+<section>
+  <h2>Qué decidir</h2>
+  <ul>
+    <li><strong>No es de un paciente:</strong> la fecha o el nombre es de un autor, una referencia, un ejemplo o una editorial. La página se usa.</li>
+    <li><strong>Excluir la página:</strong> identifica a un paciente, o tenés dudas. El resto del documento se usa.</li>
+  </ul>
+  <p id="estado" role="status">Cargando…</p>
+</section>
+<div id="documentos"></div>
+</main>
+</body>
+</html>

@@ -27,6 +27,7 @@ from ..config import get_settings
 from ..db import get_conn
 from ..storage import get_client
 from .extract import DERECHOS_CONFIRMADOS, limpiar
+from .review import excluidas
 
 MAX_CARACTERES = 1200
 MAX_SOLAPE = 200  # la ultima frase se repite en el fragmento siguiente si es corta
@@ -310,6 +311,7 @@ def procesar(conn: psycopg.Connection, client, s, derechos: list[str], force: bo
         try:
             filas = conn.execute("SELECT page_number, text, text_source FROM ingest.pages "
                                  "WHERE document_id = %s ORDER BY page_number", (document_id,)).fetchall()
+            omitir = excluidas(conn, document_id)
             conn.commit()
             # El mismo archivo del que salio el texto.
             bucket, key = ((s.minio_bucket_normalized, f"{sha}/ocr.pdf") if filas[0][2] == "ocr"
@@ -317,8 +319,8 @@ def procesar(conn: psycopg.Connection, client, s, derechos: list[str], force: bo
             with tempfile.TemporaryDirectory() as tmp:
                 local = Path(tmp) / "doc.pdf"
                 client.fget_object(bucket, key, str(local))
-                marcadores = [t for t in leer_marcadores(local) if t.pagina <= len(filas)]
-            lineas = [(n, linea) for n, texto, _ in filas for linea in texto.split("\n") if linea.strip()]
+                marcadores = [t for t in leer_marcadores(local) if t.pagina <= len(filas) and t.pagina not in omitir]
+            lineas = [(n, linea) for n, texto, _ in filas if n not in omitir for linea in texto.split("\n") if linea.strip()]
             secs = secciones(lineas, marcadores, PurePosixPath(ruta).stem)
             frags = fragmentar(lineas, secs)
             if not dry_run:

@@ -58,4 +58,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía falta la revisión de lo marcado.
+Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía falta que una persona decida sobre las páginas marcadas, en `/ui/revision`.
