@@ -1,0 +1,120 @@
+"""Hoja imprimible para que un oftalmologo corrija las alarmas y los casos inventados (MIA-20).
+
+Sale de los mismos archivos que usa el sistema, para que no quede desactualizada. Solo usa la
+biblioteca estandar. Uso, desde la carpeta del proyecto:
+    python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html
+"""
+import json
+import sys
+from html import escape
+from pathlib import Path
+
+CSS = """
+@page { size: A4; margin: 12mm 14mm; }
+body { font: 10.5pt/1.4 "Segoe UI", Arial, sans-serif; color: #111; max-width: 182mm; margin: auto; }
+h1 { font-size: 19pt; margin: 0 0 2mm; } h2 { font-size: 14pt; margin: 0 0 2mm; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 0 0 1.5mm; } p { margin: 0 0 2.5mm; } li { margin-bottom: 1.5mm; }
+.parte { break-before: page; } .aviso { border: 1.5pt solid #111; padding: 2.5mm 3.5mm; }
+table { width: 100%; border-collapse: collapse; } th, td { border: .6pt solid #777; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+thead { display: table-header-group; } tr, .caso, .pregunta { break-inside: avoid; }
+.alarmas td:nth-child(1) { width: 34mm; font-weight: 600; } .alarmas td:nth-child(3) { width: 20mm; } .alarmas td:nth-child(4) { width: 52mm; }
+.caso { border-top: 1.2pt solid #111; padding: 2mm 0 3mm; font-size: 9.3pt; line-height: 1.3; }
+.caso p { margin-bottom: 1mm; } .caso h3 { font-size: 10.5pt; margin-bottom: .5mm; } .caso table { margin: 1mm 0; table-layout: fixed; }
+.caso th, .caso td { padding: .6mm 1.5mm; } .caso th:first-child { width: 32mm; }
+.dx { background: #eee; padding: 1.5mm 2mm; } .linea { border-bottom: .6pt solid #777; height: 7mm; } .caso .linea { height: 6mm; }
+"""
+OJOS = (("agudeza_visual", "Agudeza visual"), ("presion_intraocular_mmHg", "Presión (mmHg)"),
+        ("excavacion_papilar", "Excavación papilar"), ("segmento_anterior", "Segmento anterior"), ("fondo_de_ojo", "Fondo de ojo"))
+TEXTOS = (("sintomas", "Síntomas"), ("evolucion", "Evolución"), ("antecedentes", "Antecedentes"),
+          ("antecedentes_familiares", "Antecedentes familiares"), ("medicacion", "Medicación"), ("alergias", "Alergias"))
+SEXO = {"F": "mujer", "M": "varón", "otro": "otro", "desconocido": "sexo no consta"}
+LINEAS = '<div class="linea"></div>' * 2
+
+
+def seccion(md: str, titulo: str) -> list[str]:
+    if f"\n## {titulo}\n" not in md:
+        raise ValueError(f"falta la seccion '{titulo}'")
+    return md.split(f"\n## {titulo}\n", 1)[1].split("\n## ", 1)[0].strip().splitlines()
+
+
+def reglas(md: str) -> list[tuple[str, str]]:
+    filas = [[c.strip() for c in x.strip().strip("|").split("|")] for x in seccion(md, "Reglas a revisar") if x.startswith("|")]
+    return [(f[0], f[1]) for f in filas[2:]]
+
+
+def preguntas(md: str) -> list[str]:
+    salida: list[str] = []
+    for x in seccion(md, "Preguntas para el especialista"):
+        if x[:1].isdigit():
+            salida.append(x.split(". ", 1)[1])
+        elif x.strip():
+            salida[-1] += " " + x.strip()
+    return salida
+
+
+def _valor(v) -> str:
+    return "no consta" if v is None else escape(f"{v:g}".replace(".", ",") if isinstance(v, (int, float)) else str(v))
+
+
+def caso_html(n: int, c: dict) -> str:
+    e = c["examen"]
+    p = [f'<div class="caso"><h3>Caso {n}. {escape(c["edad_rango"])} años, {SEXO[c["sexo"]]} <small>({escape(c["id"])})</small></h3>',
+         f'<p><b>Motivo de consulta:</b> {escape(c["motivo_consulta"])}</p>']
+    otros = [f"<b>{t}:</b> {escape('; '.join(v) if isinstance(v, list) else v)}" for k, t in TEXTOS if (v := c.get(k))]
+    if otros:
+        p.append(f"<p>{' &ensp; '.join(otros)}</p>")
+    filas = "".join(f"<tr><th>{t}</th><td>{_valor(e[k].get('OD'))}</td><td>{_valor(e[k].get('OI'))}</td></tr>" for k, t in OJOS if e.get(k))
+    if filas:
+        p.append(f"<table><tr><th></th><th>Derecho (OD)</th><th>Izquierdo (OI)</th></tr>{filas}</table>")
+    fin = [f"<b>{t}:</b> {escape(v)}" for t, v in (
+        ("Método de agudeza visual", e.get("metodo_agudeza_visual")), ("Método de presión", e.get("metodo_presion_intraocular")),
+        ("Gonioscopia", e.get("gonioscopia")), ("Estudios", "; ".join(c.get("estudios") or []))) if v]
+    if fin:
+        p.append(f"<p>{' &ensp; '.join(fin)}</p>")
+    dx = [f"<b>Diagnóstico que le asignamos:</b> {escape(c['diagnostico_confirmado'])} ({escape(c['diagnostico_ojo'])})",
+          f"<b>Confirmado por:</b> {escape(c['forma_confirmacion'].removeprefix('Ficticia: '))}"]
+    dx += [f"<b>{t}:</b> {escape(c[k])}" for k, t in (("plan", "Plan"), ("resultado", "Resultado")) if c.get(k)]
+    p.append(f"<p class=\"dx\">{'<br>'.join(dx)}</p>")
+    p.append(f"<p>¿Es creíble?&nbsp; ☐ Sí&nbsp; ☐ No &emsp; ¿El diagnóstico corresponde?&nbsp; ☐ Sí&nbsp; ☐ No &emsp; Correcciones:</p>{LINEAS}</div>")
+    return "\n".join(p)
+
+
+def crear(md: str, casos: list[dict]) -> str:
+    r = reglas(md)
+    filas = "".join(f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>☐ Sí<br>☐ No</td><td></td></tr>" for a, b in r)
+    qs = "".join(f'<div class="pregunta"><p><b>{i}. {escape(q)}</b></p>{LINEAS}<br></div>' for i, q in enumerate(preguntas(md), 1))
+    return f"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Medic IA: revisión de un oftalmólogo</title><style>{CSS}</style></head><body>
+<h1>Medic IA: revisión de un oftalmólogo</h1>
+<p>Medic IA es un programa en desarrollo para ayudar al oftalmólogo: a partir de los datos de una consulta, busca casos
+anteriores parecidos y bibliografía citada. El médico siempre revisa y decide.</p>
+<p class="aviso"><b>Nada de lo que sigue fue revisado por un médico.</b> Las reglas y los {len(casos)} casos los redactó una
+inteligencia artificial. Los casos son inventados. No se usa con pacientes, y no debe usarse esta hoja para atender a nadie.</p>
+<h2>Qué le pedimos</h2>
+<ol><li><b>Parte 1, la más importante:</b> corregir {len(r)} reglas que avisan de una posible urgencia. Están apagadas hasta
+que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inventados son creíbles. Si le falta tiempo, puede dejarla para después.</li></ol>
+<p>Tache y corrija con libertad: nos sirven más los errores que los aciertos. Por favor, no anote datos de pacientes reales.</p>
+<p><b>Por qué hacen falta las reglas:</b> un modelo de inteligencia artificial recibió un caso inventado con dolor en la sien,
+cansancio al masticar, pérdida súbita de visión y papila pálida e hinchada, y no mencionó la arteritis de células gigantes.
+Las reglas no usan inteligencia artificial: buscan palabras en lo que escribió el médico y muestran el dato encontrado.</p>
+<table><tr><th style="width:45mm">Especialidad</th><td></td></tr><tr><th>Fecha de la revisión</th><td></td></tr><tr><th>Nombre (opcional)</th><td></td></tr></table>
+<div class="parte"><h2>Parte 1. Signos de alarma</h2>
+<table class="alarmas"><thead><tr><th>Alarma</th><th>Se activa cuando consta</th><th>¿Correcta?</th><th>Qué cambiaría</th></tr></thead><tbody>{filas}</tbody></table></div>
+<div class="parte"><h2>Preguntas sobre las alarmas</h2>{qs}
+<div class="pregunta"><p><b>Con estas correcciones, ¿aprueba probar las reglas con casos inventados?</b> &emsp; ☐ Sí &emsp; ☐ No, antes falta:</p>{LINEAS}</div>
+<p><br>Esta aprobación no autoriza su uso con pacientes.</p></div>
+<div class="parte"><h2>Parte 2. Casos inventados</h2>{''.join(caso_html(i, c) for i, c in enumerate(casos, 1))}</div>
+</body></html>
+"""
+
+
+def main() -> None:
+    raiz, salida = Path.cwd(), Path(sys.argv[1])
+    casos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((raiz / "data/synthetic/casos").glob("*.json"))]
+    md = (raiz / "docs/specialties/signos-de-alarma.md").read_text(encoding="utf-8")
+    salida.write_text(crear(md, casos), encoding="utf-8")
+    print(f"{salida}: {len(reglas(md))} reglas y {len(casos)} casos")
+
+
+if __name__ == "__main__":
+    main()

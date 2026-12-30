@@ -23,10 +23,13 @@ Busca palabras en el caso, sin IA, y señala el dato encontrado. No diagnostica 
 | Traumatismo | Golpe, esquirla, cuerpo extraño, perforación o hipema | |
 | Infección corneal | Infiltrado, úlcera o absceso corneal, o hipopion; o dolor con lentes de contacto | |
 | Celulitis orbitaria | Fiebre con afectación del párpado, la órbita o los movimientos del ojo | |
-| Reflejo pupilar blanco | Menores de 10 años | |
+| Reflejo pupilar blanco | Reflejo o pupila de color blanco en menores de 10 años | |
 | Causa neurológica | Visión doble con párpado caído o pupila alterada | |
 | Infección tras un procedimiento | Dolor después de una cirugía o inyección reciente | |
 | Pérdida o cambio brusco de visión | Inicio súbito, si no se activó ninguna otra | |
+
+Para llevar esta tabla y los casos impresos:
+`python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html`, y desde el navegador, imprimir.
 
 ## Preguntas para el especialista
 1. ¿Falta alguna urgencia? No están, por ejemplo, la neuritis óptica, la escleritis ni la DMAE neovascular

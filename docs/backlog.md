@@ -47,7 +47,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | ID | Historia | Paso | Se acepta cuando |
 |---|---|---|---|
 | MIA-19 | Evaluación de búsqueda y diagnóstico | 3.1 | Métricas y casos versionados; ningún caso evaluado está en la base |
-| MIA-20 | Revisión por un oftalmólogo | 3.2 | Observaciones documentadas |
+| MIA-20 | **Hoja lista** (`app/tools/review_sheet.py`); falta el especialista. Revisión por un oftalmólogo | 3.2 | Observaciones documentadas |
 | MIA-21 | Decisión sobre casos reales anonimizados | 3.3 | ADR y revisión de privacidad aprobados o rechazados |
 | MIA-22 | Plan de validación clínica y regulatoria | 3.4 | Revisado por especialistas competentes |
 
