@@ -96,7 +96,8 @@ que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inve
 <p>Tache y corrija con libertad: nos sirven más los errores que los aciertos. Por favor, no anote datos de pacientes reales.</p>
 <p><b>Por qué hacen falta las reglas:</b> un modelo de inteligencia artificial recibió un caso inventado con dolor en la sien,
 cansancio al masticar, pérdida súbita de visión y papila pálida e hinchada, y no mencionó la arteritis de células gigantes.
-Las reglas no usan inteligencia artificial: buscan palabras en lo que escribió el médico y muestran el dato encontrado.</p>
+Las reglas no usan inteligencia artificial: buscan palabras en lo que escribió el médico y muestran el dato encontrado.
+También fallan: en una prueba con 22 urgencias inventadas detectaron 15.</p>
 <table><tr><th style="width:45mm">Especialidad</th><td></td></tr><tr><th>Fecha de la revisión</th><td></td></tr><tr><th>Nombre (opcional)</th><td></td></tr></table>
 <div class="parte"><h2>Parte 1. Signos de alarma</h2>
 <table class="alarmas"><thead><tr><th>Alarma</th><th>Se activa cuando consta</th><th>¿Correcta?</th><th>Qué cambiaría</th></tr></thead><tbody>{filas}</tbody></table></div>

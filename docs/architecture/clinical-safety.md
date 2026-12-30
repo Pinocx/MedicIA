@@ -21,7 +21,7 @@
 | La IA atribuye al paciente un dato que no consta | Dato original junto a cada explicación y aviso; no se detecta automáticamente |
 | Cita o caso inventado | Verificación automática antes de mostrar la respuesta |
 | Resultado tranquilizador en una urgencia | Nunca descartar enfermedad ni aconsejar demorar la atención |
-| El modelo omite una urgencia (ya ocurrió con un caso sintético, ADR-0007) | Reglas fijas independientes del modelo; en borrador y apagadas hasta la aprobación de un especialista |
+| El modelo omite una urgencia (ya ocurrió con un caso sintético, ADR-0007) | Reglas fijas independientes del modelo; en borrador y apagadas hasta la aprobación de un especialista. Dejan pasar cerca de una de cada tres urgencias inventadas: no bastan solas |
 
 ## Revisión médica
 El médico puede ver los datos, las imágenes, los casos y las fuentes; aceptar, editar o rechazar; y registrar su decisión.

@@ -16,17 +16,17 @@ Busca palabras en el caso, sin IA, y señala el dato encontrado. No diagnostica 
 
 | Alarma | Se activa cuando consta | ¿Correcta? |
 |---|---|---|
-| Arteritis de células gigantes | 50 años o más; dolor en la sien, al masticar, en la mandíbula o el cuero cabelludo, o polimialgia; y pérdida de visión, visión doble o papila hinchada | |
-| Presión muy alta o cierre angular | Presión de 40 mmHg o más; o ángulo cerrado con dolor, náuseas, vómitos o halos | |
-| Desgarro o desprendimiento de retina | Cortina, telón, sombra que avanza, desgarro o desprendimiento; o destellos junto con moscas volantes | |
-| Lesión química | Contacto con lejía, cáustico, ácido, álcali, limpiador u otro producto | |
-| Traumatismo | Golpe, esquirla, cuerpo extraño, perforación o hipema | |
-| Infección corneal | Infiltrado, úlcera o absceso corneal, o hipopion; o dolor con lentes de contacto | |
-| Celulitis orbitaria | Fiebre con afectación del párpado, la órbita o los movimientos del ojo | |
+| Arteritis de células gigantes | 50 años o más; dolor en la sien, al masticar, al peinarse, en la mandíbula o el cuero cabelludo, o polimialgia; y pérdida de visión, visión doble o papila hinchada | |
+| Presión muy alta o cierre angular | Presión de 40 mmHg o más; o ángulo cerrado o cámara anterior estrecha, con dolor, náuseas, vómitos o halos | |
+| Desgarro o desprendimiento de retina | Cortina, telón, velo, sombra que avanza, desgarro o desprendimiento; o destellos junto con moscas volantes | |
+| Lesión química | Contacto con lejía, cloro, cal, cemento, cáustico, ácido, álcali, limpiador u otro producto | |
+| Traumatismo | Golpe en el ojo, objeto clavado, esquirla, cuerpo extraño, pupila en gota, perforación o hipema | |
+| Infección corneal | Infiltrado, úlcera, absceso o mancha blanca corneal, o hipopion; o dolor con lentes de contacto | |
+| Celulitis orbitaria | Fiebre con hinchazón, ojo que sobresale o afectación del párpado o de los movimientos del ojo | |
 | Reflejo pupilar blanco | Reflejo o pupila de color blanco en menores de 10 años | |
 | Causa neurológica | Visión doble con párpado caído o pupila alterada | |
-| Infección tras un procedimiento | Dolor después de una cirugía o inyección reciente | |
-| Pérdida o cambio brusco de visión | Inicio súbito, si no se activó ninguna otra | |
+| Infección tras un procedimiento | Dolor o peor visión después de una cirugía o inyección de hace días o semanas | |
+| Pérdida o cambio brusco de visión | Inicio súbito, o dejar de ver en las últimas horas o días, si no se activó ninguna otra | |
 
 Para llevar esta tabla y los casos impresos:
 `python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html`, y desde el navegador, imprimir.
@@ -37,8 +37,28 @@ Para llevar esta tabla y los casos impresos:
 2. ¿Los límites son adecuados (40 mmHg, 50 años, 10 años)?
 3. ¿Qué debe leer el médico en cada caso, y con qué plazo?
 4. ¿Qué alarmas serían tan frecuentes que se dejarían de mirar?
+5. Buscar palabras deja pasar cerca de una de cada tres urgencias. ¿Le resultaría práctico marcar una lista corta
+   de sí o no al empezar la consulta?
 
 ## Límites conocidos
 - Solo entiende español, y unas pocas formas de decir cada cosa. Las negaciones se tratan de forma simple.
-- En los 18 casos y 32 consultas sintéticos señala lo esperado, pero las reglas se escribieron
-  **con esos casos a la vista**: no mide su sensibilidad.
+- Lo que se describe como ocurrido hace años no activa las alarmas de retina, traumatismo ni causa neurológica.
+
+## Medición con consultas nuevas (2026-12-30)
+Se escribieron 68 consultas inventadas y se registraron en Git antes de medir (`data/eval/consultas-alarmas.json`):
+un grupo para corregir las reglas y otro reservado para comprobarlas una sola vez. Cada uno tiene 22
+urgencias y 12 consultas sin urgencia. Se cuenta la alarma esperada.
+
+| Reglas | Ajuste: detectadas | Reserva: detectadas | Reserva: falsas alarmas |
+|---|---|---|---|
+| `borrador-1` | 4 de 22 | 8 de 22 | 1 de 12 |
+| `borrador-2`, corregidas con el grupo de ajuste | 22 de 22 | **15 de 22** | 1 de 12 |
+
+**El dato que vale es 15 de 22: se escapa cerca de una de cada tres urgencias.** El 22 de 22 solo indica que
+se corrigieron los fallos ya vistos.
+- Ni siquiera el grupo reservado es independiente: las reglas y las consultas tienen el mismo autor, así que
+  con la forma de escribir de un médico el resultado puede ser peor.
+- Seguir agregando palabras no resuelve el problema: siempre habrá otra manera de decirlo.
+- **Aun aprobadas, estas reglas no bastan solas.** La alternativa recomendada es que el médico responda una
+  lista corta de sí o no, que no depende de interpretar texto, y usar las reglas como apoyo.
+- El grupo reservado ya se usó: no sirve para comprobar otra versión.
