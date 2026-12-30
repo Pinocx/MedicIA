@@ -201,21 +201,25 @@ def historial(conn: psycopg.Connection, limite: int) -> list[EnHistorial]:
 
 def abrir_guardada(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaGuardada:
     fila = conn.execute("""
-        SELECT r.output, r.model, r.created_at, c.numbered_data
+        SELECT r.output, r.model, r.created_at, c.numbered_data, c.citations
         FROM ai.runs r JOIN clinical.consultations c ON c.run_id = r.id
         WHERE r.id = %s AND r.task = %s AND r.status = 'completed'""", (run_id, TAREA)).fetchone()
     if fila is None:
         raise PropuestaNoEncontrada("no hay una propuesta con ese identificador, o su caso no se guardo")
-    salida, modelo, fecha, datos = fila
+    salida, modelo, fecha, datos, guardadas = fila
     fuentes = dict(conn.execute("SELECT label, reference FROM ai.run_sources WHERE run_id = %s AND label IS NOT NULL",
                                 (run_id,)).fetchall())
     casos = {k: v for k, v in fuentes.items() if k.startswith("C") and k != "CASO_ACTUAL"}
-    citas = {k: uuid.UUID(v) for k, v in fuentes.items() if k.startswith("F")}
-    vigentes = abrir(conn, list(citas.values()))
+    if guardadas is None:  # hasta la version 3 las elegia el modelo, por su etiqueta
+        citas = [[uuid.UUID(fuentes[x]) for x in h["citas"]] for h in salida["hipotesis"]]
+    else:
+        citas = [[uuid.UUID(x) for x in suyas] for suyas in guardadas]
+    todas = {i for suyas in citas for i in suyas}
+    vigentes = abrir(conn, list(todas))
     avisos = [*AVISOS, *([AVISO_IMAGENES] if imagenes_de(conn, run_id) else [])]
     if any(isinstance(x, dict) for h in salida["hipotesis"] for x in h["a_favor"]):
         avisos.append(AVISO_EXPLICACIONES)
-    if any(citas[x] not in vigentes for h in salida["hipotesis"] for x in h["citas"]):
+    if todas - vigentes.keys():
         avisos.append("Esta propuesta señalaba citas que ya no están disponibles.")
     diagnosticos = conn.execute("SELECT external_id, confirmed_diagnosis FROM clinical.cases WHERE external_id = ANY(%s)",
                                 (list(casos.values()),)).fetchall()

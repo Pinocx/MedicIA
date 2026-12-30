@@ -66,6 +66,16 @@ tercio de sus argumentos tenía errores. Desde la versión 3 **solo señala dato
 explicarlos, y nombra signos esperables que no constan. Un dato señalado en las dos listas se muestra solo en contra.
 Las propuestas anteriores conservan sus explicaciones y su aviso.
 
+### Versión 4: la bibliografía la busca el sistema (2026-12-30)
+Antes se buscaba con los síntomas, se enviaban 4 fragmentos y el modelo elegía cuáles citar. Con los síntomas, la fuente
+correcta apareció entre las 8 primeras en 12 de los 14 casos inventados con diagnóstico esperado, a veces en el puesto 7.
+Con el **nombre del diagnóstico** apareció entre las 2 primeras en los 14. Por eso ahora el sistema busca 2 fuentes por
+cada diagnóstico propuesto, después de la respuesta, y el modelo no recibe bibliografía.
+- A favor: citas pertinentes, menos texto para un modelo lento, y ningún fragmento real sale hacia un modelo.
+- En contra: el modelo ya no puede apoyarse en los libros para razonar, y una fuente pertinente no prueba el diagnóstico.
+- Esa prueba usó los nombres correctos: si el modelo propone algo equivocado, la cita también tratará de eso.
+- Decisión automática, según la regla de los 2 minutos: el responsable no estaba disponible.
+
 `qwen3.8:27b` pesa 17 GB y, con los programas habituales abiertos, quedaban 12 GB libres: no se probó.
 Ningún modelo evaluado en este equipo sirve todavía para proponer diagnósticos.
 

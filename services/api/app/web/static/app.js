@@ -345,9 +345,9 @@ function pintarHipotesis(h, numero, r) {
     const nombre = (id) => r.casos_consultados.find((c) => c.caso_id === id)?.diagnostico_confirmado ?? "";
     a.append(crear("h4", "Casos que señala"), crear("p", h.casos_similares.map((id) => `${id}: ${nombre(id)}`).join("; ")));
   }
-  a.append(crear("h4", "Bibliografía que señala"));
+  a.append(crear("h4", "Bibliografía sobre este diagnóstico"));
   const fuentes = r.bibliografia.filter((f) => h.citas.includes(f.chunk_id));
-  if (!fuentes.length) a.append(crear("p", "Ninguna: esta hipótesis no tiene respaldo bibliográfico."));
+  if (!fuentes.length) a.append(crear("p", "No se encontró."));
   for (const f of fuentes) a.append(crear("p", f.documento), botonesDePagina(f));
   return a;
 }

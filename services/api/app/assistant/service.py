@@ -19,16 +19,16 @@ from ..embeddings import comprobar_modelo, embed_fragmentos
 from ..gateway.policy import TipoDato
 from ..gateway.providers import Proveedor
 from ..gateway.service import Parte, Tarea, ejecutar
-from ..search.bibliography import Resultado, abrir, buscar
+from ..search.bibliography import Resultado, buscar
 from .schema import NO_CONSTA, crear_formato
 
 MAX_CASOS = 3
-MAX_FRAGMENTOS = 4
-VERSION_PROMPT = "3"
+CITAS_POR_DIAGNOSTICO = 2
+VERSION_PROMPT = "4"
 INSTRUCCIONES = """Asistes a un oftalmólogo. Propones diagnósticos diferenciales preliminares; él decide.
 
-Recibes: el caso actual, con cada dato numerado (D1, D2...); casos anteriores parecidos (C1, C2...) con su \
-diagnóstico confirmado; y fragmentos de bibliografía (F1, F2...). Los fragmentos pueden estar en inglés.
+Recibes: el caso actual, con cada dato numerado (D1, D2...), y casos anteriores parecidos (C1, C2...) con su \
+diagnóstico confirmado.
 
 Reglas:
 - Responde en español, solo con el JSON pedido.
@@ -43,7 +43,7 @@ Un dato no puede estar en las dos listas.
 - "esperable_que_no_consta": uno o dos signos típicos de ese diagnóstico que nadie describió en el caso.
 - Elige el nombre más preciso que permitan los datos.
 - No inventes datos. Lo que no figura en el caso no se conoce: no significa que sea normal ni que esté ausente.
-- "casos_similares" y "citas": solo los que de verdad se relacionan con ese diagnóstico; si ninguno, lista vacía.
+- "casos_similares": solo los que de verdad se relacionan con ese diagnóstico; si ninguno, lista vacía.
 - Un caso anterior parecido no demuestra que el paciente tenga lo mismo.
 - "datos_faltantes": exámenes o preguntas que ayudarían a distinguir entre los diagnósticos.
 - No des porcentajes ni probabilidades, ni recomiendes tratamientos.
@@ -55,7 +55,8 @@ Un dato no puede estar en las dos listas.
 AVISOS = (
     "Propuesta preliminar generada por IA, sin validación clínica. No es un diagnóstico.",
     "No descarta ninguna enfermedad ni una urgencia.",
-    "El orden no expresa probabilidad. Comprueba que cada cita respalde lo que se afirma.",
+    "El orden no expresa probabilidad.",
+    "La bibliografía trata de cada enfermedad propuesta: no prueba que el paciente la tenga.",
     "La IA señala datos del caso a favor y en contra, y puede equivocarse: comprueba cada uno.",
 )
 AVISO_EXPLICACIONES = ("Las explicaciones las redactó el modelo y pueden atribuir al paciente algo que no consta: "
@@ -144,9 +145,23 @@ def _describir(c: CasoSimilar) -> str:
                       linea("Otros datos de ese caso", x.texto_libre)])
 
 
-def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, str], citas: dict[str, uuid.UUID],
+def buscar_citas(conn: psycopg.Connection, url: str, diagnosticos: list[str]
+                 ) -> tuple[list[list[uuid.UUID]], list[Resultado], str | None]:
+    """Por el nombre de cada diagnostico: por los sintomas, la fuente correcta aparecia tarde o no aparecia."""
+    citas, fragmentos, aviso = [], {}, None
+    for nombre in diagnosticos:
+        # Se piden mas porque los ultimos lugares se reservan a reportes de casos sueltos.
+        encontrados, a = buscar(conn, url, nombre, 5)
+        elegidos = encontrados[:CITAS_POR_DIAGNOSTICO]
+        citas.append([f.chunk_id for f in elegidos])
+        fragmentos |= {f.chunk_id: f for f in elegidos}
+        aviso = aviso or a
+    return citas, list(fragmentos.values()), aviso
+
+
+def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, str], citas: list[list[uuid.UUID]],
                     vigentes: Collection[uuid.UUID]) -> list[Hipotesis]:
-    """Cambia las etiquetas que uso el modelo (D1, C1, F1) por lo que senalan. Omite las citas no vigentes."""
+    """Cambia las etiquetas que uso el modelo (D1, C1) por lo que senalan. 'citas': las de cada hipotesis."""
     def evidencia(lista: list) -> list[Evidencia]:
         return [Evidencia(datos[x], None) if isinstance(x, str)  # versiones 1 y 2: con explicacion
                 else Evidencia(None if x["dato"] == NO_CONSTA else datos[x["dato"]], x["explicacion"]) for x in lista]
@@ -162,8 +177,8 @@ def crear_hipotesis(salida: list[dict], datos: dict[str, str], casos: dict[str, 
 
     return [Hipotesis(h["diagnostico"], h["ojo"], a_favor(h), en_contra(h),
                       [casos[x] for x in dict.fromkeys(h["casos_similares"])],
-                      [i for x in dict.fromkeys(h["citas"]) if (i := citas[x]) in vigentes])
-            for h in salida]
+                      [i for i in dict.fromkeys(suyas) if i in vigentes])
+            for h, suyas in zip(salida, citas, strict=True)]
 
 
 def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: DatosClinicos,
@@ -178,25 +193,26 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
     digest = comprobar_modelo(url)
     texto = texto_clinico(datos)
     similares = buscar_similares(conn, datos, embed_fragmentos(url, [texto])[0], digest, MAX_CASOS, excluir)
-    fragmentos, aviso = buscar(conn, url, texto, MAX_FRAGMENTOS)
 
     d = datos_numerados(datos)
     casos = {f"C{i}": c for i, c in enumerate(similares.casos, 1)}
-    citas = {f"F{i}": f for i, f in enumerate(fragmentos, 1)}
     huella = hashlib.sha256(datos.model_dump_json().encode()).hexdigest()
     partes = [
         Parte(TipoDato.CASO_SINTETICO, f"consulta:{huella}", "\n".join(f"{k}. {v}" for k, v in d.items()),
               "CASO_ACTUAL"),
-        *(Parte(TipoDato.CASO_SINTETICO, c.caso_id, _describir(c), k) for k, c in casos.items()),
-        # Se declara siempre como real: es la opcion mas restrictiva.
-        *(Parte(TipoDato.BIBLIOGRAFIA_REAL, str(f.chunk_id), f.texto, k) for k, f in citas.items())]
+        *(Parte(TipoDato.CASO_SINTETICO, c.caso_id, _describir(c), k) for k, c in casos.items())]
     tarea = Tarea("diagnosticos_diferenciales", VERSION_PROMPT, INSTRUCCIONES,
-                  crear_formato(list(d), list(casos), list(citas)))
+                  crear_formato(list(d), list(casos)))
     r = ejecutar(conn, proveedor, tarea, partes, bibliography_processing)
+    c = r.contenido
+    salida = c.model_dump()["hipotesis"]
+    citas, fragmentos, aviso = buscar_citas(conn, url, [h["diagnostico"] for h in salida])
     # Solo llegan casos sinteticos (ADR-0002) y el gateway ya descarto los que tienen datos personales.
     consulta = conn.execute(
-        "INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) VALUES (%s, true, %s, %s) "
-        "RETURNING id", (r.run_id, Jsonb(datos.model_dump(mode="json")), Jsonb(d))).fetchone()[0]
+        "INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data, citations) "
+        "VALUES (%s, true, %s, %s, %s) RETURNING id",
+        (r.run_id, Jsonb(datos.model_dump(mode="json")), Jsonb(d), Jsonb([[str(i) for i in x] for x in citas]))
+    ).fetchone()[0]
     for i in imagenes:
         conn.execute("INSERT INTO clinical.consultation_images (consultation_id, modality, eye, object_key, sha256, "
                      "media_type, size_bytes) VALUES (%s, %s, %s, %s, %s, %s, %s)",
@@ -208,17 +224,11 @@ def proponer(conn: psycopg.Connection, url: str, proveedor: Proveedor, datos: Da
         avisos.append("No hay casos anteriores suficientemente similares.")
     if similares.sin_vector:
         avisos.append(f"{similares.sin_vector} casos no se compararon porque falta su vector.")
-    if not citas:
+    if salida and not fragmentos:
         avisos.append("No se encontró bibliografía relacionada.")
-    # El modelo tarda minutos: mientras tanto un documento pudo marcarse o volver a dividirse.
-    vigentes = abrir(conn, [f.chunk_id for f in fragmentos])
-    if len(vigentes) < len(fragmentos):
-        avisos.append("Se retiraron citas que dejaron de estar disponibles durante la consulta.")
 
-    c = r.contenido
     return Propuesta(
         c.estado, c.motivo_abstencion,
-        crear_hipotesis(c.model_dump()["hipotesis"], d, {k: x.caso_id for k, x in casos.items()},
-                        {k: f.chunk_id for k, f in citas.items()}, vigentes),
-        c.datos_faltantes, c.limitaciones, similares.casos, [f for f in fragmentos if f.chunk_id in vigentes],
+        crear_hipotesis(salida, d, {k: x.caso_id for k, x in casos.items()}, citas, {f.chunk_id for f in fragmentos}),
+        c.datos_faltantes, c.limitaciones, similares.casos, fragmentos,
         avisos, Trazabilidad(r.run_id, r.proveedor, r.modelo, r.version_modelo, r.version_prompt, r.fecha))

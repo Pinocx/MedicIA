@@ -21,7 +21,7 @@ from app.cases.similar import crear_vectores  # noqa: E402
 from app.db import conexion  # noqa: E402
 from app.embeddings import DIMENSION, a_pgvector  # noqa: E402
 from app.gateway.providers import ErrorProveedor  # noqa: E402
-from app.gateway.service import EnvioBloqueado, RespuestaNoValida  # noqa: E402
+from app.gateway.service import RespuestaNoValida  # noqa: E402
 from app.ingest.chunk import Fragmento, Seccion, guardar  # noqa: E402
 from app.ingest.extract import guardar_paginas  # noqa: E402
 from app.main import app  # noqa: E402
@@ -39,12 +39,12 @@ DATOS = DatosClinicos(
 def hipotesis(nombre="Cierre angular agudo", **cambios):
     return {"diagnostico": nombre, "ojo": "OD", "a_favor": ["D5"], "en_contra": ["D6"],
             "esperable_que_no_consta": ["Pupila en midriasis media"],
-            "casos_similares": ["C1"], "citas": ["F1"]} | cambios
+            "casos_similares": ["C1"]} | cambios
 
 
 def respuesta(*lista, **cambios):
     return {"estado": "borrador", "motivo_abstencion": None,
-            "hipotesis": list(lista) or [hipotesis(), hipotesis("Uveítis anterior", casos_similares=[], citas=[])],
+            "hipotesis": list(lista) or [hipotesis(), hipotesis("Uveítis anterior", casos_similares=[])],
             "datos_faltantes": ["Aspecto de la pupila"], "limitaciones": ["Pocos datos"]} | cambios
 
 
@@ -133,12 +133,11 @@ def test_contexto_y_traza(db):
     m = Falso()
     p = pedir(db, m)
     _, partes, _ = m.recibido[0]
-    assert [x["referencia"] for x in partes] == ["CASO_ACTUAL", *(f"C{i + 1}" for i in range(len(p.casos_consultados))),
-                                                 "F1"]
+    assert [x["referencia"] for x in partes] == ["CASO_ACTUAL", *(f"C{i + 1}" for i in range(len(p.casos_consultados)))]
     assert p.casos_consultados[0].diagnostico_confirmado in partes[1]["contenido"]
     guardado = dict(db.execute("SELECT label, reference FROM ai.run_sources WHERE run_id = %s",
                                (p.trazabilidad.run_id,)).fetchall())
-    assert guardado["C1"] == p.casos_consultados[0].caso_id and guardado["F1"] == str(p.bibliografia[0].chunk_id)
+    assert guardado["C1"] == p.casos_consultados[0].caso_id and not any(k.startswith("F") for k in guardado)
     assert guardado["CASO_ACTUAL"].startswith("consulta:")
 
 
@@ -156,13 +155,13 @@ def test_propuesta_con_evidencia_y_citas_reales(db):
     assert [(e.dato, e.explicacion) for e in h.en_contra] == [
         ("Presión intraocular OI: 17.0 mmHg", None), (None, "Pupila en midriasis media")]
     assert h.casos_similares == [p.casos_consultados[0].caso_id] and h.citas == [p.bibliografia[0].chunk_id]
-    assert (otra.casos_similares, otra.citas) == ([], [])
+    assert otra.casos_similares == [] and otra.citas == h.citas  # el unico fragmento de la base
     assert any("No es un diagnóstico" in a for a in p.avisos) and any("urgencia" in a for a in p.avisos)
     assert p.trazabilidad.modelo == "m" and p.trazabilidad.version_prompt == service.VERSION_PROMPT
 
 
 @pytest.mark.parametrize("mala", [
-    respuesta(hipotesis(citas=["F9"]), hipotesis("Otra")),
+    respuesta(hipotesis(citas=["F1"]), hipotesis("Otra")),  # el modelo no elige bibliografia
     respuesta(hipotesis(casos_similares=["C99"]), hipotesis("Otra")),
     respuesta(hipotesis(a_favor=["D99"]), hipotesis("Otra")),
     respuesta(hipotesis(a_favor=["NO_CONSTA"]), hipotesis("Otra")),
@@ -184,9 +183,9 @@ def test_se_descarta_una_respuesta_que_incumple_las_reglas(db, mala):
 
 
 def test_un_porcentaje_clinico_no_es_una_probabilidad():
-    f = crear_formato(["D1"], [], [])
+    f = crear_formato(["D1"], [])
     ok = hipotesis(a_favor=["D1"], en_contra=[], esperable_que_no_consta=["Hipopión en el 30 % de la cámara"],
-                   casos_similares=[], citas=[])
+                   casos_similares=[])
     assert f.model_validate(respuesta(ok, ok | {"diagnostico": "Otra"}))
     with pytest.raises(ValidationError):
         f.model_validate(respuesta(ok, ok | {"diagnostico": "Glaucoma, confianza 90%"}))
@@ -208,28 +207,41 @@ def test_sin_examen_se_abstiene_sin_preguntar_al_modelo(db):
     assert p.estado == "abstencion" and p.datos_faltantes and p.trazabilidad is None and m.recibido == []
 
 
-def test_sin_casos_ni_bibliografia_lo_dice_y_no_admite_citas(vacia):
-    sin = [hipotesis(casos_similares=[], citas=[]), hipotesis("Otra", casos_similares=[], citas=[])]
+def test_la_bibliografia_se_busca_por_cada_diagnostico(db, monkeypatch):
+    pedidos = []
+
+    def buscar(conn, url, pregunta, limite):
+        pedidos.append(pregunta)
+        return bibliography.buscar(conn, url, pregunta, limite)
+
+    monkeypatch.setattr(service, "buscar", buscar)
+    p = pedir(db, Falso())
+    assert pedidos == [h.diagnostico for h in p.hipotesis]
+    assert len(p.bibliografia) == 1  # la misma fuente en dos hipotesis se muestra una vez
+    guardadas = db.execute("SELECT citations FROM clinical.consultations").fetchone()[0]
+    assert guardadas == [[str(c) for c in h.citas] for h in p.hipotesis]
+
+
+def test_sin_casos_ni_bibliografia_lo_dice(vacia):
+    sin = [hipotesis(casos_similares=[]), hipotesis("Otra", casos_similares=[])]
     p = pedir(vacia, Falso(respuesta(*sin)))
     assert {"No hay casos anteriores suficientemente similares.", "No se encontró bibliografía relacionada."} <= set(p.avisos)
     with pytest.raises(RespuestaNoValida):
         pedir(vacia, Falso())
 
 
-def test_retira_una_cita_marcada_mientras_respondia_el_modelo(db):
+def test_no_cita_un_documento_marcado_mientras_respondia_el_modelo(db):
     def marcar():
         db.execute("UPDATE ingest.documents SET stage = 'original', pii_status = 'flagged'")
 
     p = pedir(db, Falso(al_generar=marcar))
-    assert p.bibliografia == [] and p.hipotesis[0].citas == [] and any("retiraron citas" in a for a in p.avisos)
+    assert p.bibliografia == [] and p.hipotesis[0].citas == [] and any("No se encontró bibliografía" in a for a in p.avisos)
 
 
-def test_la_bibliografia_real_no_sale_del_equipo(db):
+def test_el_modelo_no_recibe_bibliografia(db):
     m = Falso()
-    m.es_local = False
-    with pytest.raises(EnvioBloqueado):
-        pedir(db, m)
-    assert m.recibido == []
+    pedir(db, m)
+    assert "Acute angle closure" not in json.dumps(m.recibido[0][:2])
 
 
 # --- API ---
@@ -263,7 +275,7 @@ def test_api_rechaza_casos_no_admitidos(cliente, cambio):
 
 
 @pytest.mark.parametrize("contesta, codigo", [
-    (ErrorProveedor("Ollama no responde"), 503), (respuesta(hipotesis(citas=["F9"]), hipotesis("Otra")), 502)])
+    (ErrorProveedor("Ollama no responde"), 503), (respuesta(hipotesis(a_favor=["D99"]), hipotesis("Otra")), 502)])
 def test_api_errores(cliente, contesta, codigo):
     assert cliente(Falso(contesta)).status_code == codigo
 

@@ -19,7 +19,7 @@
 | `clinical.consultations` | Caso en estudio que originó una propuesta de la IA, y sus datos numerados como los vio el modelo. No se modifica | Existe, solo para casos sintéticos |
 | `clinical.consultation_images` | Imagen de cada ojo que acompañaba al caso en estudio: ojo, SHA-256 y referencia en MinIO. La IA no la recibe. No se modifica | Existe, solo para dibujos sintéticos |
 | `ai.runs` | Tarea, proveedor, modelo, versión, tipos de dato, estado, motivo de bloqueo y salida | Existe |
-| `ai.run_sources` | Casos y fragmentos enviados en cada uso, con la etiqueta que vio el modelo | Existe |
+| `ai.run_sources` | Lo enviado en cada uso, con la etiqueta que vio el modelo. Los fragmentos, solo hasta la versión 3 de las instrucciones; después están en `clinical.consultations.citations` | Existe |
 | `ai.vision_runs` | Imagen, modalidad, ojo, tarea, modelo, checkpoint, estado, tipo de salida, vector y nivel de validación | Existe, solo para imágenes sintéticas |
 | `ai.reviews` | Decisión por hipótesis, correcciones, diagnóstico final, comentario, y rol y número de quien revisa. No se modifica: una corrección es otra fila | Existe |
 

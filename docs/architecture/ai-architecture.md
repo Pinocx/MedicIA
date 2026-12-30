@@ -70,17 +70,19 @@ Salida estructurada:
 }
 ```
 
-Existe en `app/assistant/`, solo con texto. Los datos del caso, los casos similares y los fragmentos se envían con etiquetas (D1, C1, F1), que son las únicas que admite el formato.
+Existe en `app/assistant/`, solo con texto. Los datos del caso y los casos similares se envían con etiquetas (D1, C1), que son las únicas que admite el formato.
+
+La bibliografía no se envía al modelo. Cuando responde, el sistema busca fuentes por el nombre de cada diagnóstico y las guarda con el caso (`clinical.consultations.citations`). Tratan de la enfermedad: no prueban que el paciente la tenga.
 
 Se rechaza la salida completa si:
-- menciona un dato, un caso o una cita que no se envió, también dentro de una frase;
-- la explicación de un dato cita otro distinto;
-- propone una sola hipótesis, o alguna sin hallazgos a favor o en contra;
+- menciona un dato o un caso que no se envió, también dentro de una frase;
+- explica un dato con texto propio, en vez de solo señalarlo;
+- propone una sola hipótesis, o alguna sin hallazgos a favor o sin un signo esperable que no conste;
 - da una probabilidad.
 
 Sin ningún hallazgo del examen, se abstiene sin preguntar al modelo.
 
-**Límite:** estas reglas no comprueban que la explicación sea cierta. El modelo puede atribuir al paciente algo que leyó en la bibliografía.
+**Límite:** estas reglas no comprueban que un dato señalado apoye de verdad ese diagnóstico.
 
 ## Gateway y política de datos
 
@@ -90,7 +92,7 @@ Sin ningún hallazgo del examen, se abstiene sin preguntar al modelo.
 | Bibliografía real | Permitido | Bloqueado mientras `BIBLIOGRAPHY_PROCESSING=local` |
 | Caso o imagen reales | Bloqueado (ADR-0002) | Bloqueado (ADR-0002) |
 
-Con un proveedor externo, el contexto no puede incluir fragmentos de bibliografía real. Para usarlos en la respuesta se necesita un modelo local o un ADR que cambie la regla.
+Con un proveedor externo, el contexto no puede incluir fragmentos de bibliografía real. Los diagnósticos diferenciales ya no los envían a ningún modelo.
 
 Lo que no figura en la tabla se bloquea. Cada envío se registra antes de hacerse, en `ai.runs` y `ai.run_sources`; de lo bloqueado se guardan el motivo y los tipos de dato, no el contenido.
 

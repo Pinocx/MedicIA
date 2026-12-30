@@ -1,7 +1,7 @@
 """Formato que se exige al modelo (MIA-16).
 
-Solo puede senalar datos, casos y fragmentos que se le enviaron: las etiquetas validas
-forman parte del esquema, asi que una cita inventada invalida la respuesta entera.
+Solo puede senalar datos y casos que se le enviaron: las etiquetas validas forman parte del
+esquema, asi que una inventada invalida la respuesta entera. No elige bibliografia: la busca el sistema.
 Desde la version 3 no redacta por que un dato apoya un diagnostico: ahi atribuia hallazgos que no constan.
 """
 import re
@@ -54,9 +54,9 @@ def _lista_de(etiquetas: list[str], maximo: int):
     return Annotated[list[Literal[tuple(etiquetas)]], Field(max_length=maximo)]
 
 
-def crear_formato(datos: list[str], casos: list[str], fragmentos: list[str]) -> type[RespuestaBase]:
+def crear_formato(datos: list[str], casos: list[str]) -> type[RespuestaBase]:
     def texto(maximo: int):
-        return _texto(maximo, [*datos, *casos, *fragmentos])
+        return _texto(maximo, [*datos, *casos])
 
     hipotesis = create_model(
         "Hipotesis", __base__=_Estricto,
@@ -66,8 +66,7 @@ def crear_formato(datos: list[str], casos: list[str], fragmentos: list[str]) -> 
         en_contra=(_lista_de(datos, 4), ...),
         # Obligatorio: nunca una hipotesis sin nada que la ponga en duda.
         esperable_que_no_consta=(Annotated[list[texto(120)], Field(min_length=1, max_length=2)], ...),
-        casos_similares=(_lista_de(casos, 3), ...),
-        citas=(_lista_de(fragmentos, 3), ...))
+        casos_similares=(_lista_de(casos, 3), ...))
     return create_model(
         "Respuesta", __base__=RespuestaBase,
         motivo_abstencion=(texto(300) | None, ...),

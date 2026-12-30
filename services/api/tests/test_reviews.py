@@ -200,13 +200,17 @@ def test_los_argumentos_no_dependen_de_la_numeracion_actual(con_contexto, monkey
 
 
 def test_una_propuesta_de_una_version_anterior_conserva_sus_explicaciones(con_contexto):
-    vieja = {"diagnostico": "Uveítis", "ojo": "OD", "casos_similares": [], "citas": [],
+    vieja = {"diagnostico": "Uveítis", "ojo": "OD", "casos_similares": [], "citas": ["F1"],
              "a_favor": [{"dato": "D1", "explicacion": "Texto del modelo."}],
              "en_contra": [{"dato": "NO_CONSTA", "explicacion": "No se describen células."}]}
     run = crear(con_contexto, respuesta() | {"hipotesis": [vieja]})
     con_contexto.execute("INSERT INTO clinical.consultations (run_id, is_synthetic, data, numbered_data) VALUES (%s, true, %s, %s)",
                          (run, Jsonb(DATOS.model_dump(mode="json")), Jsonb({"D1": "Edad: 50-59 años"})))
+    fuente = con_contexto.execute("SELECT id FROM ingest.chunks").fetchone()[0]
+    con_contexto.execute("INSERT INTO ai.run_sources (run_id, kind, reference, label) VALUES (%s, 'bibliografia_real', %s, 'F1')",
+                         (run, str(fuente)))
     p = abrir_guardada(con_contexto, run)
+    assert p.hipotesis[0].citas == [fuente]  # entonces las elegia el modelo
     e, c = p.hipotesis[0].a_favor[0], p.hipotesis[0].en_contra[0]
     assert (e.dato, e.explicacion, c.dato, c.explicacion) == (
         "Edad: 50-59 años", "Texto del modelo.", None, "No se describen células.")
