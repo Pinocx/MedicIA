@@ -48,4 +48,13 @@ def test_dice_sus_limites():
     for texto in ("No usar con pacientes", "Parecido no es probabilidad", "ningún modelo evaluado es confiable"):
         assert texto in HTML
     assert "no se revisó en busca de urgencias" in JS and "no descarta una urgencia" in JS
-    assert "/assistant/differentials" not in JS
+
+
+def test_los_diagnosticos_por_ia_estan_apagados_por_defecto():
+    assert cliente.get("/assistant/differentials/status").json() == {"en_pantalla": False}
+    assert re.search(r'<div id="ia-panel" hidden>', HTML) and "ningún modelo evaluado es confiable" in JS
+    assert re.search(r"if \(.*!\(await r\.json\(\)\)\.en_pantalla\) return;", JS)
+
+
+def test_la_revision_no_trae_ninguna_decision_elegida():
+    assert "let elegida = null" in JS and "Falta tu decisión" in JS

@@ -103,6 +103,12 @@ def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
         raise HTTPException(503, "El modelo local no está disponible; comprueba Ollama") from None
 
 
+@router.get("/differentials/status")
+def differentials_status() -> dict[str, bool]:
+    """Si la pantalla puede ofrecerlos. Están en borrador: ningún modelo evaluado es confiable."""
+    return {"en_pantalla": get_settings().differentials_draft}
+
+
 @router.post("/differentials/{run_id}/reviews", status_code=201)
 def review(run_id: uuid.UUID, revision: Revision, conn: Conexion) -> PropuestaRevisada:
     """Guarda la decisión del médico sobre cada hipótesis, sin cambiar la propuesta. Para corregirse, se envía otra."""

@@ -13,7 +13,7 @@ simple compatible con FastAPI.
 2. Sin dependencias nuevas y sin recursos de internet; una política de contenido (CSP) lo impone.
 3. Todo texto se inserta como texto, nunca como HTML.
 4. El caso no se guarda: ni en el navegador ni en la base.
-5. **No ofrece los diagnósticos diferenciales** mientras ningún modelo sea apto (ADR-0007). Lo dice en
+5. **No ofrece por defecto los diagnósticos diferenciales** (cambio del 2026-12-30, abajo) mientras ningún modelo sea apto (ADR-0007). Lo dice en
    pantalla, igual que el estado de los signos de alarma.
 6. Si cambian los datos, los resultados anteriores se retiran: nunca se ven junto a otro caso.
 
@@ -30,6 +30,15 @@ simple compatible con FastAPI.
 - No hay usuarios ni contraseñas: solo escucha en este equipo (`127.0.0.1`). Abrirla a la red exige
   autenticación y otro ADR.
 - Conviene revisar la decisión cuando se agreguen imágenes o la revisión médica (MIA-14 y MIA-18).
+
+## Diagnósticos por IA y revisión del médico (2026-12-30)
+`DIFFERENTIALS_DRAFT=true` los muestra **solo para pruebas con casos inventados**. Por defecto están apagados y la
+pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
+- Primero se muestra lo que va en contra. Cada explicación se presenta como dicha por la IA, junto al dato real.
+- Ninguna decisión viene elegida: hay que aceptar, corregir o rechazar cada hipótesis antes de guardar.
+- Si cambia un dato del caso, la propuesta desaparece, también si estaba en camino.
+- Una revisión guardada no se borra; para corregirla se guarda otra (`ai.reviews`).
+- El caso sigue sin guardarse, y no queda registrado quién revisó.
 
 ## Página original de cada cita (2026-12-30)
 Cada fragmento tiene un botón que muestra la página citada, dibujada desde el PDF guardado en MinIO local.

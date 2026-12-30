@@ -7,6 +7,7 @@ const NUMERICOS = ["presion_intraocular_mmHg", "excavacion_papilar"];
 const LISTAS = ["sintomas", "antecedentes", "medicacion", "estudios"];
 const ZONAS = ["alarmas", "casos", "biblio"];
 let consulta = 0; // descarta las respuestas de una consulta anterior
+let version = 0; // cambia con cada dato editado; una propuesta solo vale para los datos que la originaron
 
 const EJEMPLO = {
   edad_rango: "60-69", sexo: "M", motivo_consulta: "Su óptico le notó daño en el nervio óptico.",
@@ -205,7 +206,7 @@ function pintarAlarmas(r) {
   return [...nodos, crear("p", r.aviso, "meta")];
 }
 
-async function mostrar(numero, zona, promesa, pintar) {
+async function mostrar(vigente, zona, promesa, pintar) {
   let nodos;
   let bien = true;
   try {
@@ -217,8 +218,174 @@ async function mostrar(numero, zona, promesa, pintar) {
       ? "Apagados: falta que un oftalmólogo apruebe las reglas. Este caso no se revisó en busca de urgencias."
       : e.message, apagadas ? "" : "error")];
   }
-  if (numero === consulta) $(zona).replaceChildren(...nodos);
+  if (vigente()) $(zona).replaceChildren(...nodos);
   return bien;
+}
+
+// --- Diagnosticos por IA y revision del medico. Solo si DIFFERENTIALS_DRAFT esta encendido. ---
+
+function campo(texto, control) {
+  const e = crear("label", texto);
+  e.append(control);
+  return e;
+}
+
+function selectorDeOjo() {
+  const s = crear("select");
+  for (const [v, t] of [["", "Elegir"], ["OD", "Derecho (OD)"], ["OI", "Izquierdo (OI)"], ["ambos", "Ambos"]]) {
+    const o = crear("option", t);
+    o.value = v;
+    s.append(o);
+  }
+  return s;
+}
+
+function campoDiagnostico(titulo) {
+  const zona = crear("div", null, "fila");
+  const nombre = crear("input");
+  const ojo = selectorDeOjo();
+  nombre.maxLength = 200;
+  zona.append(campo(titulo, nombre), campo("Ojo", ojo));
+  // null: vacio. Lanza un error si esta a medias.
+  const leer = () => {
+    const d = nombre.value.trim();
+    if (!d && !ojo.value) return null;
+    if (!d || !ojo.value) {
+      (d ? ojo : nombre).focus();
+      throw new Error(`${titulo}: completá el diagnóstico y el ojo.`);
+    }
+    return { diagnostico: d, ojo: ojo.value };
+  };
+  return { zona, leer, nombre };
+}
+
+function decisionDe(h, numero) {
+  const zona = crear("div", null, "revision");
+  const opciones = crear("div", null, "opciones");
+  opciones.setAttribute("role", "radiogroup");
+  opciones.setAttribute("aria-label", `Tu decisión sobre ${h.diagnostico}`);
+  const correccion = campoDiagnostico("Diagnóstico corregido");
+  const motivo = crear("input");
+  motivo.maxLength = 2000;
+  const porque = campo("Motivo (opcional)", motivo);
+  correccion.zona.hidden = true;
+  porque.hidden = true;
+  let elegida = null;
+  const botones = [["aceptada", "Aceptar"], ["editada", "Corregir"], ["rechazada", "Rechazar"]].map(([v, texto]) => {
+    const etiqueta = crear("label");
+    const b = crear("input");
+    Object.assign(b, { type: "radio", name: `decision.${numero}`, value: v });
+    b.addEventListener("change", () => {
+      elegida = v;
+      correccion.zona.hidden = v !== "editada";
+      porque.hidden = v === "aceptada";
+    });
+    etiqueta.append(b, texto);
+    opciones.append(etiqueta);
+    return b;
+  });
+  zona.append(crear("strong", "Tu decisión"), opciones, correccion.zona, porque);
+  const leer = () => {
+    if (!elegida) {
+      botones[0].focus();
+      throw new Error(`Falta tu decisión sobre: ${h.diagnostico}.`);
+    }
+    const d = { hipotesis: numero, decision: elegida };
+    if (elegida === "editada") {
+      d.correccion = correccion.leer();
+      if (!d.correccion) {
+        correccion.nombre.focus();
+        throw new Error(`Escribí la corrección de: ${h.diagnostico}.`);
+      }
+    }
+    if (elegida !== "aceptada" && motivo.value.trim()) d.motivo = motivo.value.trim();
+    return d;
+  };
+  return { zona, leer };
+}
+
+function pintarHipotesis(h, numero, r) {
+  const a = crear("article");
+  a.append(crear("h3", `${h.diagnostico} (${h.ojo})`));
+  for (const [titulo, lista] of [["En contra", h.en_contra], ["A favor", h.a_favor]]) {
+    const ul = crear("ul");
+    ul.append(...lista.map((e) => crear("li", `${(e.dato ?? "No consta en el caso").replace(/\.$/, "")}. La IA dice: ${e.explicacion}`)));
+    a.append(crear("h4", titulo), ul);
+  }
+  if (h.casos_similares.length) {
+    const nombre = (id) => r.casos_consultados.find((c) => c.caso_id === id)?.diagnostico_confirmado ?? "";
+    a.append(crear("h4", "Casos que señala"), crear("p", h.casos_similares.map((id) => `${id}: ${nombre(id)}`).join("; ")));
+  }
+  a.append(crear("h4", "Bibliografía que señala"));
+  const fuentes = r.bibliografia.filter((f) => h.citas.includes(f.chunk_id));
+  if (!fuentes.length) a.append(crear("p", "Ninguna: esta hipótesis no tiene respaldo bibliográfico."));
+  for (const f of fuentes) a.append(crear("p", f.documento), botonesDePagina(f));
+  return a;
+}
+
+function pintarPropuesta(r) {
+  const avisos = crear("ul");
+  avisos.append(...r.avisos.map((t) => crear("li", t)));
+  const nodos = [avisos];
+  if (r.estado === "abstencion") nodos.push(crear("p", `La IA no propone ningún diagnóstico: ${r.motivo_abstencion}`));
+  const decisiones = r.hipotesis.map((h, i) => {
+    const d = decisionDe(h, i + 1);
+    const a = pintarHipotesis(h, i + 1, r);
+    a.append(d.zona);
+    nodos.push(a);
+    return d;
+  });
+  for (const [titulo, lista] of [["Datos que ayudarían", r.datos_faltantes], ["Limitaciones", r.limitaciones]]) {
+    if (!lista.length) continue;
+    const ul = crear("ul");
+    ul.append(...lista.map((t) => crear("li", t)));
+    nodos.push(crear("h3", titulo), ul);
+  }
+  if (!r.trazabilidad) return nodos; // no se uso ningun modelo: no hay propuesta que revisar
+
+  const final = campoDiagnostico("Tu diagnóstico final (opcional)");
+  const comentario = crear("textarea");
+  Object.assign(comentario, { rows: 2, maxLength: 2000 });
+  const guardar = crear("button", "Guardar mi revisión");
+  guardar.type = "button";
+  const estado = crear("p");
+  estado.setAttribute("role", "status");
+  guardar.addEventListener("click", async () => {
+    guardar.disabled = true;
+    try {
+      const cuerpo = { decisiones: decisiones.map((d) => d.leer()), diagnostico_final: final.leer() };
+      if (comentario.value.trim()) cuerpo.comentario = comentario.value.trim();
+      const v = await pedir(`/assistant/differentials/${encodeURIComponent(r.trazabilidad.run_id)}/reviews`, cuerpo);
+      estado.className = "";
+      estado.textContent = `Revisión ${v.revisiones.length} guardada. No se puede borrar: para corregirla, cambiala y guardá otra.`;
+    } catch (e) {
+      estado.className = "error";
+      estado.textContent = `No se guardó. ${e.message}`;
+    }
+    guardar.disabled = false;
+  });
+  const cierre = crear("div", null, "revision");
+  cierre.append(final.zona, campo("Comentario (opcional)", comentario),
+    crear("p", "No escribas datos de una persona real.", "meta"), guardar, estado);
+  nodos.push(crear("h3", "Tu revisión"), cierre,
+    crear("p", `Modelo: ${r.trazabilidad.modelo}. Propuesta ${r.trazabilidad.run_id}.`, "meta"));
+  return nodos;
+}
+
+async function prepararIA() {
+  const r = await fetch("/assistant/differentials/status").catch(() => null);
+  if (!r || !r.ok || !(await r.json()).en_pantalla) return;
+  $("ia-aviso").textContent = "Borrador para pruebas: ningún modelo evaluado es confiable. Uno omitió una urgencia en un caso de prueba.";
+  $("ia-panel").hidden = false;
+  $("proponer").addEventListener("click", async () => {
+    const datos = datosValidos();
+    if (!datos) return;
+    const pedida = version;
+    $("proponer").disabled = true;
+    $("ia").replaceChildren(crear("p", "Consultando al modelo local. Puede tardar varios minutos."));
+    await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos }), pintarPropuesta);
+    $("proponer").disabled = false;
+  });
 }
 
 function limpiar(texto) {
@@ -230,16 +397,22 @@ function avisar(texto, error = false) {
   $("estado").className = error ? "error" : "";
 }
 
-form.addEventListener("submit", async (ev) => {
-  ev.preventDefault();
+function datosValidos() {
   if (!form.elements.synthetic.checked) return avisar("Confirmá que el caso es inventado. No se admiten datos reales.", true);
   const malo = [...form.elements].find((e) => !e.checkValidity());
   if (malo || !valor("motivo_consulta")) {
     (malo || form.elements.motivo_consulta).focus();
     return avisar("Revisá el campo marcado: falta un dato o está fuera de rango.", true);
   }
+  return leerDatos();
+}
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const datos = datosValidos();
+  if (!datos) return;
   const numero = ++consulta;
-  const datos = leerDatos();
+  const vigente = () => numero === consulta;
   const caso = { synthetic: true, datos };
   $("buscar").disabled = true;
   avisar("Buscando…");
@@ -250,15 +423,17 @@ form.addEventListener("submit", async (ev) => {
     if (e.codigo === 422) throw new Error("No se buscó porque el caso fue rechazado.");
   }).then(() => pedir("/bibliography/search", { pregunta: pregunta(datos), limite: 8 }));
   const bien = await Promise.all([
-    mostrar(numero, "alarmas", pedir("/assistant/alarms", { ...caso, respuestas: leerRespuestas() }), pintarAlarmas),
-    mostrar(numero, "casos", similares, pintarCasos),
-    mostrar(numero, "biblio", bibliografia, pintarBiblio),
+    mostrar(vigente, "alarmas", pedir("/assistant/alarms", { ...caso, respuestas: leerRespuestas() }), pintarAlarmas),
+    mostrar(vigente, "casos", similares, pintarCasos),
+    mostrar(vigente, "biblio", bibliografia, pintarBiblio),
   ]);
   $("buscar").disabled = false;
   if (numero === consulta) avisar(bien.every(Boolean) ? "Consulta terminada." : "La consulta terminó con errores.", !bien.every(Boolean));
 });
 
 form.addEventListener("input", () => {
+  version += 1;
+  $("ia").replaceChildren();
   if (!consulta) return;
   consulta += 1; // una respuesta en camino ya no corresponde a estos datos
   limpiar("Los datos cambiaron. Volvé a buscar.");
@@ -273,3 +448,4 @@ $("ejemplo").addEventListener("click", () => {
 });
 
 cargarPreguntas();
+prepararIA();

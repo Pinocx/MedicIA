@@ -140,7 +140,7 @@ docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si
 ```
 
 ## Interfaz
-Con los servicios en marcha y Ollama abierto, entrá en <http://localhost:8000/ui>. Permite cargar un caso inventado y ver casos similares y bibliografía con sus citas. No guarda el caso ni ofrece diagnósticos diferenciales ([ADR-0010](docs/adr/0010-interfaz-web.md)).
+Con los servicios en marcha y Ollama abierto, entrá en <http://localhost:8000/ui>. Permite cargar un caso inventado y ver casos similares y bibliografía con sus citas. No guarda el caso ni ofrece diagnósticos diferenciales, salvo que se enciendan para pruebas con `DIFFERENTIALS_DRAFT=true` en `.env` ([ADR-0010](docs/adr/0010-interfaz-web.md)).
 
 ## Signos de alarma
 `POST /assistant/alarms` señala posibles urgencias, sin IA, con una lista de preguntas de sí o no y reglas sobre el texto. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
