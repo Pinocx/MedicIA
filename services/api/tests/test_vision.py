@@ -1,4 +1,6 @@
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import psycopg
 import pytest
@@ -7,7 +9,8 @@ from pydantic import ValidationError
 from app.config import Settings
 from app.gateway.policy import TipoDato
 from app.migrate import apply_migrations
-from app.vision.adapters import AdaptadorSimulado, ErrorAdaptador
+from app.vision.adapters import (EN_SERVICIO, AdaptadorServicio, AdaptadorSimulado, ErrorAdaptador,
+                                 crear_adaptadores)
 from app.vision.contract import (Caracteristicas, Clase, Clasificacion, Imagen, Modalidad, NivelValidacion, Parecido,
                                  ResultadoImagen, Similitud, Tarea, Vector)
 from app.vision.registry import Ficha, Modo, cargar_registro
@@ -294,6 +297,86 @@ def test_perder_los_derechos_impide_usar_tambien_lo_ya_calculado(db):
         orquestador({"m": Espia()}, COM, [ficha(uso_comercial="sin_verificar")]).analizar(db, imagen(), RASGOS)
 
 
+# --- Adaptador del servicio local ---
+
+@pytest.fixture
+def servicio():
+    """Imita a services/vision. 'respuestas' define que contesta cada ruta."""
+    class Falso(BaseHTTPRequestHandler):
+        def _contestar(self):
+            largo = int(self.headers.get("Content-Length", 0))
+            srv.pedidos.append((self.path, json.loads(self.rfile.read(largo)) if largo else None))
+            codigo, cuerpo = srv.respuestas[self.path]
+            self.send_response(codigo)
+            self.end_headers()
+            self.wfile.write(cuerpo if isinstance(cuerpo, bytes) else json.dumps(cuerpo).encode())
+
+        do_GET = do_POST = _contestar
+
+        def log_message(self, *_):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Falso)
+    srv.url, srv.pedidos = f"http://127.0.0.1:{srv.server_port}", []
+    srv.respuestas = {"/models": (200, {"m": {"faltan": [], "version_preproceso": "v1"}}),
+                      "/infer": (200, {"valores": [0.5, -0.25], "version_preproceso": "v1"})}
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def remoto(servicio, sha="a" * 64):
+    return AdaptadorServicio(servicio.url, "m", "v1", sha)
+
+
+def test_servicio_circuito_completo(db, servicio):
+    o = orquestador({"m": remoto(servicio)})
+    parecido, rasgos = (o.analizar(db, imagen(), t)[0] for t in (PARECIDO, RASGOS))
+    assert [(v.texto, v.coseno) for v in parecido.salida.valores] == [(PARECIDO.textos[0], 0.5), (PARECIDO.textos[1], -0.25)]
+    assert rasgos.salida.dimension == 2
+    pedido = next(c for r, c in servicio.pedidos if r == "/infer")
+    assert (pedido["modelo"], pedido["checkpoint_sha256"], pedido["textos"]) == ("m", "a" * 64, list(PARECIDO.textos))
+
+
+@pytest.mark.parametrize("estado, motivo", [
+    ({}, "no lo conoce"), ({"m": {"faltan": ["x.pth"], "version_preproceso": "v1"}}, "faltan archivos: x.pth"),
+    ({"m": {"faltan": [], "version_preproceso": "v2"}}, "otra version")])
+def test_servicio_sin_el_modelo_listo(servicio, estado, motivo):
+    servicio.respuestas["/models"] = (200, estado)
+    assert motivo in remoto(servicio).motivo_no_disponible()
+
+
+def test_servicio_apagado_o_sin_sha():
+    assert "no responde" in AdaptadorServicio("http://127.0.0.1:1", "m", "v1", "a" * 64).motivo_no_disponible()
+    assert "SHA-256" in AdaptadorServicio("http://127.0.0.1:1", "m", "v1", None).motivo_no_disponible()
+
+
+@pytest.mark.parametrize("respuesta, motivo", [
+    ((422, {"detail": "los pesos no son los del registro"}), "los pesos no son los del registro"),
+    ((422, {"detail": [{"input": "dato clinico"}]}), "el servicio respondio 422"),
+    ((200, b"no es json"), "el servicio de imagen no responde"),
+    ((200, {"valores": [0.5], "version_preproceso": "v1"}), "respuesta no valida"),
+    ((200, {"valores": [0.5, 7], "version_preproceso": "v1"}), "respuesta no valida"),
+    ((200, {"valores": [0.5, 0.1], "version_preproceso": "v2"}), "respuesta no valida")])
+def test_un_error_del_servicio_queda_como_fallida(db, servicio, respuesta, motivo):
+    servicio.respuestas["/infer"] = respuesta
+    r, = orquestador({"m": remoto(servicio)}).analizar(db, imagen(), PARECIDO)
+    assert r.estado == "fallida" and motivo in r.motivo and "clinico" not in r.motivo
+
+
+def test_una_imagen_real_no_llega_al_servicio(db, servicio):
+    with pytest.raises(AnalisisBloqueado):
+        orquestador({"m": remoto(servicio)}).analizar(db, imagen(tipo=TipoDato.IMAGEN_REAL), RASGOS)
+    assert servicio.pedidos == []
+
+
+def test_los_modelos_del_servicio_estan_en_el_registro():
+    r = cargar_registro()
+    assert set(EN_SERVICIO) <= set(r) and set(crear_adaptadores("http://vision:8100", {})) == {"simulado", *EN_SERVICIO}
+    assert all(t.tipo.value != "clasificacion" for m in EN_SERVICIO for t in r[m].tareas)
+
+
 # --- Configuracion real ---
 
 BASE = {"postgres_password": "x", "minio_root_user": "x", "minio_root_password": "x"}
@@ -316,6 +399,12 @@ def test_circuito_completo_con_el_simulado(db):
     o = crear_orquestador(Settings(**BASE, vision_models="retfound-cfp, simulado", vision_mode="investigacion"))
     r, = o.analizar(db, imagen(), CLASES)
     assert isinstance(r, ResultadoImagen) and r.modelo == "simulado" and r.checkpoint_sha256 is None
+
+
+@pytest.mark.parametrize("url", ["https://ejemplo.invalid", "http://vision.ejemplo.invalid:8100", "http://192.168.0.5:8100"])
+def test_el_servicio_de_imagen_debe_ser_local(url):
+    with pytest.raises(ValidationError, match="VISION_URL"):
+        Settings(**BASE, vision_url=url)
 
 
 def test_modo_no_valido():

@@ -52,7 +52,7 @@
   {
     "id": "flair",
     "familia": "FLAIR",
-    "version": "sin fijar",
+    "version": "5f6bdd0",
     "estado": "no_integrado",
     "simulado": false,
     "modalidades": [
@@ -67,7 +67,8 @@
       }
     ],
     "checkpoint": {
-      "ubicacion": "https://huggingface.co/jusiro2/FLAIR"
+      "ubicacion": "https://huggingface.co/jusiro2/FLAIR",
+      "sha256": "050334cd934fa3126435c202c41f493ca222fc3fe3ea9c50cf21f67c792a1440"
     },
     "framework": "PyTorch",
     "dependencias": [
@@ -102,7 +103,7 @@
     },
     "uso_comercial": "sin_verificar",
     "nivel_validacion": "investigacion",
-    "notas": "Primer candidato (ADR-0008). Espera D-02, D-08 y permiso de descarga."
+    "notas": "Primer candidato (ADR-0008). Adaptador listo; faltan sus pesos (533 MB) y el vocabulario de Bio_ClinicalBERT. Espera D-08."
   },
   {
     "id": "dinov2-base",
@@ -157,7 +158,7 @@
   {
     "id": "retfound-cfp",
     "familia": "RETFound",
-    "version": "sin fijar",
+    "version": "556830f",
     "estado": "bloqueado",
     "simulado": false,
     "modalidades": [
@@ -169,7 +170,8 @@
       }
     ],
     "checkpoint": {
-      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureCFP"
+      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureCFP",
+      "sha256": "e1e4f66a1b792eeb6e2efaf158f33be35c8255f36b3d17ed67cd5129da246485"
     },
     "framework": "PyTorch",
     "dependencias": [
@@ -201,12 +203,12 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Requiere autorizacion escrita. Sus pesos piden cuenta y formulario."
+    "notas": "Adaptador listo. Requiere autorizacion escrita; sus pesos (4 GB) piden cuenta y formulario."
   },
   {
     "id": "retfound-oct",
     "familia": "RETFound",
-    "version": "sin fijar",
+    "version": "8e551e2",
     "estado": "bloqueado",
     "simulado": false,
     "modalidades": [
@@ -218,7 +220,8 @@
       }
     ],
     "checkpoint": {
-      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureOCT"
+      "ubicacion": "https://huggingface.co/YukunZhou/RETFound_mae_natureOCT",
+      "sha256": "e9ff7864f40334885062953cb3894739d9fff52aaeb22c8b4f47d92270068d18"
     },
     "framework": "PyTorch",
     "dependencias": [
@@ -250,7 +253,7 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Checkpoint distinto del de fondo de ojo. Requiere autorizacion escrita."
+    "notas": "Checkpoint distinto del de fondo de ojo. Adaptador listo. Requiere autorizacion escrita; sus pesos (4 GB) piden cuenta y formulario."
   },
   {
     "id": "visionfm-fundus",
@@ -298,7 +301,7 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Requiere autorizacion escrita."
+    "notas": "Un codificador por modalidad. Adaptador listo. Requiere autorizacion escrita; los autores no publican el SHA-256."
   },
   {
     "id": "visionfm-oct",
@@ -346,7 +349,7 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Requiere autorizacion escrita."
+    "notas": "Un codificador por modalidad. Adaptador listo. Requiere autorizacion escrita; los autores no publican el SHA-256."
   },
   {
     "id": "ret-clip",

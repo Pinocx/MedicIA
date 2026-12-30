@@ -1,6 +1,6 @@
 # ADR-0008: Modelos de imagen y uso comercial previsto
 
-- Estado: Propuesto. La base común ya está programada, sin ningún modelo real
+- Estado: Propuesto. La base común y los adaptadores están programados; ningún modelo está habilitado
 - Fecha: 2026-12-29
 - Relacionado con: D-02 y D-04, que siguen abiertas; ADR-0002 y ADR-0007
 
@@ -77,6 +77,22 @@ PyTorch y sus dependencias ocupan 1,3 GB. Los pesos de FLAIR pesan 533 MB, en `s
 
 El código de FLAIR descarga otros modelos al iniciarse. El adaptador debe evitarlo, incluido el
 vocabulario del texto.
+
+### Adaptadores (2026-12-30)
+`services/vision/` carga FLAIR, RETFound (fondo de ojo y OCT) y VisionFM (fondo de ojo y OCT). Se
+probó con **pesos al azar en el formato de cada modelo**, no con los reales:
+
+- Los 520 tensores de FLAIR coinciden en nombre y forma con la cabecera del archivo publicado.
+  En RETFound y VisionFM el formato se dedujo del código de sus autores: falta confirmarlo.
+- Rechaza pesos con otro SHA-256 o que no encajen por completo, y no ejecuta código de los `.pth`.
+- El contenedor no tiene salida a internet. Los pesos se cargan y liberan en cada pedido.
+- RETFound tardó de 18 a 24 s por imagen de API a servicio, con la indexación en marcha, casi todo
+  en cargar los pesos. **Supera el límite de 10 s**: si se elige, habrá que mantenerlo en memoria.
+- FLAIR no se probó completo entre contenedores: falta su vocabulario. Sus tests usan una versión reducida.
+- RETFound no publica la normalización final de su vector, que se aprende al ajustar. Su vector
+  sirve como base para un clasificador, no como hallazgo.
+
+**RETFound y VisionFM siguen bloqueados**: tener el adaptador no cambia su licencia.
 
 ## Evidencia publicada
 - [FOCUS](https://arxiv.org/pdf/2609.33158) evalúa los cuatro modelos de retina. Ninguna familia

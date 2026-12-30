@@ -13,11 +13,11 @@
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
 | Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
-| Modelos de imagen | Registro, orquestador y adaptadores | Existe la base, solo con un adaptador simulado (ADR-0008, propuesto) |
+| Modelos de imagen | Registro, orquestador y adaptadores | Existen la base y el servicio `vision`, sin los pesos de ningún modelo (ADR-0008, propuesto) |
 | Asistente | Reunir el contexto y generar diferenciales | Existe, solo texto; sin un modelo de calidad suficiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 
-Es una sola aplicación modular. No se separan servicios sin un ADR. El ADR-0008 propone una excepción: un servicio local y sin red para los modelos de imagen.
+Es una sola aplicación modular. No se separan servicios sin un ADR. El ADR-0008 propone una excepción, ya programada y opcional: `vision`, un servicio local sin salida a internet para los modelos de imagen.
 
 ## Flujo de una consulta
 1. El médico introduce los datos y las imágenes.

@@ -2,6 +2,12 @@
 data/incoming_originals/*
 !data/incoming_originals/.gitkeep
 
+# --- Pesos de modelos: cada uno tiene su licencia; NUNCA al repo ---
+data/models/*
+!data/models/.gitkeep
+*.pth
+*.safetensors
+
 # --- Derivados regenerables ---
 data/normalized/*
 !data/normalized/.gitkeep

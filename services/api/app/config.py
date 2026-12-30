@@ -34,12 +34,20 @@ class Settings(BaseSettings):
     # Modelos de imagen (ADR-0008): ids de app/vision/registry.json, por orden de preferencia.
     vision_models: str = ""
     vision_mode: Literal["comercial", "investigacion"] = "comercial"
+    vision_url: str = "http://vision:8100"  # servicio local sin red externa
 
     @field_validator("ollama_url")
     @classmethod
     def ollama_local(cls, v: str) -> str:
         if not es_url_local(v):
             raise ValueError("OLLAMA_URL debe apuntar a este equipo (ADR-0002, ADR-0005).")
+        return v
+
+    @field_validator("vision_url")
+    @classmethod
+    def vision_local(cls, v: str) -> str:
+        if not (es_url_local(v) or v.rstrip("/") == "http://vision:8100"):
+            raise ValueError("VISION_URL debe apuntar a este equipo (ADR-0002, ADR-0008).")
         return v
 
     @field_validator("clinical_data_mode")

@@ -15,7 +15,7 @@ from ..config import Settings
 from ..embeddings import a_pgvector
 from ..gateway.policy import TipoDato, motivo_de_bloqueo
 from ..privacy.pii import detectar_en_datos
-from .adapters import ADAPTADORES, AdaptadorImagen, ErrorAdaptador
+from .adapters import AdaptadorImagen, ErrorAdaptador, crear_adaptadores
 from .contract import (Caracteristicas, Clasificacion, Imagen, ResultadoImagen, Salida, Similitud, Tarea,
                        TipoSalida, Vector)
 from .registry import Ficha, Modo, cargar_registro
@@ -172,5 +172,6 @@ class Orquestador:
 
 def crear_orquestador(s: Settings) -> Orquestador:
     habilitados = [m.strip() for m in s.vision_models.split(",") if m.strip()]
-    return Orquestador(cargar_registro(), {m: a() for m, a in ADAPTADORES.items()}, habilitados,
-                       Modo(s.vision_mode))
+    registro = cargar_registro()
+    sumas = {m: f.checkpoint.sha256 if f.checkpoint else None for m, f in registro.items()}
+    return Orquestador(registro, crear_adaptadores(s.vision_url, sumas), habilitados, Modo(s.vision_mode))

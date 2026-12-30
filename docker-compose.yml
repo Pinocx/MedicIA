@@ -86,6 +86,7 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks: [default, vision]
     volumes:
       - ./services/api/app:/srv/app
       - ./data:/data:ro
@@ -93,6 +94,31 @@ services:
       - ./data/incoming_originals/Diagnostics:/data/incoming_originals/Diagnostics
       - ./reports:/reports
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Modelos de imagen (ADR-0008). Opcional: docker compose --profile vision up -d --build vision
+  # Sin salida a internet, sin puertos y sin .env. Los pesos van en data/models/ y nunca al repositorio.
+  vision:
+    profiles: ["vision"]
+    build:
+      context: ./services/vision
+      target: runtime
+    restart: unless-stopped
+    networks: [vision]
+    volumes:
+      - ./data/models:/models:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 4g
+
+  # Pesos al azar, sin red. docker compose --profile test run --rm --build vision-test
+  vision-test:
+    profiles: ["test"]
+    build:
+      context: ./services/vision
+      target: test
+    network_mode: none
 
   # docker compose --profile test run --rm --build test
   # Crea y borra su propia base de datos temporal; no toca medic_ia.
@@ -111,6 +137,10 @@ services:
         condition: service_healthy
     volumes:
       - ./data/synthetic:/data/synthetic:ro
+
+networks:
+  vision:
+    internal: true  # sin salida a internet
 
 volumes:
   pgdata:
