@@ -49,7 +49,12 @@
     <textarea name="segmento_anterior.OD" rows="2" aria-label="Segmento anterior, ojo derecho"></textarea><textarea name="segmento_anterior.OI" rows="2" aria-label="Segmento anterior, ojo izquierdo"></textarea>
     <span>Fondo de ojo</span>
     <textarea name="fondo_de_ojo.OD" rows="2" aria-label="Fondo de ojo, ojo derecho"></textarea><textarea name="fondo_de_ojo.OI" rows="2" aria-label="Fondo de ojo, ojo izquierdo"></textarea>
+    <span>Imagen del fondo</span>
+    <div class="imagen" data-ojo="OD"></div><div class="imagen" data-ojo="OI"></div>
   </div>
+  <p class="nota">Solo los dibujos sintéticos del proyecto (<code>data/synthetic/casos/imagenes</code>), nunca fotos de pacientes.
+    La imagen no se guarda y todavía no interviene en la búsqueda ni en los diagnósticos: describí lo que ves en «Fondo de ojo».
+    El control de calidad no detecta fotos borrosas.</p>
   <label>Gonioscopia <input name="gonioscopia" maxlength="5000"></label>
   <label>Estudios <small>uno por línea</small><textarea name="estudios" rows="2"></textarea></label>
   <label>Pregunta para la bibliografía <small>si queda vacía, se usan el motivo, los síntomas y el fondo de ojo</small><input name="pregunta" maxlength="2000"></label>

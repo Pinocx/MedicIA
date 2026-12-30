@@ -50,10 +50,10 @@ function pregunta(datos) {
 }
 
 async function pedir(ruta, cuerpo) {
-  const esPdf = cuerpo instanceof Blob;
+  const esArchivo = cuerpo instanceof Blob;
   let r;
   try {
-    r = await fetch(ruta, cuerpo && { method: "POST", headers: { "Content-Type": esPdf ? "application/pdf" : "application/json" }, body: esPdf ? cuerpo : JSON.stringify(cuerpo) });
+    r = await fetch(ruta, cuerpo && { method: "POST", headers: { "Content-Type": esArchivo ? cuerpo.type : "application/json" }, body: esArchivo ? cuerpo : JSON.stringify(cuerpo) });
   } catch {
     throw new Error("No se pudo conectar con Medic IA.");
   }
@@ -556,6 +556,63 @@ $("archivo-pdf").addEventListener("change", async () => {
   $("archivo-pdf").value = ""; // permite volver a elegir el mismo archivo
   $("cargar-pdf").disabled = false;
 });
+
+// --- Imagen del fondo de cada ojo: se comprueba en el servidor y solo se muestra. ---
+
+function prepararImagen(zona) {
+  const ojo = zona.dataset.ojo;
+  const nombre = ojo === "OD" ? "ojo derecho" : "ojo izquierdo";
+  const elegir = crear("button", "Agregar imagen", "secundario");
+  const quitar = crear("button", "Quitar", "secundario");
+  const archivo = crear("input");
+  const vista = crear("div");
+  let turno = 0; // descarta una respuesta que llega despues de quitar la imagen o cambiar de caso
+  let url = null;
+  const vaciar = (nodos = []) => {
+    turno += 1;
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    quitar.hidden = true;
+    elegir.textContent = "Agregar imagen";
+    vista.replaceChildren(...nodos);
+  };
+  elegir.type = quitar.type = "button";
+  elegir.setAttribute("aria-label", `Agregar o cambiar la imagen, ${nombre}`);
+  quitar.setAttribute("aria-label", `Quitar la imagen, ${nombre}`);
+  Object.assign(archivo, { type: "file", accept: "image/png,image/jpeg", hidden: true });
+  vista.setAttribute("role", "status");
+  elegir.addEventListener("click", () => archivo.click());
+  quitar.addEventListener("click", () => {
+    vaciar();
+    elegir.focus();
+  });
+  archivo.addEventListener("input", (ev) => ev.stopPropagation()); // no cambia los datos que se consultan
+  archivo.addEventListener("change", async () => {
+    const elegido = archivo.files[0];
+    if (!elegido) return;
+    vaciar([crear("p", "Comprobando la imagen…", "meta")]); // si se rechaza, no queda la anterior como si fuera la nueva
+    archivo.value = "";
+    const pedida = turno;
+    try {
+      const r = await pedir(`/cases/image?ojo=${ojo}`, elegido);
+      if (pedida !== turno) return;
+      url = URL.createObjectURL(elegido);
+      const img = crear("img");
+      img.src = url;
+      img.alt = `Fondo de ojo, ${nombre}. Dibujo sintético.`;
+      vista.replaceChildren(img, crear("p", r.aviso, "meta"));
+      quitar.hidden = false;
+      elegir.textContent = "Cambiar imagen";
+    } catch (e) {
+      if (pedida === turno) vaciar([crear("p", `${e.message.replace(/\.$/, "")}. No se cargó.`, "error")]);
+    }
+  });
+  form.addEventListener("reset", () => vaciar()); // otro caso: su imagen no puede quedar
+  quitar.hidden = true;
+  zona.append(elegir, quitar, archivo, vista);
+}
+
+document.querySelectorAll(".imagen").forEach(prepararImagen);
 
 $("ejemplo").addEventListener("click", () => {
   form.reset();

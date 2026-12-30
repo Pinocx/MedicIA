@@ -13,7 +13,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 | Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); VisionFM funciona, por debajo de FLAIR en retinopatía diabética y sin medir en OCT, y RETFound espera sus pesos, ambos solo para investigación local. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
-| Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan la carga de imágenes desde la pantalla, los diferenciales y la revisión médica |
+| Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). También la carga de una hoja en PDF y de un dibujo sintético del fondo de ojo, que solo se muestra. Los diferenciales y su revisión están apagados por defecto |
 
 La infraestructura local ya incluye una API FastAPI, PostgreSQL con pgvector y MinIO. El plan completo está en `docs/implementation/roadmap.md`.
 
@@ -134,6 +134,8 @@ docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 `POST /assistant/differentials/{run_id}/reviews` guarda si el médico acepta, edita o rechaza cada diagnóstico, y su diagnóstico final, sin cambiar la propuesta. `run_id` viene en `trazabilidad`. `GET` en la misma ruta muestra el caso, la propuesta y todas sus revisiones. `GET /assistant/differentials` lista las propuestas guardadas, de la más reciente a la más antigua, y `GET /assistant/differentials/{run_id}` abre una con sus argumentos y citas.
 
 `POST /cases/sheet` lee una hoja clínica **inventada**, en PDF con texto, y completa el formulario de `/ui` sin guardarla ([ADR-0010](docs/adr/0010-interfaz-web.md)). Para crear hojas de prueba a partir de los casos sintéticos: `docker compose exec api python -m app.tools.make_sheet` (quedan en `reports/hojas/`).
+
+`POST /cases/image?ojo=OD` comprueba una imagen de fondo de ojo. Solo admite los dibujos de `data/synthetic/casos/imagenes/`; no la guarda ni la usa en los resultados.
 
 > **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
 

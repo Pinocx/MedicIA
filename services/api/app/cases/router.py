@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path as Ruta
 from typing import Annotated, Literal
 
 import urllib3
@@ -12,12 +13,31 @@ from ..db import Conexion
 from ..embeddings import comprobar_modelo, embed_fragmentos
 from ..privacy.pii import detectar_en_datos
 from ..storage import get_client
+from ..vision.contract import Modalidad
+from ..vision.quality import motivo_de_rechazo
 from .compare import texto_clinico
-from .schema import DatosClinicos
+from .images import MAX_BYTES as MAX_BYTES_IMAGEN
+from .images import ImagenRechazada, controlar, sumas_admitidas
+from .schema import DatosClinicos, Ojo
 from .sheet import MAX_BYTES, Hoja, HojaNoLegible, leer_hoja
 from .similar import CasoSimilar, buscar_similares
 
 router = APIRouter(prefix="/cases", tags=["cases"])
+CASOS = Ruta("/data/synthetic/casos")
+EXTENSIONES = {"image/png": ".png", "image/jpeg": ".jpg"}
+
+
+def _tipo(request: Request) -> str:
+    return request.headers.get("content-type", "").split(";")[0].strip().lower()
+
+
+async def _leer_cuerpo(request: Request, maximo: int, nombre: str) -> bytes:
+    contenido = bytearray()
+    async for parte in request.stream():
+        contenido += parte
+        if len(contenido) > maximo:
+            raise HTTPException(413, f"{nombre} pesa más de {maximo // 1_000_000} MB")
+    return bytes(contenido)
 
 
 class ConsultaCaso(BaseModel):
@@ -69,16 +89,47 @@ def similar(consulta: ConsultaCaso, conn: Conexion) -> RespuestaCasos:
     "application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 async def sheet(request: Request) -> Hoja:
     """Lee una hoja clínica inventada, en PDF con texto, y propone los valores del formulario. No guarda nada."""
-    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/pdf":
+    if _tipo(request) != "application/pdf":
         raise HTTPException(415, "Solo se admiten archivos PDF")
-    contenido = bytearray()
-    async for parte in request.stream():
-        contenido += parte
-        if len(contenido) > MAX_BYTES:
-            raise HTTPException(413, f"El PDF pesa más de {MAX_BYTES // 1024 // 1024} MB")
+    contenido = await _leer_cuerpo(request, MAX_BYTES, "El PDF")
     try:
-        return await run_in_threadpool(leer_hoja, bytes(contenido))
+        return await run_in_threadpool(leer_hoja, contenido)
     except HojaNoLegible as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+class ImagenAdmitida(BaseModel):
+    sha256: str
+    ojo: Ojo
+    aviso: str
+
+
+def _comprobar_imagen(contenido: bytes, extension: str, ojo: str) -> ImagenAdmitida:
+    # Primero la lista: una foto ajena, que podria ser de un paciente, ni siquiera se abre.
+    sha = hashlib.sha256(contenido).hexdigest()
+    nombre = sumas_admitidas(CASOS).get(sha)
+    if nombre is None:
+        raise ImagenRechazada("No es uno de los dibujos sintéticos del proyecto. Las fotos de pacientes no se admiten")
+    del_nombre = Ruta(nombre).stem[-2:]
+    if del_nombre in ("OD", "OI") and del_nombre != ojo:
+        raise ImagenRechazada(f"Ese dibujo es del otro ojo ({del_nombre})")
+    controlar(contenido, extension)
+    if motivo := motivo_de_rechazo(contenido, Modalidad.FONDO_DE_OJO):
+        raise ImagenRechazada(motivo)
+    return ImagenAdmitida(sha256=sha, ojo=ojo, aviso="Solo para mirarla: no se usa en los resultados.")
+
+
+@router.post("/image", openapi_extra={"requestBody": {"required": True, "content": {
+    t: {"schema": {"type": "string", "format": "binary"}} for t in EXTENSIONES}}})
+async def image(request: Request, ojo: Ojo) -> ImagenAdmitida:
+    """Comprueba una imagen de fondo de ojo. Solo admite los dibujos sintéticos del proyecto. No guarda nada."""
+    extension = EXTENSIONES.get(_tipo(request))
+    if extension is None:
+        raise HTTPException(415, "Solo se admiten imágenes PNG o JPEG")
+    contenido = await _leer_cuerpo(request, MAX_BYTES_IMAGEN, "La imagen")
+    try:
+        return await run_in_threadpool(_comprobar_imagen, contenido, extension, ojo)
+    except ImagenRechazada as exc:
         raise HTTPException(422, str(exc)) from None
 
 

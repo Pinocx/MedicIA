@@ -38,9 +38,10 @@ class ImagenControlada:
         return f"casos/{self.sha256}.{'png' if self.tipo == 'image/png' else 'jpg'}"
 
 
-def sumas_admitidas(root: Path) -> set[str]:
+def sumas_admitidas(root: Path) -> dict[str, str]:
+    """SHA-256 de cada dibujo admitido y su nombre."""
     lista = root / "imagenes" / "SHA256SUMS"
-    return set(re.findall(r"^([0-9a-f]{64})  \S", lista.read_text(encoding="utf-8"), re.M)) if lista.is_file() else set()
+    return dict(re.findall(r"^([0-9a-f]{64})  (\S+)", lista.read_text(encoding="utf-8"), re.M)) if lista.is_file() else {}
 
 
 def _solo_pixeles(b: bytes, img: Image.Image) -> bool:
@@ -95,7 +96,7 @@ def controlar(b: bytes, extension: str) -> str:
 
 
 def leer_imagenes(caso: CasoConfirmado, root: Path) -> list[ImagenControlada]:
-    admitidas = sumas_admitidas(root) if caso.imagenes else set()
+    admitidas = sumas_admitidas(root) if caso.imagenes else {}
     salida: list[ImagenControlada] = []
     for n, dato in enumerate(caso.imagenes, 1):
         try:

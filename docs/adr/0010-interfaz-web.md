@@ -56,6 +56,17 @@ pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
 - La edad pasa a un rango de diez años.
 - No lee escaneos, fotos ni campos rellenables, y en una tabla no separa los textos por ojo. Hasta 5 páginas y 5 MB.
 
+## Imagen del fondo de ojo (2026-12-30)
+Cada ojo tiene su botón «Agregar imagen» (`POST /cases/image`), así el ojo queda siempre indicado.
+- **Solo admite los dibujos de `data/synthetic/casos/imagenes/SHA256SUMS`.** El SHA-256 se comprueba antes de abrir el
+  archivo: una foto ajena, que podría ser de un paciente, ni se decodifica. Después pasa los controles de los casos y
+  el de calidad (RF-07), que no detecta fotos borrosas.
+- Rechaza un dibujo cargado en el otro ojo, según el nombre de la lista. Con otra imagen no podría saberlo.
+- **No se guarda y no interviene en los resultados**: ningún modelo de imagen está validado para mostrarse (ADR-0008,
+  ADR-0009). La pantalla lo dice. Tampoco queda en «Casos guardados».
+- Al cambiar de caso, la imagen se retira.
+- La CSP admite `blob:` solo en imágenes, para mostrar el archivo elegido sin guardarlo en el servidor.
+
 ## Página original de cada cita (2026-12-30)
 Cada fragmento tiene un botón que muestra la página citada, dibujada desde el PDF guardado en MinIO local.
 

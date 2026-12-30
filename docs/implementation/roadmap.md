@@ -40,7 +40,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 2.3.2 | Servicio local y adaptadores de FLAIR, RETFound y VisionFM | FLAIR funciona con sus pesos reales, solo en investigación; pasó un primer filtro en retinopatía diabética, optimista, y en glaucoma, por muy poco (ADR-0009); faltan imágenes de retinopatía que no haya visto y D-08. RETFound y VisionFM, bloqueados por licencia |
 | 2.3.3 | Modelo para OCT | Pendiente; espera D-09 |
 | 2.4 | Diagnósticos diferenciales con casos y citas | Código listo, con tests, solo texto; ningún modelo evaluado razona con calidad suficiente |
-| 2.5 | Interfaz del médico | Primera versión en `/ui`: caso, casos similares y bibliografía; sin imágenes ni diferenciales (ADR-0010, propuesto) |
+| 2.5 | Interfaz del médico | Primera versión en `/ui`: caso, casos similares, bibliografía e imagen del fondo, solo para mirarla; diferenciales apagados por defecto (ADR-0010, propuesto) |
 | 2.6 | Revisión: aceptar, editar o rechazar | Hecha; en la pantalla está apagada hasta tener un modelo apto. Falta saber quién revisa |
 
 **Se completa cuando:** se cumple la sección 7 del PRD.
@@ -58,4 +58,4 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 ## Siguiente paso
 
-Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006. En bibliografía falta que una persona decida sobre las páginas marcadas, en `/ui/revision`.
+Los bloques A y B pueden avanzar en paralelo. El bloque B está programado; falta que un oftalmólogo revise los casos y el ADR-0006.

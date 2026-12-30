@@ -13,7 +13,7 @@
 - Secretos solo en `.env`, que nunca se sube al repositorio, tampoco dentro de un ZIP.
 
 ## Pendiente en el MVP
-- Decidir sobre las páginas marcadas, en `/ui/revision` (la herramienta existe; la decisión es de una persona).
+- Revisar las 17 páginas marcadas que se excluyeron sin mirarlas. **Decisión automática del 2026-12-30**: el usuario no respondió en 2 minutos y se tomó la opción más segura, excluirlas y usar el resto de los 7 documentos. Se puede cambiar en `/ui/revision`; después hay que volver a dividir e indexar ese documento.
 - Detección de datos personales en imágenes. Ya se rechazan los metadatos y el texto visible, pero el OCR puede no ver letra pequeña o borrosa: no basta para admitir imágenes reales.
 - Validación de tipo y tamaño de los archivos.
 - Registros sin contenido clínico innecesario.
