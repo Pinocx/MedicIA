@@ -52,7 +52,7 @@ function pregunta(datos) {
 async function pedir(ruta, cuerpo) {
   let r;
   try {
-    r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    r = await fetch(ruta, cuerpo && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
   } catch {
     throw new Error("No se pudo conectar con Medic IA.");
   }
@@ -372,11 +372,70 @@ function pintarPropuesta(r) {
   return nodos;
 }
 
+function listaDe(textos) {
+  const ul = crear("ul");
+  ul.append(...textos.map((t) => crear("li", t)));
+  return ul;
+}
+
+const conOjo = (d) => `${d.diagnostico} (${d.ojo})`;
+const fechaLocal = (f) => new Date(f).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+
+function pintarGuardado(r) {
+  const nodos = [crear("h4", "El caso"), r.caso ? listaDe(r.caso_en_texto) : crear("p", "No se guardó: la propuesta es anterior a esa función."),
+    crear("h4", `Lo que propuso la IA (${r.modelo})`),
+    r.propuesta.length ? listaDe(r.propuesta.map(conOjo)) : crear("p", "No propuso ningún diagnóstico.")];
+  if (!r.revisiones.length) nodos.push(crear("p", "Sin revisión del médico."));
+  r.revisiones.forEach((v, i) => {
+    const vigente = i === r.revisiones.length - 1 ? "vigente" : "reemplazada";
+    nodos.push(crear("h4", `Revisión ${i + 1}, ${vigente}. ${fechaLocal(v.fecha)}`));
+    const lineasRevision = v.decisiones.map((d) => {
+      const correccion = d.correccion ? `, corregida a ${conOjo(d.correccion)}` : `, ${d.decision}`;
+      return `${conOjo(r.propuesta[d.hipotesis - 1])}${correccion}${d.motivo ? `. Motivo: ${d.motivo}` : ""}`;
+    });
+    lineasRevision.push(`Diagnóstico final: ${v.diagnostico_final ? conOjo(v.diagnostico_final) : "sin definir"}`);
+    if (v.comentario) lineasRevision.push(`Comentario: ${v.comentario}`);
+    nodos.push(listaDe(lineasRevision));
+  });
+  return nodos;
+}
+
+function pintarHistorial(lista) {
+  if (!lista.length) return [crear("p", "Todavía no hay casos guardados.")];
+  return lista.map((x) => {
+    const a = crear("article");
+    const estado = x.revisiones ? `Revisiones: ${x.revisiones}` : "Sin revisar";
+    const final = x.diagnostico_final ? `. Diagnóstico final: ${conOjo(x.diagnostico_final)}` : "";
+    const abrir = crear("button", "Ver detalle", "secundario");
+    const detalle = crear("div");
+    abrir.type = "button";
+    abrir.setAttribute("aria-expanded", "false");
+    abrir.addEventListener("click", async () => {
+      const abierto = abrir.getAttribute("aria-expanded") === "true";
+      abrir.setAttribute("aria-expanded", String(!abierto));
+      abrir.textContent = abierto ? "Ver detalle" : "Ocultar detalle";
+      detalle.replaceChildren();
+      if (abierto) return;
+      let nodos;
+      try {
+        nodos = pintarGuardado(await pedir(`/assistant/differentials/${encodeURIComponent(x.run_id)}/reviews`));
+      } catch (e) {
+        nodos = [crear("p", e.message, "error")];
+      }
+      if (abrir.getAttribute("aria-expanded") === "true") detalle.replaceChildren(...nodos);
+    });
+    a.append(crear("h3", x.motivo_consulta ?? "Caso no guardado"), crear("p", `${fechaLocal(x.fecha)}. ${estado}${final}`, "meta"), abrir, detalle);
+    return a;
+  });
+}
+
 async function prepararIA() {
   const r = await fetch("/assistant/differentials/status").catch(() => null);
   if (!r || !r.ok || !(await r.json()).en_pantalla) return;
   $("ia-aviso").textContent = "Borrador para pruebas: ningún modelo evaluado es confiable. Uno omitió una urgencia en un caso de prueba.";
   $("ia-panel").hidden = false;
+  $("historial-seccion").hidden = false;
+  $("ver-historial").addEventListener("click", () => mostrar(() => true, "historial", pedir("/assistant/differentials"), pintarHistorial));
   $("proponer").addEventListener("click", async () => {
     const datos = datosValidos();
     if (!datos) return;

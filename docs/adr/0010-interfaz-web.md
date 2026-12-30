@@ -41,6 +41,8 @@ pantalla sigue diciendo por qué. Encenderlo no hace confiable al modelo.
 - El caso, siempre inventado, se guarda junto a la propuesta (`clinical.consultations`): sin él no se puede juzgar
   después ni la propuesta ni la decisión. La pantalla lo avisa. Buscar casos o bibliografía no guarda nada, y tampoco
   una consulta que falla o que se detiene por falta de examen.
+- «Casos guardados» muestra cada caso con su propuesta y todas sus revisiones, solo para leer. Va en una sección
+  aparte, que avisa que no corresponde al caso del formulario.
 - No queda registrado quién revisó.
 
 ## Página original de cada cita (2026-12-30)

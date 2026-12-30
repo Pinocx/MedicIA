@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, StrictBool, StringConstraints, field_validator
 
 from ..cases.schema import DatosClinicos
@@ -11,7 +11,8 @@ from ..gateway.providers import crear_proveedor
 from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..privacy.pii import detectar_en_datos
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
-from .reviews import PropuestaNoEncontrada, PropuestaRevisada, Revision, RevisionNoValida, revisar, ver
+from .reviews import (EnHistorial, PropuestaNoEncontrada, PropuestaRevisada, Revision, RevisionNoValida, historial,
+                      revisar, ver)
 from .service import Propuesta, proponer
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -101,6 +102,12 @@ def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
         raise HTTPException(502, "El modelo dio una respuesta que no cumple las reglas y se descartó") from None
     except (OSError, RuntimeError):
         raise HTTPException(503, "El modelo local no está disponible; comprueba Ollama") from None
+
+
+@router.get("/differentials")
+def differentials_history(conn: Conexion, limite: Annotated[int, Query(ge=1, le=200)] = 50) -> list[EnHistorial]:
+    """Las propuestas guardadas, de la más reciente a la más antigua, con cuántas revisiones tiene cada una."""
+    return historial(conn, limite)
 
 
 @router.get("/differentials/status")

@@ -129,7 +129,7 @@ docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 ## Diagnósticos diferenciales
 `POST /assistant/differentials` recibe un caso **sintético**, sin imágenes, y propone de 2 a 4 diagnósticos para que el médico los revise, cada uno con datos a favor y en contra, casos similares y citas; o se abstiene. Tarda varios minutos sin GPU.
 
-`POST /assistant/differentials/{run_id}/reviews` guarda si el médico acepta, edita o rechaza cada diagnóstico, y su diagnóstico final, sin cambiar la propuesta. `run_id` viene en `trazabilidad`. `GET` en la misma ruta muestra el caso, la propuesta y todas sus revisiones.
+`POST /assistant/differentials/{run_id}/reviews` guarda si el médico acepta, edita o rechaza cada diagnóstico, y su diagnóstico final, sin cambiar la propuesta. `run_id` viene en `trazabilidad`. `GET` en la misma ruta muestra el caso, la propuesta y todas sus revisiones. `GET /assistant/differentials` lista las propuestas guardadas, de la más reciente a la más antigua.
 
 > **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
 

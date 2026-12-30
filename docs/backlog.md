@@ -40,7 +40,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 | MIA-27 | **Código listo, apagado** hasta que un especialista apruebe el protocolo; detecta 15 de 22 urgencias inventadas, no basta solo. Signos de alarma por reglas fijas y lista de sí o no | 2.4 | Falta en el PRD | No depende de ningún modelo; señala el dato; una lista vacía no descarta una urgencia |
 | MIA-16 | **Código listo, solo texto; calidad insuficiente** con `qwen2.5:7b`, falta evaluar `qwen3.8:27b` (D-04). Diagnósticos diferenciales | 2.4 | RF-16 a RF-20 | Cada hipótesis incluye evidencia a favor y en contra |
 | MIA-17 | **Primera versión** (`/ui`, ADR-0010 propuesto): caso, casos similares y bibliografía; faltan imágenes y diferenciales. Interfaz del médico | 2.5 | RF-01, RF-02, RF-20 | Se completa un caso de principio a fin |
-| MIA-18 | **Hecha, apagada por defecto en la pantalla** (`DIFFERENTIALS_DRAFT`). El caso se guarda con su propuesta. Falta saber quién revisa. Revisión médica | 2.6 | RF-24 a RF-26 | Se conservan la propuesta y la decisión |
+| MIA-18 | **Hecha, apagada por defecto en la pantalla** (`DIFFERENTIALS_DRAFT`). El caso se guarda con su propuesta y se consulta en un historial. Falta saber quién revisa. Revisión médica | 2.6 | RF-24 a RF-26 | Se conservan la propuesta y la decisión |
 
 ## Etapa 03: Evaluación
 

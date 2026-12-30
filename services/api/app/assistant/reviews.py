@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from ..cases.schema import DatosClinicos
+from .service import datos_numerados
 
 TAREA = "diagnosticos_diferenciales"
 Corto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
@@ -65,8 +66,17 @@ class PropuestaRevisada(BaseModel):
     fecha: datetime
     modelo: str
     caso: DatosClinicos | None  # None: propuesta anterior a que se guardara el caso
+    caso_en_texto: list[str]  # el mismo caso, un dato por linea
     propuesta: list[Diagnostico]  # lo que propuso la IA, sin cambios
     revisiones: list[RevisionGuardada]  # de la mas antigua a la vigente
+
+
+class EnHistorial(BaseModel):
+    run_id: uuid.UUID
+    fecha: datetime
+    motivo_consulta: str | None  # None: propuesta anterior a que se guardara el caso
+    revisiones: int
+    diagnostico_final: Diagnostico | None  # el de la revision vigente
 
 
 def _propuesta(conn: psycopg.Connection, run_id: uuid.UUID) -> tuple[datetime, str, list[Diagnostico]]:
@@ -98,11 +108,29 @@ def revisar(conn: psycopg.Connection, run_id: uuid.UUID, r: Revision) -> uuid.UU
 
 def ver(conn: psycopg.Connection, run_id: uuid.UUID) -> PropuestaRevisada:
     fecha, modelo, propuesta = _propuesta(conn, run_id)
-    caso = conn.execute("SELECT data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
+    fila = conn.execute("SELECT data FROM clinical.consultations WHERE run_id = %s", (run_id,)).fetchone()
+    caso = DatosClinicos.model_validate(fila[0]) if fila else None
     filas = conn.execute("SELECT id, created_at, decisions, final_diagnosis, final_eye, comment FROM ai.reviews "
                          "WHERE run_id = %s ORDER BY orden", (run_id,)).fetchall()
-    return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso and caso[0], propuesta=propuesta,
+    return PropuestaRevisada(run_id=run_id, fecha=fecha, modelo=modelo, caso=caso, propuesta=propuesta,
+                             caso_en_texto=list(datos_numerados(caso).values()) if caso else [],
                              revisiones=[
         RevisionGuardada(id=i, fecha=f, decisiones=d, comentario=c,
                          diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
         for i, f, d, dx, ojo, c in filas])
+
+
+def historial(conn: psycopg.Connection, limite: int) -> list[EnHistorial]:
+    """Las propuestas terminadas, de la mas reciente a la mas antigua."""
+    filas = conn.execute("""
+        SELECT r.id, r.created_at, c.data ->> 'motivo_consulta',
+               (SELECT count(*) FROM ai.reviews v WHERE v.run_id = r.id), u.final_diagnosis, u.final_eye
+        FROM ai.runs r
+        LEFT JOIN clinical.consultations c ON c.run_id = r.id
+        LEFT JOIN LATERAL (SELECT final_diagnosis, final_eye FROM ai.reviews v
+                           WHERE v.run_id = r.id ORDER BY orden DESC LIMIT 1) u ON true
+        WHERE r.task = %s AND r.status = 'completed'
+        ORDER BY r.created_at DESC, r.id LIMIT %s""", (TAREA, limite)).fetchall()
+    return [EnHistorial(run_id=i, fecha=f, motivo_consulta=m, revisiones=n,
+                        diagnostico_final=Diagnostico(diagnostico=dx, ojo=ojo) if dx else None)
+            for i, f, m, n, dx, ojo in filas]

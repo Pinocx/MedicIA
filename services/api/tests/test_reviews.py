@@ -32,6 +32,13 @@ def cliente(db):
     app.dependency_overrides.clear()
 
 
+@pytest.fixture
+def cliente_con_contexto(con_contexto):
+    app.dependency_overrides[conexion] = lambda: con_contexto
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
 def crear(db, salida=None, estado="completed", tarea="diagnosticos_diferenciales") -> uuid.UUID:
     salida = salida or respuesta()
     id = db.execute(
@@ -126,6 +133,24 @@ def test_sin_propuesta_no_se_guarda_el_caso(con_contexto, modelo):
     with pytest.raises(RuntimeError):
         pedir(con_contexto, modelo)
     assert con_contexto.execute("SELECT count(*) FROM clinical.consultations").fetchone() == (0,)
+
+
+def test_historial_del_mas_reciente_al_mas_antiguo(con_contexto, cliente_con_contexto):
+    antigua = crear(con_contexto)
+    crear(con_contexto, estado="failed")
+    crear(con_contexto, tarea="otra")
+    nueva = pedir(con_contexto, Falso()).trazabilidad.run_id
+    enviar(cliente_con_contexto, nueva, ACEPTA_Y_RECHAZA)
+    enviar(cliente_con_contexto, nueva, ACEPTA_Y_RECHAZA | {"diagnostico_final": GLAUCOMA | {"ojo": "OI"}})
+    r = cliente_con_contexto.get("/assistant/differentials").json()
+    assert [x["run_id"] for x in r] == [str(nueva), str(antigua)]
+    assert r[0]["motivo_consulta"] == DATOS.motivo_consulta and r[0]["revisiones"] == 2
+    assert r[0]["diagnostico_final"]["ojo"] == "OI"  # el de la revision vigente
+    assert r[1]["motivo_consulta"] is None and r[1]["revisiones"] == 0 and r[1]["diagnostico_final"] is None
+    assert len(cliente_con_contexto.get("/assistant/differentials?limite=1").json()) == 1
+    assert cliente_con_contexto.get("/assistant/differentials?limite=0").status_code == 422
+    detalle = cliente_con_contexto.get(f"/assistant/differentials/{nueva}/reviews").json()
+    assert "Sexo: F" in detalle["caso_en_texto"]
 
 
 def test_la_base_rechaza_un_caso_real(db):
