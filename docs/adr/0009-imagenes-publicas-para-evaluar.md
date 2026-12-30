@@ -46,6 +46,27 @@ el consentimiento ni la anonimización.
 
 El 0,70 es un criterio propio para descartar pronto, no un umbral clínico.
 
+## Resultado de FLAIR (2026-12-30)
+103 imágenes, 1,3 s por imagen con la indexación en marcha.
+
+| Medida | Con / sin | AUROC | Intervalo del 95 % |
+|---|---|---|---|
+| Grado 2 o más (principal) | 64 / 39 | 0,934 | 0,889 a 0,973 |
+| Cualquier grado | 69 / 34 | 0,920 | 0,864 a 0,964 |
+
+**No se descarta.** Límites:
+- Es un resultado optimista: FLAIR incluyó IDRiD en su entrenamiento, y no se comprobó si vio estas
+  mismas 103 imágenes.
+- Son pocas imágenes, y casi dos tercios tienen la enfermedad: no representa una consulta habitual.
+- El AUROC mide si ordena bien, no si acierta en un paciente. No hay un umbral elegido ni medida de
+  cuántos enfermos dejaría pasar.
+- Solo cubre retinopatía diabética. No dice nada de glaucoma, otras enfermedades, OCT ni fotos de
+  mala calidad. Sigue en nivel de investigación.
+
+Archivo medido: SHA-256 `8a9f4752b35d74cc35ff48b21ad44f295a6f800110ec218fc2d1c264803e4d8c`.
+Datos: P. Porwal y otros, *Indian Diabetic Retinopathy Image Dataset (IDRiD)*, IEEE DataPort, 2018,
+doi 10.21227/H25W98, CC BY 4.0.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

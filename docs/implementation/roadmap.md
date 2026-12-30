@@ -37,7 +37,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | 2.2 | Carga y control de imágenes | Pendiente |
 | 2.3 | Análisis descriptivo de imágenes | Pendiente; factibilidad comprobada con pesos al azar (ADR-0008) |
 | 2.3.1 | Contrato, registro, orquestador y adaptador simulado | Código listo, con tests |
-| 2.3.2 | Servicio local y adaptadores de FLAIR, RETFound y VisionFM | FLAIR funciona con sus pesos reales, solo en investigación; faltan evaluarlo (herramienta lista, falta el archivo de IDRiD; ADR-0009) y D-08. RETFound y VisionFM, bloqueados por licencia |
+| 2.3.2 | Servicio local y adaptadores de FLAIR, RETFound y VisionFM | FLAIR funciona con sus pesos reales, solo en investigación; pasó un primer filtro en retinopatía diabética, optimista (ADR-0009); faltan imágenes que no haya visto y D-08. RETFound y VisionFM, bloqueados por licencia |
 | 2.3.3 | Modelo para OCT | Pendiente; espera D-09 |
 | 2.4 | Diagnósticos diferenciales con casos y citas | Código listo, con tests, solo texto; ningún modelo evaluado razona con calidad suficiente |
 | 2.5 | Interfaz del médico | Pendiente |
