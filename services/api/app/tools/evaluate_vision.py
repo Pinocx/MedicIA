@@ -3,13 +3,14 @@
 Unica ruta que lee imagenes de pacientes: solo esos archivos, sin descomprimirlos, sin base de datos
 y con resultados agregados. El orquestador y el gateway las siguen bloqueando.
 
-Uso: python -m app.tools.evaluate_vision [--conjunto idrid|hygd] [--modelo flair] [--limite 5]
+Uso: python -m app.tools.evaluate_vision [--conjunto idrid|hygd|idrid-corte] [--modelo flair] [--limite 5]
 """
 import argparse
 import csv
 import hashlib
 import io
 import json
+import math
 import random
 import time
 import zipfile
@@ -104,6 +105,42 @@ def medir_hygd(resultados: list[tuple[tuple[str, int], list[float]]]) -> dict:
     return {"glaucoma_por_paciente": r, "descartado": r["ic95"][0] <= MINIMO}
 
 
+SENSIBILIDAD, ESPECIFICIDAD = 0.85, 0.825  # minimos para no descartar (ADR-0009)
+SENSIBILIDAD_AL_ELEGIR = 0.90
+
+
+def leer_ajuste_y_prueba(z: zipfile.ZipFile) -> list[tuple[str, tuple[bool, int]]]:
+    """(ruta, (es de prueba, grado)): el reparto de los autores de IDRiD."""
+    return [(ruta, (grupo == "testing", grado)) for grupo in ("training", "testing")
+            for ruta, grado in leer_prueba(z, grupo)]
+
+
+def proporcion(si: int, total: int) -> dict:
+    """Con el intervalo de Wilson del 95 %."""
+    z, p = 1.96, si / total
+    centro, ancho = p + z * z / (2 * total), z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))
+    return {"valor": round(p, 3), "aciertos": si, "total": total,
+            "ic95": [round((centro + s * ancho) / (1 + z * z / total), 3) for s in (-1, 1)]}
+
+
+def elegir_corte(enfermos: list[float]) -> float:
+    """El corte mas alto que senala al menos al 90 % de los enfermos. Se senala si puntua el corte o mas."""
+    return sorted(enfermos, reverse=True)[math.ceil(SENSIBILIDAD_AL_ELEGIR * len(enfermos)) - 1]
+
+
+def medir_corte(resultados: list[tuple[tuple[bool, int], list[float]]]) -> dict:
+    """El corte se elige con las imagenes de ajuste y se mide solo en las de prueba, que no intervienen en elegirlo."""
+    puntos = [(prueba, g, max(c[2:]) - max(c[:2])) for (prueba, g), c in resultados]
+    corte = elegir_corte([p for prueba, g, p in puntos if not prueba and g >= 2])
+    prueba = [(g, p >= corte) for es_prueba, g, p in puntos if es_prueba]
+    sens = proporcion(sum(s for g, s in prueba if g >= 2), sum(g >= 2 for g, _ in prueba))
+    esp = proporcion(sum(not s for g, s in prueba if g < 2), sum(g < 2 for g, _ in prueba))
+    return {"corte": corte, "sensibilidad": sens, "especificidad": esp,
+            "sin_senalar_por_grado": {str(k): f"{sum(not s for g, s in prueba if g == k)} de {sum(g == k for g, _ in prueba)}"
+                                      for k in range(5)},
+            "descartado": sens["valor"] < SENSIBILIDAD or esp["valor"] < ESPECIFICIDAD}
+
+
 @dataclass(frozen=True)
 class Conjunto:
     nombre: str
@@ -119,6 +156,10 @@ CONJUNTOS = {
     "idrid": Conjunto("IDRiD, prueba", "B. Disease Grading.zip", TEXTOS, leer_prueba, medir, "evaluacion-vision.json",
                       "FLAIR incluyo IDRiD en su entrenamiento: el resultado puede ser mejor que el real. "
                       "No es una validacion clinica."),
+    "idrid-corte": Conjunto("IDRiD, corte elegido en ajuste y medido en prueba", "B. Disease Grading.zip", TEXTOS,
+                            leer_ajuste_y_prueba, medir_corte, "evaluacion-vision-corte.json",
+                            "FLAIR incluyo IDRiD en su entrenamiento: el resultado puede ser mejor que el real. "
+                            "El corte no se usa en el producto. No es una validacion clinica."),
     "hygd": Conjunto("HYGD 1.1.0", "hygd-1.1.0.zip", TEXTOS_GLAUCOMA, leer_hygd, medir_hygd,
                      "evaluacion-vision-glaucoma.json",
                      "Un solo hospital, con mas enfermos que una consulta habitual. No es una validacion clinica.")}

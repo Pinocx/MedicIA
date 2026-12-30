@@ -153,3 +153,19 @@ def test_hygd_informe_agregado(monkeypatch, tmp_path):
     ejecutar(monkeypatch, tmp_path, "--conjunto", "hygd")
     texto = (tmp_path / "r.json").read_text(encoding="utf-8")
     assert json.loads(texto)["textos"] == ["no glaucoma", "glaucoma"] and "1_0" not in texto
+
+
+def test_el_corte_se_elige_en_ajuste_y_se_mide_en_prueba():
+    def r(prueba, grado, punto):
+        return (prueba, grado), [0, 0, punto, punto, punto]
+
+    ajuste = [r(False, 2, i / 10) for i in range(1, 11)] + [r(False, 0, 5)]
+    prueba = [r(True, 2, 0.3), r(True, 4, 0.1), r(True, 0, 0.1), r(True, 1, 0.9)]
+    m = ev.medir_corte(ajuste + prueba)
+    assert m["corte"] == 0.2  # senala a 9 de los 10 enfermos de ajuste
+    assert (m["sensibilidad"]["valor"], m["especificidad"]["valor"], m["descartado"]) == (0.5, 0.5, True)
+    assert m["sin_senalar_por_grado"] == {"0": "1 de 1", "1": "0 de 1", "2": "0 de 1", "3": "0 de 0", "4": "1 de 1"}
+
+
+def test_intervalo_de_una_proporcion():
+    assert ev.proporcion(9, 10) == {"valor": 0.9, "aciertos": 9, "total": 10, "ic95": [0.596, 0.982]}

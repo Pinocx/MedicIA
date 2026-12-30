@@ -216,6 +216,17 @@ límites se fijaron **con dibujos sintéticos**; estas fotos solo lo evalúan y 
 - Límites: un solo equipo de OCT, seis de cada diez imágenes son de degeneración macular y no se sabe si VisionFM ya vio
   este conjunto.
 
+## Evaluación de FLAIR con un corte fijo, fijada antes de ver resultados (2026-12-30)
+El AUROC dice si ordena bien, no cuántos enfermos dejaría pasar. Es lo que hace falta saber antes de pensar en mostrar
+una señal de retinopatía diabética.
+- IDRiD, grado 2 o más, con los mismos textos. **El corte se elige con las 413 imágenes de ajuste**: el más alto que
+  señale al menos al 90 % de los enfermos. Se mide una sola vez en las 103 de prueba, que no intervienen en elegirlo.
+- **Se descarta** si en prueba la sensibilidad es menor del 85 % o la especificidad menor del 82,5 %. Son cifras propias,
+  del orden de las que se exigieron a sistemas autónomos de cribado; no son un umbral clínico acordado con un médico.
+- Se informa cuántos ojos de cada grado quedan sin señalar. Importan sobre todo los grados 3 y 4.
+- **Superarlo no autoriza a mostrarlo:** FLAIR se entrenó con IDRiD. Sería el motivo para buscar imágenes que no haya
+  visto. El corte no se usa en el producto.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.
