@@ -184,6 +184,22 @@ límites se fijaron **con dibujos sintéticos**; estas fotos solo lo evalúan y 
   (FundusQ-Net), no un oftalmólogo.
 - No mide si la foto alcanza para diagnosticar. En OCT no hay con qué evaluarlo todavía.
 
+### Resultado (2026-12-30)
+
+| Regla | Fotos originales rechazadas, HYGD / IDRiD | Arruinadas que detecta, HYGD / IDRiD | ¿Bloquea? |
+|---|---|---|---|
+| Oscura | 0,8 % / 0 % | 100 % / 100 % | Sí |
+| Sin color | 0 % / 0 % | 100 % / 100 % | Sí |
+| Chica | 0 % / 0 % | No se midió con fotos: es una comparación directa | Sí |
+| Borrosa | 29,0 % / 14,7 % | 100 % / 100 % | **No**: rechaza demasiadas |
+| Clara | 0 % / 0 % | 45,4 % / 89,0 % | **No**: deja pasar demasiadas |
+
+- **Una foto borrosa todavía no se detiene.** Es la falla más frecuente en la práctica: queda pendiente.
+- La nitidez no es ruido: marcó 31 de las 46 fotos con peor puntaje y 86 de las 434 con mejor. Pero el límite elegido
+  con dibujos no sirve para fotos, y ajustarlo con estas incumpliría la decisión 2. Harían falta fotos propias
+  autorizadas para eso, o el criterio de un oftalmólogo.
+- Las fotos se arruinaron con filtros simples, más extremos que un defecto real.
+
 ## Evaluación de vectores en OCT, fijada antes de tener las imágenes
 **Pendiente: el conjunto OCTDL está propuesto, no aprobado ni descargado.**
 - OCTDL, versión 4: 2.064 imágenes de 821 pacientes, CC BY 4.0, [Mendeley Data](https://data.mendeley.com/datasets/sncdhf53xc/4).

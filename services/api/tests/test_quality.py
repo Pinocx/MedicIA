@@ -7,7 +7,7 @@ from PIL import Image
 from app.tools.evaluate_quality import DANOS
 from app.tools.try_vision import dibujar, dibujar_oct
 from app.vision.contract import Modalidad
-from app.vision.quality import medir, medir_imagen, problemas
+from app.vision.quality import medir, medir_imagen, motivo_de_rechazo, problemas
 
 FONDO, OCT = Modalidad.FONDO_DE_OJO, Modalidad.OCT
 
@@ -54,3 +54,8 @@ def test_medir_no_modifica_la_imagen():
 def test_un_archivo_roto_es_un_error(contenido):
     with pytest.raises(ValueError, match="no se puede leer"):
         medir(contenido)
+
+
+@pytest.mark.parametrize("dano, bloquea", [("oscura", True), ("sin_color", True), ("borrosa", False), ("clara", False)])
+def test_solo_bloquean_las_reglas_aprobadas(dano, bloquea):
+    assert bool(motivo_de_rechazo(png(DANOS[dano][0](abrir(dibujar()))), FONDO)) is bloquea

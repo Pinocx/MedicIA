@@ -15,7 +15,7 @@ from app.vision.adapters import (EN_SERVICIO, AdaptadorServicio, AdaptadorSimula
 from app.vision.contract import (Caracteristicas, Clase, Clasificacion, Imagen, Modalidad, NivelValidacion, Parecido,
                                  ResultadoImagen, Similitud, Tarea, Vector)
 from app.vision.registry import Ficha, Modo, cargar_registro
-from app.vision.service import AnalisisBloqueado, Orquestador, SinModelo, crear_orquestador
+from app.vision.service import AnalisisBloqueado, ImagenInsuficiente, Orquestador, SinModelo, crear_orquestador
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"imagen sintetica"
 RASGOS = Tarea(tipo="caracteristicas")
@@ -446,8 +446,16 @@ def test_el_permiso_no_saltea_las_demas_condiciones(db):
 
 def test_circuito_completo_con_el_simulado(db):
     o = crear_orquestador(Settings(**BASE, vision_models="retfound-cfp, simulado", vision_mode="investigacion"))
-    r, = o.analizar(db, imagen(), CLASES)
+    r, = o.analizar(db, imagen(dibujar()), CLASES)
     assert isinstance(r, ResultadoImagen) and r.modelo == "simulado" and r.checkpoint_sha256 is None
+
+
+def test_una_imagen_inservible_no_llega_al_modelo(db):
+    o = crear_orquestador(Settings(**BASE, vision_models="simulado", vision_mode="investigacion"))
+    for contenido, motivo in ((dibujar_oct(), "no parece una foto en color"), (PNG, "no se puede leer")):
+        with pytest.raises(ImagenInsuficiente, match=motivo):
+            o.analizar(db, imagen(contenido), CLASES)
+    assert [e for e, _ in filas(db)] == ["blocked", "blocked"]
 
 
 @pytest.mark.parametrize("url", ["https://ejemplo.invalid", "http://vision.ejemplo.invalid:8100", "http://192.168.0.5:8100"])

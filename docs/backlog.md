@@ -31,7 +31,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 |---|---|---|---|---|
 | MIA-12 | **Hecha, con modelo provisional** (ADR-0007 sin aceptar). Contrato del gateway y un primer proveedor | 2.1 | RF-21, RF-23 | Cambiar de proveedor no afecta al resto |
 | MIA-13 | **Hecha.** Política de datos del gateway | 2.1 | RF-22 | Lo no permitido se bloquea y se registra |
-| MIA-14 | **Hecha para casos anteriores**, solo dibujos de la lista `SHA256SUMS`. Faltan la carga desde la pantalla y el control de calidad. Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
+| MIA-14 | **Hecha para casos anteriores**, solo dibujos de la lista `SHA256SUMS`. El control de calidad frena fotos oscuras, sin color o chicas, no las borrosas (ADR-0009). Falta la carga desde la pantalla. Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
 | MIA-15 | Hallazgos descriptivos de imágenes | 2.3 | RF-06, RF-07 | Se abstiene con imágenes no aptas |
 | MIA-23 | **Hecha, sin modelos reales** (ADR-0008 sin aceptar). Contrato, registro, orquestador y adaptador simulado de modelos de imagen | 2.3.1 | RF-06, RF-22, RF-23, RF-27 | Se elige por configuración; sin derechos comerciales verificados no arranca en modo comercial; un fallo no detiene a los demás |
 | MIA-24 | **Hecha, solo para investigación** (el uso comercial espera D-08; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma, ADR-0009). FLAIR | 2.3.2 | RF-04, RF-06, RF-27 | Funciona sin red; comprueba el SHA-256; la similitud no se muestra como probabilidad |

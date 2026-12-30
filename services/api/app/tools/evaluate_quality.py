@@ -35,7 +35,7 @@ def main() -> None:
     with zipfile.ZipFile(CARPETA / CONJUNTOS[args.conjunto].archivo) as z:
         rutas = [r for r, _ in (leer_hygd(z) if args.conjunto == "hygd" else leer_idrid(z)[0])]
         for ruta in rutas:
-            with Image.open(io.BytesIO(z.read(ruta)), formats=("JPEG",)) as img:
+            with Image.open(io.BytesIO(z.read(ruta)), formats=("PNG", "JPEG")) as img:
                 lado = min(img.size)
                 img.draft("RGB", (1024, 1024))
                 foto = img.convert("RGB")

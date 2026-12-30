@@ -34,7 +34,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 | Paso | Entrega | Estado |
 |---|---|---|
 | 2.1 | Gateway multi-proveedor con política de datos | Código listo, con tests; solo Ollama local y modelo provisional (ADR-0007) |
-| 2.2 | Carga y control de imágenes | Hecha para casos anteriores, solo dibujos sintéticos; faltan la carga desde la pantalla y el control de calidad |
+| 2.2 | Carga y control de imágenes | Hecha para casos anteriores, solo dibujos sintéticos; control de calidad parcial, sin detectar fotos borrosas; falta la carga desde la pantalla |
 | 2.3 | Análisis descriptivo de imágenes | Pendiente; factibilidad comprobada con pesos al azar (ADR-0008) |
 | 2.3.1 | Contrato, registro, orquestador y adaptador simulado | Código listo, con tests |
 | 2.3.2 | Servicio local y adaptadores de FLAIR, RETFound y VisionFM | FLAIR funciona con sus pesos reales, solo en investigación; pasó un primer filtro en retinopatía diabética, optimista, y en glaucoma, por muy poco (ADR-0009); faltan imágenes de retinopatía que no haya visto y D-08. RETFound y VisionFM, bloqueados por licencia |

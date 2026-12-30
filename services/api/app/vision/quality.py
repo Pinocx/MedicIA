@@ -57,6 +57,19 @@ def medir_imagen(img: Image.Image, lado: int) -> Medidas:
     return Medidas(lado, e.mean[0], detalle / max(e.mean[0], 1), r / max(b, 1), e.stddev[0])
 
 
+# No cumplieron el criterio del ADR-0009: rechazan demasiadas fotos utiles o dejan pasar las malas.
+SIN_APROBAR = {"esta borrosa", "esta demasiado clara"}
+
+
+def motivo_de_rechazo(contenido: bytes, modalidad: Modalidad) -> str | None:
+    """Solo con las reglas aprobadas. None no significa que la foto sea buena."""
+    try:
+        graves = [p for p in problemas(medir(contenido), modalidad) if p not in SIN_APROBAR]
+    except ValueError as exc:
+        return str(exc)
+    return f"la imagen {' y '.join(graves)}" if graves else None
+
+
 def problemas(m: Medidas, modalidad: Modalidad) -> list[str]:
     """Por que no se deberia analizar. Vacio: no se encontro un problema evidente."""
     r = []

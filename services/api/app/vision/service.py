@@ -1,11 +1,11 @@
 """Orquestador de modelos de imagen (MIA-23, ADR-0008).
 
-Orden: politica de datos -> seleccion -> reutilizacion -> registro -> inferencia -> registro.
+Orden: politica de datos -> seleccion -> calidad -> reutilizacion -> registro -> inferencia -> registro.
 """
 import hashlib
 import json
 import time
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -16,8 +16,9 @@ from ..embeddings import a_pgvector
 from ..gateway.policy import TipoDato, motivo_de_bloqueo
 from ..privacy.pii import detectar_en_datos
 from .adapters import AdaptadorImagen, ErrorAdaptador, crear_adaptadores
-from .contract import (Caracteristicas, Clasificacion, Imagen, ResultadoImagen, Salida, Similitud, Tarea,
+from .contract import (Caracteristicas, Clasificacion, Imagen, Modalidad, ResultadoImagen, Salida, Similitud, Tarea,
                        TipoSalida, Vector)
+from .quality import motivo_de_rechazo
 from .registry import Ficha, Modo, cargar_registro
 
 _SALIDA = TypeAdapter(Salida)
@@ -25,6 +26,10 @@ _SALIDA = TypeAdapter(Salida)
 
 class AnalisisBloqueado(RuntimeError):
     pass
+
+
+class ImagenInsuficiente(AnalisisBloqueado):
+    """La imagen no se puede analizar por su calidad (RF-07)."""
 
 
 class SinModelo(RuntimeError):
@@ -58,10 +63,11 @@ def _comprobar(cruda: object, tarea: Tarea) -> None:
 
 class Orquestador:
     def __init__(self, registro: Mapping[str, Ficha], adaptadores: Mapping[str, AdaptadorImagen],
-                 habilitados: Sequence[str], modo: Modo, autorizados: Collection[str] = ()):
+                 habilitados: Sequence[str], modo: Modo, autorizados: Collection[str] = (),
+                 calidad: Callable[[bytes, Modalidad], str | None] = lambda *_: None):
         if desconocidos := [m for m in habilitados if m not in registro]:
             raise ValueError(f"modelos que no estan en el registro: {', '.join(desconocidos)}")
-        self.registro, self.adaptadores, self.modo = registro, adaptadores, modo
+        self.registro, self.adaptadores, self.modo, self.calidad = registro, adaptadores, modo, calidad
         # Solo importa en modo comercial: modelos con autorizacion escrita declarada por el usuario.
         self.autorizados = frozenset(autorizados) if modo is Modo.COMERCIAL else frozenset()
         self.habilitados = tuple(dict.fromkeys(habilitados))  # en orden de preferencia
@@ -104,6 +110,9 @@ class Orquestador:
             motivo = "; ".join(f"{m}: {x}" for m, x in excluidos.items()) or "no hay modelos habilitados"
             self._registrar_bloqueo(conn, imagen, tarea, motivo)
             raise SinModelo(motivo)
+        if motivo := self.calidad(imagen.contenido, imagen.modalidad):
+            self._registrar_bloqueo(conn, imagen, tarea, motivo)
+            raise ImagenInsuficiente(motivo)
         return [self._ejecutar(conn, f, imagen, tarea) for f in (elegidos if comparar else elegidos[:1])]
 
     def _registrar_bloqueo(self, conn, imagen: Imagen, tarea: Tarea, motivo: str) -> None:
@@ -183,4 +192,5 @@ def crear_orquestador(s: Settings) -> Orquestador:
     modo = Modo(s.vision_mode)
     if modo is Modo.COMERCIAL:  # basta con el permiso: no hace falta agregarlos tambien a VISION_MODELS
         habilitados += autorizados
-    return Orquestador(registro, crear_adaptadores(s.vision_url, sumas), habilitados, modo, autorizados)
+    return Orquestador(registro, crear_adaptadores(s.vision_url, sumas), habilitados, modo, autorizados,
+                       motivo_de_rechazo)

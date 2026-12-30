@@ -16,7 +16,7 @@
 | Un caso similar lleva a un diagnóstico erróneo | Mostrar las diferencias, no solo las coincidencias |
 | La base de casos está desequilibrada | Informar de su composición; no deducir frecuencias |
 | Un caso anterior tiene un diagnóstico incorrecto | Exigir diagnóstico confirmado y registrar cómo se confirmó |
-| Imagen deficiente o de otro ojo | Control de calidad y ojo obligatorio |
+| Imagen deficiente o de otro ojo | Ojo obligatorio; el control de calidad frena fotos oscuras, sin color o chicas, **no las borrosas** (ADR-0009) |
 | Una similitud o un vector se lee como diagnóstico | Tipos de salida separados y nivel de validación visible (ADR-0008) |
 | La IA atribuye al paciente un dato que no consta | Dato original junto a cada explicación y aviso; no se detecta automáticamente |
 | Cita o caso inventado | Verificación automática antes de mostrar la respuesta |
