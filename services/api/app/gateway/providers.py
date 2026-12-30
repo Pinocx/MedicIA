@@ -5,7 +5,7 @@ from ..config import Settings
 from ..embeddings import _pedir, es_url_local
 
 ESPERA = 1800  # segundos; un modelo grande sin GPU tarda minutos
-CONTEXTO = 16384
+CONTEXTO = 8192  # sin bibliografia, instrucciones, caso y casos similares usan menos de 4000; menos contexto, menos memoria
 MAX_SALIDA = 3072  # cuatro hipotesis bien explicadas usaron unos 1400; con 2048 quedaba poco margen
 
 
