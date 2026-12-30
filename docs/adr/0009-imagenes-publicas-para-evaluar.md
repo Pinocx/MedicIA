@@ -173,6 +173,22 @@ Los controles no superaron el corte, así que se midieron los modelos.
 - **Para fondo de ojo no hay motivo para cambiar FLAIR por VisionFM**, que además no permite uso comercial. Su posible
   aporte es OCT, que FLAIR no cubre y que todavía no se midió.
 
+## Evaluación de vectores en OCT, fijada antes de tener las imágenes
+**Pendiente: el conjunto OCTDL está propuesto, no aprobado ni descargado.**
+- OCTDL, versión 4: 2.064 imágenes de 821 pacientes, CC BY 4.0, [Mendeley Data](https://data.mendeley.com/datasets/sncdhf53xc/4).
+  Sus autores declaran consentimiento escrito y aprobación de un comité de ética.
+- Solo se usaría `OCTDL.zip` (399 MB, SHA-256 `637a72ff3319645aac30408d4d838189337ac0b8b0f9faabf7c8156d271f46f7`).
+  El CSV de etiquetas no hace falta: trae sexo y año, y la enfermedad y el paciente ya están en el nombre del archivo.
+- Medida: AUROC por paciente, cualquier enfermedad frente a normal, con intervalo del 95 %. Los pacientes se reparten
+  en 5 partes; quien tenga un ojo sano y otro enfermo queda en una sola parte y cuenta una vez en cada grupo.
+- Mismo clasificador, sin ajustar nada, en memoria y sin guardarlo.
+- **Primero los controles:** miniatura, ancho y, nuevo, un clasificador con el ancho y el alto. Si el límite inferior de
+  alguno supera 0,70, no se miden los modelos.
+- Se descarta al modelo cuyo límite inferior no supere 0,70. Para decir que aporta algo, el intervalo de su diferencia
+  con la miniatura no debe incluir el 0.
+- Límites: un solo equipo de OCT, seis de cada diez imágenes son de degeneración macular y no se sabe si VisionFM ya vio
+  este conjunto.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.

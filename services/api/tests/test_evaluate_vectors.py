@@ -56,8 +56,8 @@ def test_la_miniatura_no_conserva_detalles():
     img.putpixel((400, 400), (0, 0, 255))
     b = io.BytesIO()
     img.save(b, "PNG")
-    v, ancho = ev.miniatura(b.getvalue())
-    assert len(v) == 193 and ancho == 800 and v[:3] == pytest.approx([200 / 255, 100 / 255, 0], abs=0.01)
+    v, medidas = ev.miniatura(b.getvalue())
+    assert len(v) == 193 and medidas == (800, 800) and v[:3] == pytest.approx([200 / 255, 100 / 255, 0], abs=0.01)
 
 def test_idrid_respeta_el_reparto_de_sus_autores():
     b = io.BytesIO()
@@ -76,3 +76,24 @@ def test_solo_puntua_las_partes_pedidas():
     parte = ev.repartir_pacientes(casos)
     puntos = ev.puntuar(vectores, casos, parte, (0,))
     assert all((x != 0) == (parte[p] == 0) for x, (p, _) in zip(puntos, casos))
+
+
+def octdl(*rutas):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for r in rutas:
+            z.writestr(r, b"x")
+    return ev.leer_octdl(zipfile.ZipFile(b))
+
+
+def test_octdl_toma_la_clase_y_el_paciente_del_nombre():
+    lista = octdl("OCTDL/AMD/amd_12_1.jpg", "OCTDL/NO/no_12_2.jpg", "OCTDL/DME/dme_7_1.jpg")
+    assert [c for _, c in lista] == [("12", 1), ("7", 1), ("12", 0)]
+    # Un ojo sano y otro enfermo: el paciente sigue en una sola parte.
+    assert set(ev.repartir_pacientes([c for _, c in lista])) == {"12", "7"}
+
+
+@pytest.mark.parametrize("rutas", [(), ("OCTDL/XX/xx_1_1.jpg",), ("OCTDL/AMD/no_1_1.jpg",), ("OCTDL/AMD/suelta.jpg",)])
+def test_octdl_con_otra_estructura_es_un_error(rutas):
+    with pytest.raises(ValueError, match="estructura"):
+        octdl(*rutas)

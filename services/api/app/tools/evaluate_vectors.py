@@ -1,6 +1,7 @@
 """Mide si el vector de un modelo de imagen separa ojos con y sin una enfermedad (ADR-0009).
 
 HYGD: glaucoma, por paciente. IDRiD: retinopatia diabetica de grado 2 o mas, por imagen.
+OCTDL: OCT con cualquier enfermedad frente a normal, por paciente.
 
 Entrena un clasificador lineal descartable: vive en memoria y se pierde al terminar. Cada caso se
 puntua con un clasificador que no lo vio. Sin base de datos y con resultados agregados.
@@ -9,7 +10,7 @@ No es una funcion clinica.
 Mide siempre un control: lo que se consigue sin ver detalles de la foto. Si el control tambien separa a los
 enfermos, un buen resultado del modelo no prueba que reconozca la enfermedad.
 
-Uso: python -m app.tools.evaluate_vectors [--conjunto hygd|idrid] [--solo-control]
+Uso: python -m app.tools.evaluate_vectors [--conjunto hygd|idrid|octdl] [--solo-control]
        [--modelos visionfm-fundus,flair] [--limite 5]
 """
 import argparse
@@ -18,6 +19,7 @@ import io
 import json
 import math
 import random
+import re
 import time
 import zipfile
 from collections.abc import Sequence
@@ -31,9 +33,10 @@ from ..gateway.policy import TipoDato
 from ..vision.adapters import crear_adaptadores
 from ..vision.contract import Imagen, Modalidad, Tarea
 from ..vision.registry import cargar_registro
-from .evaluate_vision import CARPETA, CONJUNTOS, MAX_IMAGEN, MINIMO, auroc, con_intervalo, leer_prueba
+from .evaluate_vision import CARPETA, CONJUNTOS, MAX_IMAGEN, MINIMO, Conjunto, auroc, con_intervalo, leer_prueba, medir_hygd
 
 PARTES = 5
+CLASES_OCTDL = {"AMD", "DME", "ERM", "NO", "RAO", "RVO", "VID"}
 Caso = tuple[str, int]  # paciente (en IDRiD, imagen) y 1 si tiene la enfermedad
 
 
@@ -55,6 +58,19 @@ def leer_idrid(z: zipfile.ZipFile) -> tuple[list[tuple[str, Caso]], dict[str, in
             lista.append((ruta, (ruta, int(grado >= 2))))
             parte[ruta] = k
     return lista, parte
+
+
+def leer_octdl(z: zipfile.ZipFile) -> list[tuple[str, Caso]]:
+    """(ruta, (paciente, 1 si no es normal)), segun el nombre .../[clase]/[clase]_[paciente]_[n].jpg."""
+    lista = []
+    for ruta in sorted(n for n in z.namelist() if n.lower().endswith(".jpg") and "__MACOSX" not in n):
+        m = re.search(r"(?:^|/)([A-Z]+)/([A-Za-z]+)_(\d+)_\d+\.jpg$", ruta, re.I)
+        if not m or m[1].upper() not in CLASES_OCTDL or m[1].upper() != m[2].upper():
+            raise ValueError("el archivo no tiene la estructura esperada de OCTDL")
+        lista.append((ruta, (m[3], int(m[1].upper() != "NO"))))
+    if not lista:
+        raise ValueError("el archivo no tiene la estructura esperada de OCTDL")
+    return lista
 
 
 def _resolver(a: list[list[float]], b: list[float]) -> list[float]:
@@ -111,13 +127,13 @@ def puntuar(vectores: list[list[float]], casos: list[Caso], parte: dict[str, int
     return puntos
 
 
-def miniatura(contenido: bytes) -> tuple[list[float], float]:
-    """La foto reducida a 8 x 8 colores, y su ancho original."""
+def miniatura(contenido: bytes) -> tuple[list[float], tuple[int, int]]:
+    """La foto reducida a 8 x 8 colores, y sus medidas originales."""
     img = Image.open(io.BytesIO(contenido), formats=("PNG", "JPEG"))
-    ancho = float(img.width)
+    medidas = img.size
     img.draft("RGB", (256, 256))
     colores = img.convert("RGB").resize((8, 8), Image.Resampling.BOX).tobytes()
-    return [x / 255 for x in colores] + [1.0], ancho
+    return [x / 255 for x in colores] + [1.0], medidas
 
 
 def por_paciente(casos: list[Caso], puntos: list[float]) -> dict[Caso, float]:
@@ -144,19 +160,24 @@ def diferencia(a: dict[Caso, float], b: dict[Caso, float], n: int = 1000) -> dic
     return {"diferencia": round(resta(con, sin), 3), "ic95": [round(m[int(n * 0.025)], 3), round(m[int(n * 0.975) - 1], 3)]}
 
 
+OCTDL = Conjunto("OCTDL 4", "OCTDL.zip", (), leer_octdl, medir_hygd, "",
+                 "Un solo equipo de OCT y mas enfermos que una consulta habitual. No es una validacion clinica.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--modelos", default="visionfm-fundus,flair", help="se compara el primero con cada uno de los demas")
+    ap.add_argument("--modelos", help="por defecto, los que admiten ese tipo de imagen; se compara el primero con cada uno de los demas")
     ap.add_argument("--solo-control", action="store_true", help="mide el control sin usar ningun modelo")
     ap.add_argument("--limite", type=int, help="solo comprueba el circuito con N imagenes; no mide")
-    ap.add_argument("--conjunto", choices=("hygd", "idrid"), default="hygd")
+    ap.add_argument("--conjunto", choices=("hygd", "idrid", "octdl"), default="hygd")
     ap.add_argument("--salida")
     args = ap.parse_args()
-    conjunto = CONJUNTOS[args.conjunto]
+    es_oct = args.conjunto == "octdl"
+    conjunto = OCTDL if es_oct else CONJUNTOS[args.conjunto]
     archivo = CARPETA / conjunto.archivo
     if not archivo.is_file():
         raise SystemExit(f"Falta {archivo}. Ver docs/adr/0009-imagenes-publicas-para-evaluar.md")
-    modelos = [] if args.solo_control else args.modelos.split(",")
+    modelos = [] if args.solo_control else (args.modelos or ("visionfm-oct" if es_oct else "visionfm-fundus,flair")).split(",")
     registro = cargar_registro()
     sumas = {m: registro[m].checkpoint.sha256 for m in modelos}
     adaptadores = crear_adaptadores(get_settings().vision_url, sumas)
@@ -181,17 +202,19 @@ def main() -> None:
             raise SystemExit("una imagen es demasiado grande")
         if not args.limite:
             casos = [c for _, c in lista]
-            colores, anchos = zip(*(miniatura(z.read(r)) for r, _ in lista))
+            colores, medidas = zip(*(miniatura(z.read(r)) for r, _ in lista))
             por_miniatura = medir(puntuar(list(colores), casos, parte, evaluar))
             control = {"miniatura_8x8": resumir(por_miniatura),
-                       "ancho_de_la_foto": resumir(medir(anchos))}
+                       "ancho_de_la_foto": resumir(medir([float(a) for a, _ in medidas])),
+                       "medidas_de_la_foto": resumir(medir(puntuar([[a / 1000, b / 1000, 1.0] for a, b in medidas],
+                                                                   casos, parte, evaluar)))}
             print(f"Control, sin ver detalles: {json.dumps(control)}", flush=True)
             if args.solo_control:
                 return
         for m in modelos:
             vectores, inicio = [], time.perf_counter()
             for i, (ruta, _) in enumerate(lista, 1):
-                imagen = Imagen(z.read(ruta), Modalidad.FONDO_DE_OJO, "OD", TipoDato.IMAGEN_REAL)
+                imagen = Imagen(z.read(ruta), Modalidad.OCT if es_oct else Modalidad.FONDO_DE_OJO, "OD", TipoDato.IMAGEN_REAL)
                 adaptadores[m].validar(imagen, tarea)
                 vectores.append(list(adaptadores[m].ejecutar(imagen, tarea).valores))
                 if i % 100 == 0:
