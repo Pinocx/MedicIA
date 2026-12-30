@@ -97,3 +97,10 @@ def test_octdl_toma_la_clase_y_el_paciente_del_nombre():
 def test_octdl_con_otra_estructura_es_un_error(rutas):
     with pytest.raises(ValueError, match="estructura"):
         octdl(*rutas)
+
+
+def test_vectores_iguales_no_distinguen_nada():
+    _, casos = datos(0)
+    puntos = ev.puntuar([[4.288, 2.848, 1.0]] * len(casos), casos, None, (0,))
+    parte = ev.repartir_pacientes(casos)
+    assert len({p for p, c in zip(puntos, casos) if parte[c[0]] == 0}) == 1

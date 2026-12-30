@@ -116,10 +116,13 @@ def puntuar(vectores: list[list[float]], casos: list[Caso], parte: dict[str, int
         medias = [sum(g[i][j] for j in dentro) / m for i in range(n)]  # de cada imagen con las de entrenamiento
         total = sum(medias[i] for i in dentro) / m
         nucleo = [[g[i][j] - medias[i] - medias[j] + total for j in dentro] for i in dentro]
+        base = sum(casos[i][1] for i in dentro) / m
         regla = sum(nucleo[i][i] for i in range(m)) / m
+        if regla < 1e-12:  # todos los vectores son iguales: no hay nada que aprender
+            puntos = [base if parte[c[0]] == k else p for c, p in zip(casos, puntos)]
+            continue
         for i in range(m):
             nucleo[i][i] += regla
-        base = sum(casos[i][1] for i in dentro) / m
         pesos = _resolver(nucleo, [casos[i][1] - base for i in dentro])
         for i in range(n):
             if parte[casos[i][0]] == k:
