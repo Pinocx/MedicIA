@@ -216,6 +216,12 @@ docker compose --profile test run --rm --build test
 
 Cubren la salud de la API, las migraciones, el formato, el conjunto y la carga de los casos, el detector de datos personales, el registro, el OCR, la extracción y división del texto, la comparación y creación de embeddings y el descargador. Las pruebas de base de datos usan una base temporal que se borra al terminar.
 
+## Copia de seguridad
+```powershell
+docker compose --profile backup run --rm backup
+```
+Copia la base y los archivos a `backups/`, fuera de Git. Cómo comprobarla y restaurarla: [copia-de-seguridad.md](docs/operations/copia-de-seguridad.md).
+
 ## Detener servicios
 
 ```powershell

@@ -138,6 +138,94 @@ services:
     volumes:
       - ./data/synthetic:/data/synthetic:ro
 
+  # Copia de seguridad local (docs/operations/copia-de-seguridad.md):
+  #   docker compose --profile backup run --rm backup
+  # Primero la base y despues los archivos: asi todo lo que cita la base esta en la copia. No borra nada.
+  backup-db:
+    profiles: ["backup"]
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/bash", "-euc"]
+    command:
+      - |
+        export PGPASSWORD="$$POSTGRES_PASSWORD"
+        mkdir -p /backups/db
+        archivo="/backups/db/medic_ia-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+        pg_dump -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Fc -f "$$archivo.parcial"
+        pg_restore --list "$$archivo.parcial" > /dev/null
+        mv "$$archivo.parcial" "$$archivo"
+        echo "Base copiada: $$archivo"
+    restart: "no"
+
+  backup:
+    profiles: ["backup"]
+    image: minio/mc:latest
+    env_file: .env
+    depends_on:
+      backup-db:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-euc"]
+    command:
+      - |
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" > /dev/null
+        for b in "$$MINIO_BUCKET_ORIGINALS" "$$MINIO_BUCKET_NORMALIZED"; do
+          mc mirror --quiet --overwrite "local/$$b" "/backups/files/$$b"
+        done
+        echo "Archivos copiados en backups/files"
+    restart: "no"
+
+  # Restaura la ultima copia en una base temporal, la compara con la que esta en uso y borra la temporal:
+  #   docker compose --profile backup run --rm backup-check
+  restore-check:
+    profiles: ["backup"]
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups:ro
+    entrypoint: ["/bin/bash", "-euc"]
+    command:
+      - |
+        export PGPASSWORD="$$POSTGRES_PASSWORD" PGHOST=postgres PGUSER="$$POSTGRES_USER"
+        archivo="$$(ls /backups/db/*.dump | sort | tail -n 1)"
+        echo "Restaurando $$archivo en una base temporal"
+        dropdb --if-exists --maintenance-db=postgres medic_ia_restore_check
+        createdb --maintenance-db=postgres medic_ia_restore_check
+        pg_restore --exit-on-error --no-owner -d medic_ia_restore_check "$$archivo"
+    restart: "no"
+
+  backup-check:
+    profiles: ["backup"]
+    build:
+      context: ./services/api
+      target: runtime
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      MINIO_ENDPOINT: minio:9000
+    depends_on:
+      restore-check:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./services/api/app:/srv/app:ro
+      - ./backups:/backups:ro
+    command: python -m app.tools.check_backup
+    restart: "no"
+
 networks:
   vision:
     internal: true  # sin salida a internet

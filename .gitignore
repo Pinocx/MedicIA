@@ -57,3 +57,7 @@ reports/*
 data/data.txt
 *.PDF
 *.zip
+
+# --- Copias de seguridad: incluyen libros y la base; NUNCA al repo ---
+backups/*
+!backups/.gitkeep
