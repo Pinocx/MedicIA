@@ -227,6 +227,21 @@ una señal de retinopatía diabética.
 - **Superarlo no autoriza a mostrarlo:** FLAIR se entrenó con IDRiD. Sería el motivo para buscar imágenes que no haya
   visto. El corte no se usa en el producto.
 
+### Resultado (2026-12-30): se descarta con este corte
+
+| Medida, en las 103 de prueba | Resultado | Intervalo del 95 % | Mínimo |
+|---|---|---|---|
+| Enfermos que señala (sensibilidad) | 53 de 64, el 82,8 % | 71,8 a 90,1 % | 85 % |
+| Sanos o leves que no señala (especificidad) | 36 de 39, el 92,3 % | 79,7 a 97,3 % | 82,5 % |
+
+- **Deja pasar 11 de 64 enfermos:** 9 de 32 en grado 2, 2 de 19 en grado 3 y ninguno de 13 en grado 4.
+- Quedó a 2 aciertos del mínimo. No se prueba otro corte: elegirlo mirando la prueba invalidaría la medición.
+- Con 64 enfermos el intervalo es amplio: no se puede afirmar que el valor real esté por debajo del 85 %, pero tampoco
+  que lo supere. Y es un resultado optimista, porque FLAIR se entrenó con IDRiD.
+- **Consecuencia:** Medic IA no muestra ninguna señal obtenida de la imagen, ni la usa en los diagnósticos.
+- Lo que falta es otro tipo de pieza: un clasificador entrenado para la tarea, con imágenes autorizadas para eso. Requiere
+  otro ADR y decisión del responsable.
+
 ## Alternativas
 - Solo imágenes sintéticas: sin riesgo de privacidad, pero no mide la calidad.
 - Messidor-2 y APTOS: no permiten uso comercial. PAPILA: no declara licencia.
