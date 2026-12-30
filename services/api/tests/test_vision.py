@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from app.config import Settings
 from app.gateway.policy import TipoDato
 from app.migrate import apply_migrations
+from app.tools.try_vision import dibujar
 from app.vision.adapters import (EN_SERVICIO, AdaptadorServicio, AdaptadorSimulado, ErrorAdaptador,
                                  crear_adaptadores)
 from app.vision.contract import (Caracteristicas, Clase, Clasificacion, Imagen, Modalidad, NivelValidacion, Parecido,
@@ -109,8 +110,8 @@ def test_ningun_modelo_puede_atribuirse_la_conclusion_del_medico():
 def test_registro_versionado():
     r = cargar_registro()
     assert {"flair", "retfound-cfp", "retfound-oct", "visionfm-fundus", "ret-clip", "dinov2-base"} <= set(r)
-    # Hoy no hay ningun modelo real integrado ni con derechos comerciales verificados.
-    assert [f.id for f in r.values() if f.estado == "disponible"] == ["simulado"]
+    # FLAIR es el unico modelo real habilitado, y ninguno tiene derechos comerciales verificados.
+    assert [f.id for f in r.values() if f.estado == "disponible"] == ["simulado", "flair"]
     assert not [f.id for f in r.values() if f.uso_comercial == "verificado"]
     assert all(f.nivel_validacion is NivelValidacion.INVESTIGACION for f in r.values())
 
@@ -375,6 +376,12 @@ def test_los_modelos_del_servicio_estan_en_el_registro():
     r = cargar_registro()
     assert set(EN_SERVICIO) <= set(r) and set(crear_adaptadores("http://vision:8100", {})) == {"simulado", *EN_SERVICIO}
     assert all(t.tipo.value != "clasificacion" for m in EN_SERVICIO for t in r[m].tareas)
+
+
+def test_los_dibujos_de_prueba_son_png_distintos_y_repetibles():
+    dibujos = [dibujar(x) for x in (None, "exudados", "hemorragias")]
+    assert len(set(dibujos)) == 3 and dibujar() == dibujos[0]
+    assert all(b.startswith(b"\x89PNG\r\n\x1a\n") for b in dibujos)
 
 
 # --- Configuracion real ---

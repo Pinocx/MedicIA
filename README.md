@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas; faltan los libros |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | Servicio local listo para FLAIR, RETFound y VisionFM, **sin sus pesos**; falta también la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación y sin evaluar; RETFound y VisionFM, bloqueados por licencia. Falta la carga de imágenes ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz y revisión médica | Pendiente |
@@ -138,7 +138,7 @@ docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si
 ```
 
 ## Modelos de imagen
-`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. **Ninguno está habilitado: faltan sus pesos**, y no hay endpoint. Solo funciona uno simulado, que no analiza la imagen. Se configura en `.env`:
+`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación y sin evaluar su calidad**. No hay endpoint. Se configura en `.env`:
 
 | Variable | Valor por defecto | Uso |
 |---|---|---|
@@ -160,7 +160,13 @@ Los pesos van en `data/models/`, que Git ignora. Cada archivo debe coincidir con
 | `retfound-cfp`, `retfound-oct` | `retfound/RETFound_mae_natureCFP.pth`, `retfound/RETFound_mae_natureOCT.pth` | CC BY-NC 4.0; 4 GB cada uno, con cuenta y formulario |
 | `visionfm-fundus`, `visionfm-oct` | `visionfm/VFM_Fundus_weights.pth`, `visionfm/VFM_OCT_weights.pth` | No comercial; Google Drive |
 
-Copiarlos no los habilita: el modelo debe figurar como `disponible` en el registro y en `VISION_MODELS`.
+Las direcciones y versiones exactas están en el registro. Para probar FLAIR con dibujos sintéticos:
+
+```bash
+docker compose exec api python -m app.tools.try_vision
+```
+
+Copiar los pesos no habilita un modelo: debe figurar como `disponible` en el registro y en `VISION_MODELS`.
 Pruebas del servicio, con pesos al azar: `docker compose --profile test run --rm --build vision-test`.
 
 ## Reportes de casos publicados

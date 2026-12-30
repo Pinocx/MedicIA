@@ -3,6 +3,7 @@ import argparse
 import base64
 import hashlib
 import io
+import time
 
 import pytest
 import timm
@@ -63,7 +64,8 @@ def carpeta(tmp_path, monkeypatch):
     save_file(red.state_dict() | {"text_model.model.embeddings.position_ids": torch.arange(512)[None]},
               tmp_path / f.archivo)
     monkeypatch.setattr(main, "CARPETA", tmp_path)
-    return tmp_path
+    yield tmp_path
+    main._vaciar()
 
 
 def pedir(carpeta, modelo, contenido=None, sha=None, **otros):
@@ -96,6 +98,43 @@ def test_los_modelos_sin_texto_no_comparan(carpeta, modelo):
 def test_similitud_necesita_textos(carpeta):
     assert pedir(carpeta, "flair", tipo="similitud").status_code == 422
     assert pedir(carpeta, "flair", textos=["normal"]).status_code == 422
+
+
+# --- Memoria ---
+
+def test_solo_un_modelo_en_memoria_y_no_se_recarga(carpeta, monkeypatch):
+    cargas = []
+    for m in ("retfound-cfp", "flair"):
+        clase = models.MODELOS[m]
+        monkeypatch.setattr(clase, "cargar", lambda self, m=m, f=clase.cargar: (cargas.append(m), f(self))[1])
+    for m in ("flair", "flair", "retfound-cfp", "flair"):
+        assert pedir(carpeta, m).status_code == 200
+    assert cargas == ["flair", "retfound-cfp", "flair"] and main._cargado["clave"][0] is models.FLAIR
+
+
+def test_el_modelo_se_libera_sin_uso(carpeta, monkeypatch):
+    monkeypatch.setattr(main, "OCIOSO", 0.05)
+    pedir(carpeta, "flair")
+    for _ in range(100):
+        if not main._cargado:
+            break
+        time.sleep(0.05)
+    assert not main._cargado and pedir(carpeta, "flair").status_code == 200
+
+
+def test_un_vencimiento_viejo_no_libera_el_modelo_en_uso(carpeta):
+    pedir(carpeta, "flair")
+    viejo = main._cargado["turno"]
+    pedir(carpeta, "flair")
+    main._vencer(viejo)
+    assert main._cargado
+
+
+def test_si_los_pesos_cambian_no_usa_los_de_memoria(carpeta):
+    pedir(carpeta, "visionfm-oct")
+    sha = main._cargado["clave"][1]
+    guardar_vit("visionfm-oct", carpeta / models.MODELOS["visionfm-oct"].archivo, {"head.x": torch.ones(3)})
+    assert "SHA-256" in pedir(carpeta, "visionfm-oct", sha=sha).text
 
 
 # --- Pesos ---

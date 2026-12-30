@@ -13,7 +13,7 @@
 | Ingesta de casos | Validar y cargar casos anteriores e imágenes | Casos sin imágenes |
 | Búsqueda | Casos similares y bibliografía | Existe, sin imágenes |
 | Gateway de IA | Proveedores, política de datos y registro | Existe, solo con Ollama local |
-| Modelos de imagen | Registro, orquestador y adaptadores | Existen la base y el servicio `vision`, sin los pesos de ningún modelo (ADR-0008, propuesto) |
+| Modelos de imagen | Registro, orquestador y adaptadores | Existen la base y el servicio `vision`, con FLAIR solo para investigación (ADR-0008, propuesto) |
 | Asistente | Reunir el contexto y generar diferenciales | Existe, solo texto; sin un modelo de calidad suficiente |
 | Interfaz | Carga del caso y revisión médica | Pendiente |
 

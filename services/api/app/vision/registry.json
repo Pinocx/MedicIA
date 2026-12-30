@@ -53,7 +53,7 @@
     "id": "flair",
     "familia": "FLAIR",
     "version": "5f6bdd0",
-    "estado": "no_integrado",
+    "estado": "disponible",
     "simulado": false,
     "modalidades": [
       "fondo_de_ojo"
@@ -103,7 +103,7 @@
     },
     "uso_comercial": "sin_verificar",
     "nivel_validacion": "investigacion",
-    "notas": "Primer candidato (ADR-0008). Adaptador listo; faltan sus pesos (533 MB) y el vocabulario de Bio_ClinicalBERT. Espera D-08."
+    "notas": "Solo para investigacion con imagenes sinteticas: el uso comercial espera D-08. Da los mismos numeros que el codigo original."
   },
   {
     "id": "dinov2-base",

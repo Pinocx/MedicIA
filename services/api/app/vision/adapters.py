@@ -62,7 +62,7 @@ class AdaptadorSimulado:
 
 
 class AdaptadorServicio:
-    """Modelo real, en el servicio local 'vision' (services/vision). El carga y libera los pesos en cada pedido."""
+    """Modelo real, en el servicio local 'vision' (services/vision). El administra la memoria: guarda un solo modelo."""
 
     def __init__(self, url: str, modelo: str, version_preproceso: str, checkpoint_sha256: str | None):
         self.url, self.modelo, self.sha256 = url.rstrip("/"), modelo, checkpoint_sha256

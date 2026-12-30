@@ -1,6 +1,6 @@
 # ADR-0008: Modelos de imagen y uso comercial previsto
 
-- Estado: Propuesto. La base común y los adaptadores están programados; ningún modelo está habilitado
+- Estado: Propuesto. La base común y los adaptadores están programados; FLAIR funciona solo en modo investigación
 - Fecha: 2026-12-29
 - Relacionado con: D-02 y D-04, que siguen abiertas; ADR-0002 y ADR-0007
 
@@ -13,7 +13,8 @@ El uso futuro de Medic IA será comercial, y eso limita qué modelos y datos pue
    (ADR-0003), y no autoriza ningún uso con pacientes.
 2. **Licencias.** En modo comercial solo arranca un modelo con derechos comerciales verificados.
    Se revisan por separado código, pesos, datos de entrenamiento y dependencias.
-3. **Primer candidato para fondo de ojo: FLAIR.** Se habilita después de la revisión legal.
+3. **Primer candidato para fondo de ojo: FLAIR.** En modo investigación ya
+   puede usarse con imágenes sintéticas; el uso comercial espera la revisión legal.
 4. **OCT: sin modelo elegido.** DINOv2 es el candidato base; necesita un clasificador entrenado.
 5. **RETFound y VisionFM quedan bloqueados** hasta tener autorización escrita. RET-CLIP se descarta.
 6. **Un adaptador por modelo**, con un contrato común y su propio preprocesamiento. Un orquestador
@@ -80,17 +81,28 @@ vocabulario del texto.
 
 ### Adaptadores (2026-12-30)
 `services/vision/` carga FLAIR, RETFound (fondo de ojo y OCT) y VisionFM (fondo de ojo y OCT). Se
-probó con **pesos al azar en el formato de cada modelo**, no con los reales:
+probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con los reales:
 
 - Los 520 tensores de FLAIR coinciden en nombre y forma con la cabecera del archivo publicado.
   En RETFound y VisionFM el formato se dedujo del código de sus autores: falta confirmarlo.
 - Rechaza pesos con otro SHA-256 o que no encajen por completo, y no ejecuta código de los `.pth`.
-- El contenedor no tiene salida a internet. Los pesos se cargan y liberan en cada pedido.
+- El contenedor no tiene salida a internet. Guarda un solo modelo en memoria y lo libera tras 2
+  minutos sin uso.
 - RETFound tardó de 18 a 24 s por imagen de API a servicio, con la indexación en marcha, casi todo
-  en cargar los pesos. **Supera el límite de 10 s**: si se elige, habrá que mantenerlo en memoria.
-- FLAIR no se probó completo entre contenedores: falta su vocabulario. Sus tests usan una versión reducida.
+  en cargar los pesos. No se volvió a medir desde que el modelo queda en memoria.
 - RETFound no publica la normalización final de su vector, que se aprende al ajustar. Su vector
   sirve como base para un clasificador, no como hallazgo.
+
+### FLAIR con sus pesos reales (2026-12-30)
+- Da **exactamente los mismos números que el código original** en tres imágenes sin contenido clínico
+  y cuatro textos.
+- Con la indexación en marcha: 12,4 s la primera imagen, con la carga, y de 1,0 a 1,3 s las
+  siguientes; 0,9 GB. **La primera supera el límite de 10 s.**
+- En tres dibujos sintéticos de un fondo de ojo, el texto con más parecido fue siempre "a cat", y las
+  lesiones dibujadas no subieron como se esperaría. Son dibujos esquemáticos: **no mide su calidad**.
+  Sí muestra que **no rechaza textos ni imágenes ajenos a lo que aprendió**, y que un coseno suelto
+  no significa nada. Antes de mostrarlo hacen falta un control de calidad de la imagen, textos
+  cerrados y versionados, y una evaluación con imágenes adecuadas (D-02).
 
 **RETFound y VisionFM siguen bloqueados**: tener el adaptador no cambia su licencia.
 
@@ -117,4 +129,4 @@ probó con **pesos al azar en el formato de cada modelo**, no con los reales:
 - Integrar los tres modelos desde el inicio: descartado por licencia y complejidad.
 
 ## Para aceptarlo
-Revisión legal de FLAIR, permiso para descargar sus pesos y decisión sobre D-02.
+Revisión legal de FLAIR y decisión sobre D-02.
