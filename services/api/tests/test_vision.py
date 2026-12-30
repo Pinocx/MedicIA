@@ -110,8 +110,8 @@ def test_ningun_modelo_puede_atribuirse_la_conclusion_del_medico():
 def test_registro_versionado():
     r = cargar_registro()
     assert {"flair", "retfound-cfp", "retfound-oct", "visionfm-fundus", "ret-clip", "dinov2-base"} <= set(r)
-    # FLAIR es el unico modelo real habilitado, y ninguno tiene derechos comerciales verificados.
-    assert [f.id for f in r.values() if f.estado == "disponible"] == ["simulado", "flair"]
+    # Ninguno tiene derechos comerciales verificados.
+    assert [f.id for f in r.values() if f.estado == "disponible"] == ["simulado", "flair", "retfound-cfp", "retfound-oct"]
     assert not [f.id for f in r.values() if f.uso_comercial == "verificado"]
     assert all(f.nivel_validacion is NivelValidacion.INVESTIGACION for f in r.values())
 
@@ -400,6 +400,46 @@ def test_todos_los_modelos_del_registro_estan_excluidos_en_modo_comercial(db):
     todos = ",".join(cargar_registro())
     with pytest.raises(SinModelo):
         crear_orquestador(Settings(**BASE, vision_models=todos)).analizar(db, imagen(), RASGOS)
+
+
+@pytest.mark.parametrize("valor, esperado", [
+    ("si", True), ("sí", True), ("SI", True), ("true", True), ("no", False), ("", False), (" No ", False)])
+def test_el_permiso_comercial_se_escribe_si_o_no(monkeypatch, valor, esperado):
+    monkeypatch.setenv("RETFOUND_USO_COMERCIAL", valor)
+    s = Settings(**BASE)
+    assert s.retfound_uso_comercial is esperado and s.visionfm_uso_comercial is False
+
+
+def test_un_permiso_mal_escrito_es_un_error():
+    with pytest.raises(ValidationError):
+        Settings(**BASE, retfound_uso_comercial="quizas")
+
+
+def excluidos(**cambios) -> dict[str, str]:
+    return crear_orquestador(Settings(**BASE, **cambios)).seleccionar(imagen(), RASGOS)[1]
+
+
+def test_el_permiso_habilita_solo_esa_familia_en_modo_comercial(monkeypatch):
+    sin_verificar = "derechos comerciales sin verificar"
+    monkeypatch.setattr(AdaptadorServicio, "motivo_no_disponible", lambda _: None)
+    assert excluidos() == {}  # sin permiso ni VISION_MODELS no hay nada habilitado
+    assert excluidos(vision_models="retfound-cfp,flair") == {"retfound-cfp": sin_verificar, "flair": sin_verificar}
+    o = crear_orquestador(Settings(**BASE, vision_models="flair", retfound_uso_comercial="si"))
+    elegidos, fuera = o.seleccionar(imagen(), RASGOS)
+    assert [f.id for f in elegidos] == ["retfound-cfp"]
+    assert fuera == {"flair": sin_verificar, "retfound-oct": "no admite fondo_de_ojo"}
+
+
+def test_el_permiso_no_saltea_las_demas_condiciones(db):
+    f = ficha(uso_comercial="prohibido")
+    for cambios, motivo in (({"estado": "bloqueado"}, "estado bloqueado"), ({"simulado": True}, "es un modelo simulado")):
+        o = Orquestador({"m": ficha(uso_comercial="prohibido", **cambios)}, {"m": Espia()}, ["m"], COM, ["m"])
+        assert o.seleccionar(imagen(), RASGOS)[1] == {"m": motivo}
+    o = Orquestador({"m": f}, {"m": Espia()}, ["m"], COM, ["m"])
+    with pytest.raises(AnalisisBloqueado):
+        o.analizar(db, imagen(tipo=TipoDato.IMAGEN_REAL), RASGOS)
+    r, = o.analizar(db, imagen(), RASGOS)
+    assert r.nivel_validacion == "investigacion" and any("autorizacion declarada" in a for a in r.avisos)
 
 
 def test_circuito_completo_con_el_simulado(db):

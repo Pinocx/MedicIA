@@ -16,7 +16,8 @@ El uso futuro de Medic IA será comercial, y eso limita qué modelos y datos pue
 3. **Primer candidato para fondo de ojo: FLAIR.** En modo investigación ya
    puede usarse con imágenes sintéticas; el uso comercial espera la revisión legal.
 4. **OCT: sin modelo elegido.** DINOv2 es el candidato base; necesita un clasificador entrenado.
-5. **RETFound y VisionFM quedan bloqueados** hasta tener autorización escrita. RET-CLIP se descarta.
+5. **RETFound y VisionFM: solo investigación local, sin uso comercial** (cambio del 2026-12-30, abajo).
+   RET-CLIP se descarta.
 6. **Un adaptador por modelo**, con un contrato común y su propio preprocesamiento. Un orquestador
    elige el modelo según la configuración y un registro versionado, no según el código.
 7. **Los modelos reales correrán en un servicio local aparte**, sin red, para no cargar PyTorch en
@@ -104,7 +105,19 @@ probó con **pesos al azar en el formato de cada modelo**; después, FLAIR con l
   no significa nada. Antes de mostrarlo hacen falta un control de calidad de la imagen, textos
   cerrados y versionados, y la evaluación del ADR-0009.
 
-**RETFound y VisionFM siguen bloqueados**: tener el adaptador no cambia su licencia.
+### RETFound y VisionFM en local (2026-12-30)
+El usuario decidió usarlos en su equipo, como prueba y sin fin comercial. Antes estaban bloqueados del todo.
+
+- `RETFOUND_USO_COMERCIAL` y `VISIONFM_USO_COMERCIAL` valen `no`. Con `no`, solo funcionan en modo investigación.
+- Con `si`, los modelos de esa familia se habilitan también en modo comercial, sin tocar código. **Solo debe
+  ponerse con la autorización escrita de los autores guardada**: el sistema no puede comprobarla.
+- El permiso no cambia nada más: siguen haciendo falta los pesos con su SHA-256, el nivel de validación no sube y
+  las imágenes reales siguen bloqueadas.
+- **Riesgo sin resolver:** la licencia es no comercial y Medic IA tiene un destino comercial. Usarlos para
+  desarrollar el producto puede no contar como uso no comercial. Hay que preguntarlo a los autores junto con la
+  autorización; hasta entonces, nada obtenido con ellos (vectores, clasificadores, mediciones) pasa al producto.
+- Ninguno da un hallazgo por sí solo: entregan un vector. Hace falta entrenar un clasificador.
+- VisionFM espera sus pesos: los autores no publican el SHA-256, así que se fija al descargarlos.
 
 ## Evidencia publicada
 - [FOCUS](https://arxiv.org/pdf/2609.33158) evalúa los cuatro modelos de retina. Ninguna familia

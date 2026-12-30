@@ -10,7 +10,7 @@ Medic IA asiste al oftalmólogo en el diagnóstico. A partir de los datos clíni
 |---|---|
 | Bibliografía | Inventario, registro, OCR, texto por página y detección de datos de pacientes, fragmentos con sección y página, vectores locales y búsqueda con citas en 39 libros y documentos y 33 reportes de casos |
 | Casos anteriores | Formato, tablas, 18 casos sintéticos y cargador y búsqueda de similares con pesos provisionales; faltan las imágenes |
-| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, bloqueados por licencia. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
+| Imágenes | FLAIR funciona en un servicio local, solo para investigación, con una medición optimista en retinopatía diabética y otra débil en glaucoma ([ADR-0009](docs/adr/0009-imagenes-publicas-para-evaluar.md)); RETFound y VisionFM, solo para investigación local y todavía sin sus pesos. Los casos anteriores admiten solo dibujos sintéticos ([ADR-0008](docs/adr/0008-modelos-de-imagen.md)) |
 | Gateway de IA | Política de datos y registro, solo con Ollama local |
 | Diagnósticos diferenciales | Código listo, solo texto; el modelo probado no tiene calidad suficiente ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)) |
 | Interfaz | Primera versión en `/ui`: caso, casos similares y bibliografía ([ADR-0010](docs/adr/0010-interfaz-web.md)). Faltan la carga de imágenes desde la pantalla, los diferenciales y la revisión médica |
@@ -144,13 +144,15 @@ Con los servicios en marcha y Ollama abierto, entrá en <http://localhost:8000/u
 `POST /assistant/alarms` señala posibles urgencias, sin IA, con una lista de preguntas de sí o no y reglas sobre el texto. Está **apagado**: es un [borrador](docs/specialties/signos-de-alarma.md) que debe aprobar un oftalmólogo. Para probarlo con casos sintéticos, `ALARMS_DRAFT=true` en `.env`.
 
 ## Modelos de imagen
-`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. El único real habilitado es **FLAIR, solo para investigación**; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma; eso no lo valida. No hay endpoint. Se configura en `.env`:
+`app/vision/` elige un modelo del registro (`app/vision/registry.json`), aplica la política de datos y guarda cada uso en `ai.vision_runs`. Los modelos corren en `services/vision/`, un servicio aparte y sin salida a internet. FLAIR funciona, **solo para investigación**; pasó un primer filtro en retinopatía diabética y, por muy poco, en glaucoma; eso no lo valida. No hay endpoint. Se configura en `.env`:
 
 | Variable | Valor por defecto | Uso |
 |---|---|---|
 | `VISION_MODELS` | vacío | Modelos habilitados, separados por comas y por orden de preferencia |
 | `VISION_MODE` | `comercial` | `comercial` excluye los modelos simulados y los que no tengan derechos comerciales verificados; `investigacion` permite además comparar varios |
 | `VISION_URL` | `http://vision:8100` | Servicio local de modelos |
+| `RETFOUND_USO_COMERCIAL` | `no` | `si` habilita RETFound en modo comercial. **Solo con la autorización escrita de los autores** |
+| `VISIONFM_USO_COMERCIAL` | `no` | Lo mismo para VisionFM |
 
 Para iniciar el servicio:
 
@@ -178,6 +180,8 @@ Para medir FLAIR, copiá `B. Disease Grading.zip` de IDRiD y el ZIP de HYGD, con
 docker compose exec api python -m app.tools.evaluate_vision                   # IDRiD, retinopatía diabética
 docker compose exec api python -m app.tools.evaluate_vision --conjunto hygd   # HYGD, glaucoma
 ```
+
+Al pasar un permiso a `si`, hay que tener los pesos copiados y reiniciar con `docker compose up -d api`. El permiso resuelve la licencia, no la calidad: el nivel de validación no cambia.
 
 Copiar los pesos no habilita un modelo: debe figurar como `disponible` en el registro y en `VISION_MODELS`.
 Pruebas del servicio, con pesos al azar: `docker compose --profile test run --rm --build vision-test`.

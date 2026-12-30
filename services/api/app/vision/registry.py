@@ -79,12 +79,14 @@ class Ficha(_Estricto):
             raise ValueError(f"{self.id}: un modelo disponible necesita el SHA-256 de sus pesos")
         return self
 
-    def motivo_de_exclusion(self, modalidad: Modalidad, tarea: Tarea, modo: Modo) -> str | None:
+    def motivo_de_exclusion(self, modalidad: Modalidad, tarea: Tarea, modo: Modo,
+                            autorizado: bool = False) -> str | None:
+        """'autorizado': el usuario declaro en la configuracion que tiene la autorizacion escrita de los autores."""
         if self.estado != "disponible":
             return f"estado {self.estado}"
         if modo is Modo.COMERCIAL and self.simulado:
             return "es un modelo simulado"
-        if modo is Modo.COMERCIAL and self.uso_comercial != "verificado":
+        if modo is Modo.COMERCIAL and self.uso_comercial != "verificado" and not autorizado:
             return "derechos comerciales sin verificar"
         if modalidad not in self.modalidades:
             return f"no admite {modalidad.value}"

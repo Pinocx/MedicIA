@@ -159,7 +159,7 @@
     "id": "retfound-cfp",
     "familia": "RETFound",
     "version": "556830f",
-    "estado": "bloqueado",
+    "estado": "disponible",
     "simulado": false,
     "modalidades": [
       "fondo_de_ojo"
@@ -203,13 +203,13 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Adaptador listo. Requiere autorizacion escrita; sus pesos (4 GB) piden cuenta y formulario."
+    "notas": "Solo investigacion local. En modo comercial exige RETFOUND_USO_COMERCIAL=si, con autorizacion escrita. Sus pesos (4 GB) piden cuenta y formulario."
   },
   {
     "id": "retfound-oct",
     "familia": "RETFound",
     "version": "8e551e2",
-    "estado": "bloqueado",
+    "estado": "disponible",
     "simulado": false,
     "modalidades": [
       "oct"
@@ -253,13 +253,13 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Checkpoint distinto del de fondo de ojo. Adaptador listo. Requiere autorizacion escrita; sus pesos (4 GB) piden cuenta y formulario."
+    "notas": "Checkpoint distinto del de fondo de ojo. Solo investigacion local. En modo comercial exige RETFOUND_USO_COMERCIAL=si, con autorizacion escrita. Sus pesos (4 GB) piden cuenta y formulario."
   },
   {
     "id": "visionfm-fundus",
     "familia": "VisionFM",
     "version": "sin fijar",
-    "estado": "bloqueado",
+    "estado": "no_integrado",
     "simulado": false,
     "modalidades": [
       "fondo_de_ojo"
@@ -301,13 +301,13 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Adaptador listo. Requiere autorizacion escrita; los autores no publican el SHA-256."
+    "notas": "Un codificador por modalidad. Solo investigacion local; falta fijar el SHA-256 al descargar los pesos. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita."
   },
   {
     "id": "visionfm-oct",
     "familia": "VisionFM",
     "version": "sin fijar",
-    "estado": "bloqueado",
+    "estado": "no_integrado",
     "simulado": false,
     "modalidades": [
       "oct"
@@ -349,7 +349,7 @@
     },
     "uso_comercial": "prohibido",
     "nivel_validacion": "investigacion",
-    "notas": "Un codificador por modalidad. Adaptador listo. Requiere autorizacion escrita; los autores no publican el SHA-256."
+    "notas": "Un codificador por modalidad. Solo investigacion local; falta fijar el SHA-256 al descargar los pesos. En modo comercial exige VISIONFM_USO_COMERCIAL=si, con autorizacion escrita."
   },
   {
     "id": "ret-clip",

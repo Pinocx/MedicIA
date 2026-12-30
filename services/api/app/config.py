@@ -38,6 +38,19 @@ class Settings(BaseSettings):
     vision_mode: Literal["comercial", "investigacion"] = "comercial"
     vision_url: str = "http://vision:8100"  # servicio local sin red externa
 
+    # Autorizacion ESCRITA de los autores para uso comercial: si o no (ADR-0008). Con 'si', sus modelos
+    # tambien se habilitan en modo comercial, sin tocar VISION_MODELS. No cambia su nivel de validacion.
+    retfound_uso_comercial: bool = False
+    visionfm_uso_comercial: bool = False
+
+    @field_validator("retfound_uso_comercial", "visionfm_uso_comercial", mode="before")
+    @classmethod
+    def si_o_no(cls, v: object) -> object:
+        if isinstance(v, str):
+            v = v.strip().lower()
+            return {"si": True, "sí": True, "": False}.get(v, v)  # yes, no, true y false ya los entiende pydantic
+        return v
+
     @field_validator("ollama_url")
     @classmethod
     def ollama_local(cls, v: str) -> str:

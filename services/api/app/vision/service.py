@@ -5,7 +5,7 @@ Orden: politica de datos -> seleccion -> reutilizacion -> registro -> inferencia
 import hashlib
 import json
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -31,10 +31,12 @@ class SinModelo(RuntimeError):
     """Ningun modelo habilitado puede hacer la tarea. El mensaje dice por que se excluyo cada uno."""
 
 
-def _avisos(ficha: Ficha, nivel: str, salida: Salida | None) -> tuple[str, ...]:
+def _avisos(ficha: Ficha, nivel: str, salida: Salida | None, autorizado: bool = False) -> tuple[str, ...]:
     avisos = [f"Nivel de validacion: {nivel}. No es un diagnostico."]
     if ficha.simulado:
         avisos.append("Salida simulada: no analiza la imagen.")
+    if autorizado:
+        avisos.append("Uso comercial segun la autorizacion declarada en la configuracion.")
     if isinstance(salida, Similitud):
         avisos.append("La similitud no es una probabilidad de enfermedad.")
     if isinstance(salida, Clasificacion) and not salida.calibrada:
@@ -56,17 +58,19 @@ def _comprobar(cruda: object, tarea: Tarea) -> None:
 
 class Orquestador:
     def __init__(self, registro: Mapping[str, Ficha], adaptadores: Mapping[str, AdaptadorImagen],
-                 habilitados: Sequence[str], modo: Modo):
+                 habilitados: Sequence[str], modo: Modo, autorizados: Collection[str] = ()):
         if desconocidos := [m for m in habilitados if m not in registro]:
             raise ValueError(f"modelos que no estan en el registro: {', '.join(desconocidos)}")
         self.registro, self.adaptadores, self.modo = registro, adaptadores, modo
+        # Solo importa en modo comercial: modelos con autorizacion escrita declarada por el usuario.
+        self.autorizados = frozenset(autorizados) if modo is Modo.COMERCIAL else frozenset()
         self.habilitados = tuple(dict.fromkeys(habilitados))  # en orden de preferencia
 
     def seleccionar(self, imagen: Imagen, tarea: Tarea) -> tuple[list[Ficha], dict[str, str]]:
         """Modelos que pueden hacer la tarea, en orden, y por que se excluyo cada uno de los demas."""
         elegidos, excluidos = [], {}
         for m in self.habilitados:
-            motivo = self.registro[m].motivo_de_exclusion(imagen.modalidad, tarea, self.modo)
+            motivo = self.registro[m].motivo_de_exclusion(imagen.modalidad, tarea, self.modo, m in self.autorizados)
             if motivo is None:
                 motivo = (self.adaptadores[m].motivo_no_disponible() if m in self.adaptadores
                           else "no tiene adaptador")
@@ -123,7 +127,7 @@ class Orquestador:
                 run_id=run_id, modelo=ficha.id, version=ficha.version, checkpoint_sha256=sha,
                 modalidad=imagen.modalidad, ojo=imagen.ojo, tarea=tarea,
                 estado="fallida" if motivo else "completada", salida=salida, motivo=motivo,
-                nivel_validacion=nivel, avisos=_avisos(ficha, nivel, salida), duracion_ms=ms,
+                nivel_validacion=nivel, avisos=_avisos(ficha, nivel, salida, ficha.id in self.autorizados), duracion_ms=ms,
                 reutilizado=reutilizado)
 
         previo = conn.execute("SELECT id, output, duration_ms FROM ai.vision_runs WHERE cache_key = %s "
@@ -174,4 +178,9 @@ def crear_orquestador(s: Settings) -> Orquestador:
     habilitados = [m.strip() for m in s.vision_models.split(",") if m.strip()]
     registro = cargar_registro()
     sumas = {m: f.checkpoint.sha256 if f.checkpoint else None for m, f in registro.items()}
-    return Orquestador(registro, crear_adaptadores(s.vision_url, sumas), habilitados, Modo(s.vision_mode))
+    permisos = {"RETFound": s.retfound_uso_comercial, "VisionFM": s.visionfm_uso_comercial}
+    autorizados = [m for m, f in registro.items() if permisos.get(f.familia)]
+    modo = Modo(s.vision_mode)
+    if modo is Modo.COMERCIAL:  # basta con el permiso: no hace falta agregarlos tambien a VISION_MODELS
+        habilitados += autorizados
+    return Orquestador(registro, crear_adaptadores(s.vision_url, sumas), habilitados, modo, autorizados)
