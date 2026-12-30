@@ -109,6 +109,42 @@ function pintarCasos(r) {
   return [...nodos, ...r.avisos.map((t) => crear("p", t)), crear("p", `Se compararon ${r.casos_consultados} casos.`, "meta")];
 }
 
+function botonesDePagina(f) {
+  const zona = crear("div", null, "paginas");
+  const vista = crear("div");
+  vista.setAttribute("aria-live", "polite");
+  let abierta = null;
+  for (let n = f.pagina_inicio; n <= f.pagina_fin; n += 1) {
+    const b = crear("button", `Ver página ${n} del original`, "secundario");
+    b.type = "button";
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => {
+      for (const x of zona.querySelectorAll("button")) x.setAttribute("aria-expanded", "false");
+      if (abierta === n) {
+        abierta = null;
+        return vista.replaceChildren();
+      }
+      abierta = n;
+      b.setAttribute("aria-expanded", "true");
+      const espera = crear("p", "Abriendo la página. La primera vez puede tardar unos segundos.", "meta");
+      const enlace = crear("a");
+      const img = crear("img");
+      img.alt = `Página ${n} de ${f.documento}`;
+      img.addEventListener("load", () => espera.remove());
+      img.addEventListener("error", () => {
+        if (abierta === n) vista.replaceChildren(crear("p", "No se pudo mostrar la página.", "error"));
+      });
+      img.src = `/bibliography/chunks/${encodeURIComponent(f.chunk_id)}/pages/${n}`;
+      Object.assign(enlace, { href: img.src, target: "_blank", rel: "noopener", title: "Abrir en otra pestaña" });
+      enlace.append(img);
+      vista.replaceChildren(espera, enlace);
+    });
+    zona.append(b);
+  }
+  zona.append(vista);
+  return zona;
+}
+
 function pintarBiblio(r) {
   const nodos = r.resultados.map((f) => {
     const a = crear("article");
@@ -116,7 +152,7 @@ function pintarBiblio(r) {
     const tipo = f.tipo === "case_report" ? "Reporte de un caso publicado" : "Libro, guía u otra fuente";
     const texto = crear("p", f.texto, "fragmento");
     texto.tabIndex = 0;
-    a.append(crear("h3", f.documento), crear("p", [tipo, paginas, f.seccion.join(" > ")].filter(Boolean).join(". "), "meta"), texto);
+    a.append(crear("h3", f.documento), crear("p", [tipo, paginas, f.seccion.join(" > ")].filter(Boolean).join(". "), "meta"), texto, botonesDePagina(f));
     return a;
   });
   if (!nodos.length) nodos.push(crear("p", "No se encontró bibliografía relacionada."));

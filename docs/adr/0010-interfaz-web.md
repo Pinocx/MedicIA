@@ -30,3 +30,11 @@ simple compatible con FastAPI.
 - No hay usuarios ni contraseñas: solo escucha en este equipo (`127.0.0.1`). Abrirla a la red exige
   autenticación y otro ADR.
 - Conviene revisar la decisión cuando se agreguen imágenes o la revisión médica (MIA-14 y MIA-18).
+
+## Página original de cada cita (2026-12-30)
+Cada fragmento tiene un botón que muestra la página citada, dibujada desde el PDF guardado en MinIO local.
+
+- Solo se pueden pedir las páginas del fragmento citado, y solo de documentos revisados (`clean`): no es un lector
+  de libros.
+- El PDF se comprueba con su SHA-256. El contenedor guarda hasta 4 PDF en su carpeta temporal para no copiarlos cada vez.
+- La imagen se envía con `no-store`, para que no quede en el navegador, y nada sale del equipo.

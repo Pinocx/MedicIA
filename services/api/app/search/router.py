@@ -1,12 +1,17 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+import pypdfium2 as pdfium
+import urllib3
+from fastapi import APIRouter, HTTPException, Response
+from minio.error import MinioException
 from pydantic import BaseModel, Field, StringConstraints
 
 from ..config import get_settings
 from ..db import Conexion
-from .bibliography import abrir, buscar
+from ..storage import get_client
+from .bibliography import VISIBLES, abrir, buscar
+from .pages import OriginalAlterado, dibujar_pagina
 
 router = APIRouter(prefix="/bibliography", tags=["bibliography"])
 
@@ -51,3 +56,25 @@ def chunk(chunk_id: uuid.UUID, conn: Conexion) -> Fragmento:
     if datos is None:
         raise HTTPException(404, "La cita no corresponde a un fragmento indexado")
     return Fragmento(chunk_id=chunk_id, **datos)
+
+
+@router.get("/chunks/{chunk_id}/pages/{pagina}", response_class=Response)
+def page(chunk_id: uuid.UUID, pagina: int, conn: Conexion) -> Response:
+    """Imagen de una página citada. Solo las del fragmento, no el libro entero."""
+    fila = conn.execute(f"SELECT d.original_object_key, d.sha256 FROM {VISIBLES} WHERE c.id = %s "
+                        "AND %s::bigint BETWEEN c.page_start AND c.page_end", (chunk_id, pagina)).fetchone()
+    conn.commit()  # sin transaccion abierta mientras se copia el PDF
+    if fila is None:
+        raise HTTPException(404, "Esa página no corresponde a la cita")
+    s = get_settings()
+    try:
+        jpeg = dibujar_pagina(get_client(s, fast=False), s.minio_bucket_originals, *fila, pagina)
+    except OriginalAlterado:
+        raise HTTPException(500, "El PDF guardado no coincide con el original y no se muestra") from None
+    except (MinioException, urllib3.exceptions.HTTPError, OSError):
+        raise HTTPException(503, "No se pudo leer el PDF original") from None
+    except (pdfium.PdfiumError, IndexError):
+        raise HTTPException(500, "No se pudo dibujar la página") from None
+    # no-store: son paginas de libros con derechos; no deben quedar en el navegador.
+    return Response(jpeg, media_type="image/jpeg",
+                    headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
