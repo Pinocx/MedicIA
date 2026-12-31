@@ -39,7 +39,8 @@ Para llevar esta tabla y los casos impresos:
 
 ## Preguntas para el especialista
 1. ¿Falta alguna urgencia? No están, por ejemplo, la neuritis óptica, la escleritis ni la DMAE neovascular
-   de inicio reciente.
+   de inicio reciente. Tampoco el **papiledema** (papila hinchada en los dos ojos, con dolor de cabeza): ni las reglas ni
+   la lista de sí o no lo cubren, y en la evaluación 3 pasó sin aviso.
 2. ¿Los límites son adecuados (40 mmHg, 50 años, 10 años)?
 3. ¿Qué debe leer el médico en cada caso, y con qué plazo?
 4. ¿Qué alarmas serían tan frecuentes que se dejarían de mirar?
@@ -68,3 +69,8 @@ se corrigieron los fallos ya vistos.
 - **Aun aprobadas, estas reglas no bastan solas.** Por eso se agregó la lista de sí o no (`borrador-3`),
   que no depende de interpretar texto. No se midió: hace falta probarla con médicos.
 - El grupo reservado ya se usó: no sirve para comprobar otra versión.
+
+## Con los casos de las evaluaciones del sistema (2026-12-31)
+Informativo, sin criterio previo. Las reglas señalaron 9 de las 11 urgencias: las 4 de la evaluación 1, las 3 de la 2 y
+2 de las 4 de la 3. No vieron una quemadura con destapacañerías, palabra que no conocen (la lista de sí o no sí la
+pregunta), ni un papiledema. **No se agregaron palabras para esos dos casos:** taparían el fallo sin resolverlo.

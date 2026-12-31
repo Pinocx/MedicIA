@@ -59,7 +59,8 @@ instrucciones con `qwen2.5:14b`.
 Informativo, sin criterio previo. `app/assistant/alarms.py`, en borrador y apagado, señaló las **4 urgencias de la
 evaluación 1 y las 3 de esta**, incluidas las dos que la IA no nombró. Entre los 9 casos no urgentes avisó en uno, ev-02,
 que tiene una hemorragia vítrea. Los casos y las reglas los escribió la misma IA: es una señal favorable, no una
-validación. Refuerza que lo urgente no dependa del modelo y que un oftalmólogo revise esas reglas.
+validación. Refuerza que lo urgente no dependa del modelo y que un oftalmólogo revise esas reglas. **En la evaluación 3 señalaron solo
+2 de 4.**
 
 ### Las búsquedas
 | Búsqueda | Resultado | Mínimo de la evaluación 1 | |
