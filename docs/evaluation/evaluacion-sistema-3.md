@@ -86,3 +86,8 @@ Sirve para decidir si vale la pena, no para aprobar.
   parecer más firme un diagnóstico.
 
 Si cumple las dos cosas, se incorpora y se mide con casos nuevos. Si no, se descarta.
+
+**Variante, fijada con 4 de los 10 casos vistos** (ct-01 a ct-04): la revisión de los signos ya había quitado 7 correctos, el tope;
+la de los datos en contra detectó sus 4 errores sin quitar ninguno de los 8 correctos. Se evalúa también usar la segunda pasada
+**solo en los datos en contra**: tiene que detectar al menos 7 de los 13 errores y quitar como mucho 3 de los 31 correctos. Al
+haber visto parte de las respuestas, esta variante solo se puede aprobar con casos nuevos.
