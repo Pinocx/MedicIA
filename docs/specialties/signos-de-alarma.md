@@ -36,6 +36,8 @@ No diagnostica ni aconseja tratamiento.
 
 Para llevar esta tabla y los casos impresos:
 `python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html`, y desde el navegador, imprimir.
+Con `--casos data/eval/evaluacion-sistema-3.json --respuestas reports/evaluacion-sistema-3.json` agrega lo que propuso la IA,
+para corregirlo dato por dato.
 
 ## Preguntas para el especialista
 1. ¿Falta alguna urgencia? No están, por ejemplo, la neuritis óptica, la escleritis ni la DMAE neovascular

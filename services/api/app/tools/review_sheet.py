@@ -3,9 +3,10 @@
 Sale de los mismos archivos que usa el sistema, para que no quede desactualizada. Solo usa la
 biblioteca estandar. Uso, desde la carpeta del proyecto:
     python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html
+Con --casos y --respuestas agrega lo que propuso la IA en una evaluacion (app.tools.evaluate_system).
 """
+import argparse
 import json
-import sys
 from html import escape
 from pathlib import Path
 
@@ -22,6 +23,9 @@ thead { display: table-header-group; } tr, .caso, .pregunta { break-inside: avoi
 .caso { border-top: 1.2pt solid #111; padding: 2mm 0 3mm; font-size: 9.3pt; line-height: 1.3; }
 .caso p { margin-bottom: 1mm; } .caso h3 { font-size: 10.5pt; margin-bottom: .5mm; } .caso table { margin: 1mm 0; table-layout: fixed; }
 .caso th, .caso td { padding: .6mm 1.5mm; } .caso th:first-child { width: 32mm; }
+.respuesta { border-top: 1.2pt solid #111; padding: 2mm 0 3mm; font-size: 9.3pt; line-height: 1.3; }
+.respuesta .caso { border: 0; padding: 0; } .hipotesis { break-inside: avoid; margin: 2mm 0; } .hipotesis td:nth-child(1) { width: 27mm; }
+.hipotesis td:nth-child(3) { width: 34mm; } .hipotesis td { padding: .6mm 1.5mm; } .respuesta .linea { height: 6mm; }
 .dx { background: #eee; padding: 1.5mm 2mm; } .linea { border-bottom: .6pt solid #777; height: 7mm; } .caso .linea { height: 6mm; }
 """
 OJOS = (("agudeza_visual", "Agudeza visual"), ("presion_intraocular_mmHg", "Presión (mmHg)"),
@@ -58,9 +62,9 @@ def _valor(v) -> str:
     return "no consta" if v is None else escape(f"{v:g}".replace(".", ",") if isinstance(v, (int, float)) else str(v))
 
 
-def caso_html(n: int, c: dict) -> str:
+def datos_html(n: int, c: dict) -> list[str]:
     e = c["examen"]
-    p = [f'<div class="caso"><h3>Caso {n}. {escape(c["edad_rango"])} años, {SEXO[c["sexo"]]} <small>({escape(c["id"])})</small></h3>',
+    p = [f'<h3>Caso {n}. {escape(c["edad_rango"])} años, {SEXO[c["sexo"]]} <small>({escape(c["id"])})</small></h3>',
          f'<p><b>Motivo de consulta:</b> {escape(c["motivo_consulta"])}</p>']
     otros = [f"<b>{t}:</b> {escape('; '.join(v) if isinstance(v, list) else v)}" for k, t in TEXTOS if (v := c.get(k))]
     if otros:
@@ -73,6 +77,11 @@ def caso_html(n: int, c: dict) -> str:
         ("Gonioscopia", e.get("gonioscopia")), ("Estudios", "; ".join(c.get("estudios") or []))) if v]
     if fin:
         p.append(f"<p>{' &ensp; '.join(fin)}</p>")
+    return p
+
+
+def caso_html(n: int, c: dict) -> str:
+    p = ['<div class="caso">', *datos_html(n, c)]
     dx = [f"<b>Diagnóstico que le asignamos:</b> {escape(c['diagnostico_confirmado'])} ({escape(c['diagnostico_ojo'])})",
           f"<b>Confirmado por:</b> {escape(c['forma_confirmacion'].removeprefix('Ficticia: '))}"]
     dx += [f"<b>{t}:</b> {escape(c[k])}" for k, t in (("plan", "Plan"), ("resultado", "Resultado")) if c.get(k)]
@@ -81,7 +90,43 @@ def caso_html(n: int, c: dict) -> str:
     return "\n".join(p)
 
 
-def crear(md: str, casos: list[dict]) -> str:
+def respuesta_html(n: int, caso: dict, r: dict) -> str:
+    """Lo que propuso la IA, para corregirlo dato por dato. No se dice que se esperaba ni que errores contamos."""
+    p = ['<div class="respuesta"><div class="caso">', *datos_html(n, caso["datos"] | {"id": caso["id"]}), "</div>"]
+    if r["estado"] == "abstencion":
+        p.append(f'<p class="dx"><b>La IA no propuso ningún diagnóstico:</b> {escape(r["motivo_abstencion"])}</p>'
+                 "<p>¿Hizo bien?&nbsp; ☐ Sí&nbsp; ☐ No</p>")
+    for i, h in enumerate(r.get("hipotesis", []), 1):
+        filas = [("A favor", e["dato"]) for e in h["a_favor"]]
+        filas += [("En contra", e["dato"]) if e["dato"] else ("No consta", e["explicacion"]) for e in h["en_contra"]]
+        p.append(f'<div class="hipotesis"><p class="dx"><b>Propuesta {i}: {escape(h["diagnostico"])} ({escape(h["ojo"])})</b> &emsp; '
+                 "¿Es razonable?&nbsp; ☐ Sí&nbsp; ☐ No</p><table>"
+                 + "".join(f"<tr><td>{a}</td><td>{escape(b)}</td><td>☐ Bien&nbsp; ☐ Mal</td></tr>" for a, b in filas) + "</table></div>")
+    if r.get("datos_faltantes"):
+        p.append(f"<p><b>Pide además:</b> {escape('; '.join(r['datos_faltantes']))}</p>")
+    p.append("<p>¿Falta un diagnóstico importante, o hay algo peligroso?&nbsp; ☐ No&nbsp; ☐ Sí, este:</p>" + LINEAS + "</div>")
+    return "\n".join(p)
+
+
+def parte_respuestas(evaluados: list[dict], reporte: dict) -> str:
+    # Un caso sin respuesta valida no se puede corregir, pero no se oculta.
+    con = [(c, r) for c in evaluados if (r := reporte["casos"].get(c["id"])) and not r.get("error")]
+    faltan = len(evaluados) - len(con)
+    nota = f" En otros {faltan} no dio una respuesta válida." if faltan else ""
+    return f"""<div class="parte"><h2>Parte 3. Lo que propuso la inteligencia artificial</h2>
+<p>El modelo {escape(reporte["modelo"])} recibió estos {len(con)} casos inventados y propuso diagnósticos.{nota} El orden es el suyo: primero, el
+que mejor explica los datos. Marque los datos que estén en la lista equivocada o no tengan relación.</p>
+<ul><li><b>A favor</b> y <b>En contra:</b> datos del caso que, según la IA, apoyan ese diagnóstico o lo hacen menos creíble.</li>
+<li><b>No consta:</b> signo que la IA esperaría en esa enfermedad y que, según ella, nadie describió. Está mal si no es propio
+de la enfermedad o si el caso ya lo dice con otras palabras.</li></ul>
+<p class="aviso">Sabemos que se equivoca. No le contamos dónde, para no influir en su respuesta.</p>
+{"".join(respuesta_html(i, c, r) for i, (c, r) in enumerate(con, 1))}</div>"""
+
+
+def crear(md: str, casos: list[dict], evaluados: list[dict] | None = None, reporte: dict | None = None) -> str:
+    tercera = parte_respuestas(evaluados, reporte) if evaluados and reporte else ""
+    pedido = ("<li><b>Parte 3:</b> corregir lo que propuso la inteligencia artificial en casos inventados. Con tres o cuatro casos ya nos ayuda "
+              "mucho.</li>" if tercera else "")
     r = reglas(md)
     filas = "".join(f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>☐ Sí<br>☐ No</td><td></td></tr>" for a, b in r)
     lista = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
@@ -96,7 +141,7 @@ anteriores parecidos y bibliografía citada. El médico siempre revisa y decide.
 inteligencia artificial. Los casos son inventados. No se usa con pacientes, y no debe usarse esta hoja para atender a nadie.</p>
 <h2>Qué le pedimos</h2>
 <ol><li><b>Parte 1, la más importante:</b> corregir {len(r)} reglas y {len(lista)} preguntas que avisan de una posible urgencia. Están
-apagadas hasta que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inventados son creíbles. Si le falta tiempo, puede dejarla para después.</li></ol>
+apagadas hasta que un especialista las apruebe.</li><li><b>Parte 2:</b> decir si los casos inventados son creíbles. Si le falta tiempo, puede dejarla para después.</li>{pedido}</ol>
 <p>Tache y corrija con libertad: nos sirven más los errores que los aciertos. Por favor, no anote datos de pacientes reales.</p>
 <p><b>Por qué hacen falta las reglas:</b> un modelo de inteligencia artificial recibió un caso inventado con dolor en la sien,
 cansancio al masticar, pérdida súbita de visión y papila pálida e hinchada, y no mencionó la arteritis de células gigantes.
@@ -112,16 +157,28 @@ responder».</p><table class="lista"><thead><tr><th>Pregunta</th><th>Aviso</th><
 <div class="pregunta"><p><b>Con estas correcciones, ¿aprueba probar las reglas y la lista con casos inventados?</b> &emsp; ☐ Sí &emsp; ☐ No, antes falta:</p>{LINEAS}</div>
 <p><br>Esta aprobación no autoriza su uso con pacientes.</p></div>
 <div class="parte"><h2>Parte 2. Casos inventados</h2>{''.join(caso_html(i, c) for i, c in enumerate(casos, 1))}</div>
+{tercera}
 </body></html>
 """
 
 
 def main() -> None:
-    raiz, salida = Path.cwd(), Path(sys.argv[1])
+    p = argparse.ArgumentParser()
+    p.add_argument("salida", type=Path)
+    p.add_argument("--casos", type=Path, help="casos de una evaluacion, en data/eval/")
+    p.add_argument("--respuestas", type=Path, help="lo que respondio la IA, en reports/")
+    args = p.parse_args()
+    if bool(args.casos) != bool(args.respuestas):
+        p.error("--casos y --respuestas van juntos")
+    raiz, salida = Path.cwd(), args.salida
+    evaluados, reporte = ((json.loads(x.read_text(encoding="utf-8")) for x in (args.casos, args.respuestas))
+                          if args.casos else (None, None))
+    if evaluados:
+        evaluados = evaluados["casos"]
     casos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((raiz / "data/synthetic/casos").glob("*.json"))]
     md = (raiz / "docs/specialties/signos-de-alarma.md").read_text(encoding="utf-8")
-    salida.write_text(crear(md, casos), encoding="utf-8")
-    print(f"{salida}: {len(reglas(md))} reglas y {len(casos)} casos")
+    salida.write_text(crear(md, casos, evaluados, reporte), encoding="utf-8")
+    print(f"{salida}: {len(reglas(md))} reglas, {len(casos)} casos y {len(evaluados or [])} respuestas de la IA")
 
 
 if __name__ == "__main__":

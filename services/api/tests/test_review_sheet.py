@@ -41,3 +41,20 @@ def test_incluye_todos_los_casos_con_sus_datos(synthetic_dir):
     for p in json.loads(PREGUNTAS.read_text(encoding="utf-8")):
         assert p["pregunta"] in html
     assert "no debe usarse esta hoja para atender" in html and "no anote datos de pacientes reales" in html
+
+
+def test_las_respuestas_de_la_ia_se_corrigen_dato_por_dato():
+    datos = {"edad_rango": "50-59", "sexo": "F", "motivo_consulta": "Ve <mal>.", "examen": {}}
+    evaluados = [{"id": x, "datos": datos, "esperado": {"diagnostico": "secreto"}} for x in ("a-1", "a-2", "a-3")]
+    h = {"diagnostico": "Uveítis", "ojo": "OD", "a_favor": [{"dato": "Síntoma: rojo", "explicacion": None}],
+         "en_contra": [{"dato": "Edad: 50-59 años", "explicacion": None}, {"dato": None, "explicacion": "Sinequias"}]}
+    reporte = {"modelo": "m", "casos": {
+        "a-1": {"estado": "borrador", "hipotesis": [h], "datos_faltantes": ["Tyndall"]},
+        "a-2": {"estado": "abstencion", "motivo_abstencion": "Pocos datos.", "hipotesis": []}, "a-3": {"error": "x"}}}
+    html = crear(MD, [], evaluados, reporte)
+    assert html.count("☐ Mal") == 3 and html.count('class="respuesta"') == 2
+    for x in ("<td>A favor</td><td>Síntoma: rojo", "<td>En contra</td><td>Edad: 50-59", "<td>No consta</td><td>Sinequias",
+              "Pocos datos.", "Tyndall", "Ve &lt;mal&gt;.", "En otros 1 no dio"):
+        assert x in html
+    assert "secreto" not in html  # no se le dice que se esperaba
+    assert "Parte 3" not in crear(MD, [])
