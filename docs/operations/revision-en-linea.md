@@ -28,7 +28,32 @@ Los roles son `oftalmologo`, `residente` y `pruebas`; para probar, usar `pruebas
 docker compose exec -T revision python -m app.revision.exportar > reports/revision/respuestas.json
 ```
 
-5. Apagarla:
+## Abrirla al oftalmólogo por internet
+Preparado, **sin usar todavía**. Se elige el túnel temporal de Cloudflare, gratis y sin cuenta: la PC tiene que quedar encendida.
+
+1. Una sola vez, descargar el programa del túnel (imagen oficial `cloudflared` 2026.12.2, 30 MB). Usarlo implica aceptar las
+   [condiciones de Cloudflare](https://www.cloudflare.com/website-terms/):
+
+```powershell
+docker pull cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+```
+
+2. Crear la clave del oftalmólogo (paso 3 de arriba).
+3. Abrir el túnel con su correo. Cloudflare lo recibe para enviarle un código de entrada:
+
+```powershell
+.\infrastructure\publicar-revision.ps1 -Correo medico@ejemplo.com
+```
+
+4. Enviarle la dirección que aparece y, **por otro medio**, la clave. Entra con el código del correo y después con la clave.
+5. Al terminar, Ctrl+C: cierra el túnel y copia las respuestas en `reports/revision/respuestas.json`. También las copia cada 10
+   minutos. Si la ventana se cerró de otra forma, el túnel **sigue abierto**: cerrarlo con `-Cerrar` en lugar de `-Correo`.
+
+Mientras esté abierto: PC enchufada, tapa abierta y Docker en marcha. El comando evita la suspensión por inactividad, no la de la
+tapa ni la del botón. Si se corta, lo respondido no se pierde, pero la dirección nueva es otra y hay que volver a enviarla.
+
+## Apagarla
+
 
 ```powershell
 docker compose stop revision

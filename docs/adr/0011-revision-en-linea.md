@@ -42,6 +42,10 @@ La clave prueba que respondió quien la recibió, no que sea oftalmólogo: eso l
 al pasar, así que podría verlo; el contenido es inventado y no incluye bibliografía.
 Fuente: [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 
+**Elegido por el usuario el 2026-12-31:** el túnel, por ser gratis, aunque la PC deba quedar encendida. `infrastructure/publicar-revision.ps1`
+lo abre en un contenedor que solo ve la aplicación de revisión, exige al menos un correo sin comodines, comprueba desde afuera
+que pida el código y lo cierra si no lo pide. Se probó con respuestas simuladas, no con Cloudflare.
+
 ## Antes de publicar
 - El sí expreso del usuario, también para instalar `cloudflared` y aceptar sus condiciones.
 - Leer la pantalla completa una vez.
