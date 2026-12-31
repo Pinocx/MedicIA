@@ -50,10 +50,12 @@ En OpenAI la entrada se cuenta 1,25 veces, porque puede cobrar así lo que guard
 
 ## Límites
 - El gasto es un cálculo propio: no incluye impuestos, y la factura la fija el proveedor. Conviene poner también un límite en su
-  página. Solo cuenta lo que se envía desde esta base.
+  página. Solo cuenta lo que se envía desde
+  esta base de datos.
 - El mes empieza el día 1 en hora UTC.
 - El proveedor puede cambiar o retirar un modelo, y no publica una huella para comprobarlo.
 - No se midió la calidad. Antes de usarlos hay que evaluarlos con el mismo criterio que a los demás.
+  La comparación está preparada, sin ejecutar: [evaluación 4](../evaluation/evaluacion-sistema-4.md).
 - Con pacientes reales harían falta otro ADR, un contrato y una revisión legal.
 
 ## Alternativas
