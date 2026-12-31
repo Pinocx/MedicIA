@@ -62,7 +62,7 @@ def crear_formato(datos: list[str], casos: list[str]) -> type[RespuestaBase]:
         "Hipotesis", __base__=_Estricto,
         diagnostico=(texto(120), ...),
         ojo=(Literal["OD", "OI", "ambos"], ...),
-        a_favor=(Annotated[list[Literal[tuple(datos)]], Field(min_length=1, max_length=5)], ...),
+        a_favor=(Annotated[list[Literal[tuple(datos)]], Field(min_length=1, max_length=6)], ...),
         en_contra=(_lista_de(datos, 4), ...),
         # Obligatorio: nunca una hipotesis sin nada que la ponga en duda.
         esperable_que_no_consta=(Annotated[list[texto(120)], Field(min_length=1, max_length=2)], ...),

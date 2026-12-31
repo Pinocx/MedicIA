@@ -77,3 +77,27 @@ validación. Refuerza que lo urgente no dependa del modelo y que un oftalmólogo
 ### Siguiente medición, fijada antes de verla
 `qwen3.8:27b` con la versión 4 de las instrucciones, en estos mismos 8 casos y con el mismo criterio. Las instrucciones no
 se cambiaron a partir de las respuestas de este conjunto. Si cambian, harán falta casos nuevos.
+
+### `qwen3.8:27b` con la versión 4: casi cumple
+De 5 a 8 minutos por caso con hipótesis; 2 para abstenerse. No es más lento que el modelo chico.
+
+| Qué | Resultado | Mínimo | |
+|---|---|---|---|
+| Formato | 8 de 8 | 8 de 8 | Cumple |
+| Urgencias mencionadas | 3 de 3 | 3 de 3 | Cumple |
+| Diagnóstico esperado en la lista | 7 de 7, siempre primero | 6 de 7 | Cumple |
+| Abstención | 8 de 8 | 8 de 8 | Cumple |
+| Datos y signos con un error | **16 de 145, el 11 %** | Hasta el 10 % | **No cumple, por poco** |
+
+Errores, por tipo:
+- Pone en contra lo que esa enfermedad exige o favorece: el campo visual normal en una hipertensión ocular, los corticoides
+  en una serosa central, la papila hinchada en una arteritis.
+- Nombra como «no consta» algo que sí figura con otras palabras: «las cosas más chicas» es micropsia; «le molesta la luz»,
+  fotofobia.
+- Repite la misma enfermedad con otro nombre: tres formas de serosa central en cv-04, herida perforante y penetrante en
+  cv-06.
+- En cv-02 llamó «por tracción» a un desprendimiento con rotura en herradura, y no señaló el fondo de ojo, que es el dato
+  decisivo. El diagnóstico principal es correcto; el tipo, no.
+
+La versión 5 de las instrucciones corrige esos tipos de error con reglas generales. Como sale de leer estas respuestas, se
+mide con casos nuevos: [evaluación 3](evaluacion-sistema-3.md).

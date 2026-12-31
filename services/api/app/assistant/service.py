@@ -24,7 +24,7 @@ from .schema import NO_CONSTA, crear_formato
 
 MAX_CASOS = 3
 CITAS_POR_DIAGNOSTICO = 2
-VERSION_PROMPT = "4"
+VERSION_PROMPT = "5"
 INSTRUCCIONES = """Asistes a un oftalmólogo. Propones diagnósticos diferenciales preliminares; él decide.
 
 Recibes: el caso actual, con cada dato numerado (D1, D2...), y casos anteriores parecidos (C1, C2...) con su \
@@ -33,14 +33,18 @@ diagnóstico confirmado.
 Reglas:
 - Responde en español, solo con el JSON pedido.
 - Propón de 2 a 4 diagnósticos distintos, del que mejor explica los datos al que peor. No repitas la misma \
-enfermedad con otro nombre, ni propongas como diagnóstico un signo suelto.
+enfermedad con otro nombre, grado, causa o forma, ni propongas como diagnóstico un signo suelto.
 - Incluye siempre la enfermedad más grave o urgente que los datos permitan, aunque no sea la más probable.
 - Un diagnóstico debe explicar los datos más anormales del caso. Si no los explica, no lo propongas.
-- "a_favor": los datos (D1, D2...) que ese diagnóstico explica y que serían raros sin él. Un valor normal casi nunca va aquí.
+- "a_favor": los datos (D1, D2...) que ese diagnóstico explica y que serían raros sin él, \
+del más específico al menos. También sus factores de riesgo conocidos. Un valor normal solo va aquí si esa enfermedad lo exige.
 - "en_contra": los datos que ese diagnóstico no explica o que lo hacen menos creíble. Si ninguno, lista vacía. \
-Un dato no puede estar en las dos listas.
+Un dato no puede estar en las dos listas. Antes de poner uno aquí, piensa si es típico de esa enfermedad o si ella lo \
+exige: entonces va a favor.
 - Que un dato difiera de un caso anterior no va en contra del diagnóstico.
-- "esperable_que_no_consta": uno o dos signos típicos de ese diagnóstico que nadie describió en el caso.
+- "esperable_que_no_consta": uno o dos signos o síntomas frecuentes en esa enfermedad que nadie describió. \
+Relee el caso: no pueden figurar en él, tampoco con otras palabras. No nombres ausencias, hallazgos normales, \
+complicaciones raras ni signos que llevarían a otro diagnóstico.
 - Elige el nombre más preciso que permitan los datos.
 - No inventes datos. Lo que no figura en el caso no se conoce: no significa que sea normal ni que esté ausente.
 - "casos_similares": solo los que de verdad se relacionan con ese diagnóstico; si ninguno, lista vacía.

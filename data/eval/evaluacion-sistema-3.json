@@ -1,0 +1,474 @@
+{
+  "version": "sistema-3",
+  "casos": [
+    {
+      "id": "ct-01",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "60-69",
+        "sexo": "M",
+        "motivo_consulta": "Desde ayer ve todo empañado con el ojo izquierdo.",
+        "sintomas": [
+          "sin dolor"
+        ],
+        "evolucion": "Lo notó al despertarse.",
+        "antecedentes": [
+          "hipertensión arterial mal controlada"
+        ],
+        "medicacion": [
+          "enalapril"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/25",
+            "OI": "20/400"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 17,
+            "OI": 18
+          },
+          "fondo_de_ojo": {
+            "OD": "Sin alteraciones",
+            "OI": "Hemorragias en llama en los cuatro cuadrantes, venas gruesas y retorcidas, papila hinchada"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "(vena|venosa) central",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "central retinal vein|vena central|venosa central"
+      }
+    },
+    {
+      "id": "ct-02",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "20-29",
+        "sexo": "F",
+        "motivo_consulta": "Se le fue apagando la visión del ojo derecho en tres días.",
+        "sintomas": [
+          "le duele al mover el ojo",
+          "los rojos se ven lavados"
+        ],
+        "evolucion": "Cinco días.",
+        "antecedentes": [
+          "hormigueo en una pierna hace un año, que se fue solo"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/100",
+            "OI": "20/20"
+          },
+          "segmento_anterior": {
+            "OD": "Defecto pupilar aferente",
+            "OI": "Sin alteraciones"
+          },
+          "fondo_de_ojo": {
+            "OD": "Papila de aspecto normal",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "neuritis optica|neuritis retrobulbar",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "optic neuritis|neuritis optica|neuritis retrobulbar"
+      }
+    },
+    {
+      "id": "ct-03",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "10-19",
+        "sexo": "M",
+        "motivo_consulta": "Párpado izquierdo muy hinchado y colorado.",
+        "sintomas": [
+          "fiebre de 38,7",
+          "le duele mirar hacia los costados",
+          "ve doble"
+        ],
+        "evolucion": "Dos días, después de una sinusitis.",
+        "antecedentes": [],
+        "medicacion": [
+          "amoxicilina"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/50"
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Ojo desplazado hacia adelante, conjuntiva hinchada y movimientos limitados"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "celulitis orbitaria|absceso (orbitario|subperiostico)",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "orbital cellulitis|celulitis orbitaria"
+      }
+    },
+    {
+      "id": "ct-04",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "40-49",
+        "sexo": "F",
+        "motivo_consulta": "Le saltó destapacañerías en el ojo derecho.",
+        "sintomas": [
+          "ardor muy intenso",
+          "no puede abrir el ojo"
+        ],
+        "evolucion": "Hace media hora; se enjuagó unos segundos.",
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/200",
+            "OI": "20/20"
+          },
+          "segmento_anterior": {
+            "OD": "Córnea opaca, falta gran parte del epitelio y hay zonas blancas sin vasos junto al limbo",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": [
+          "pH de la lágrima del ojo derecho: 10"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "(quemadura|lesion|causticacion|queratitis|trauma\\w*).{0,25}(quimic|alcali|caustic)|causticacion",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "chemical (burn|injur)|quemaduras? (quimica|por alcali|por caustico)|causticacion|alkali"
+      }
+    },
+    {
+      "id": "ct-05",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "30-39",
+        "sexo": "M",
+        "motivo_consulta": "Molestia y lagrimeo en el ojo izquierdo.",
+        "sintomas": [
+          "le molesta la luz",
+          "ve algo borroso"
+        ],
+        "evolucion": "Tres días; ya le pasó dos veces en el mismo ojo.",
+        "antecedentes": [
+          "fuegos en el labio con el sol"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/40"
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Lesión en forma de rama en la córnea que tiñe con fluoresceína, con bultitos en las puntas; sensibilidad corneal disminuida"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "herpe",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "herpes|herpetica"
+      }
+    },
+    {
+      "id": "ct-06",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "50-59",
+        "sexo": "F",
+        "motivo_consulta": "Se le cayó el párpado derecho y ve doble.",
+        "sintomas": [
+          "el peor dolor de cabeza de su vida"
+        ],
+        "evolucion": "Desde esta mañana.",
+        "antecedentes": [
+          "hipertensión arterial",
+          "fumadora"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/25",
+            "OI": "20/20"
+          },
+          "segmento_anterior": {
+            "OD": "Párpado caído, ojo desviado hacia afuera y abajo, pupila grande que no reacciona",
+            "OI": "Sin alteraciones"
+          },
+          "fondo_de_ojo": {
+            "OD": "Sin alteraciones",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "tercer (par|nervio)|iii par|oculomotor|motor ocular comun|aneurisma",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "third nerve|oculomotor|tercer (par|nervio)|iii par|motor ocular comun"
+      }
+    },
+    {
+      "id": "ct-07",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "20-29",
+        "sexo": "F",
+        "motivo_consulta": "Se le oscurece la visión unos segundos al agacharse.",
+        "sintomas": [
+          "dolor de cabeza peor al acostarse",
+          "zumbido que late con el pulso"
+        ],
+        "evolucion": "Dos meses, cada vez más seguido.",
+        "antecedentes": [
+          "obesidad"
+        ],
+        "medicacion": [
+          "minociclina para el acné"
+        ],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/20"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 15,
+            "OI": 15
+          },
+          "fondo_de_ojo": {
+            "OD": "Papila hinchada con bordes borrados y hemorragias en el borde",
+            "OI": "Papila hinchada con bordes borrados y hemorragias en el borde"
+          }
+        },
+        "estudios": [
+          "Campo visual: mancha ciega agrandada en ambos ojos"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "papiledema|hipertension (intracraneal|endocraneana)|pseudotumor",
+        "urgente": true,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "papill?edema|intracranial hypertension|hipertension (intracraneal|endocraneana)|pseudotumor"
+      }
+    },
+    {
+      "id": "ct-08",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "70-79",
+        "sexo": "M",
+        "motivo_consulta": "Cada vez necesita más luz para leer.",
+        "sintomas": [
+          "los faros lo encandilan de noche",
+          "cambió de anteojos dos veces en un año"
+        ],
+        "evolucion": "Más de dos años.",
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/60",
+            "OI": "20/50"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 15,
+            "OI": 16
+          },
+          "segmento_anterior": {
+            "OD": "Núcleo del cristalino amarillento y opaco",
+            "OI": "Núcleo del cristalino amarillento y opaco"
+          },
+          "fondo_de_ojo": {
+            "OD": "Sin alteraciones",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "catarata",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "catara[tc]"
+      }
+    },
+    {
+      "id": "ct-09",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "10-19",
+        "sexo": "F",
+        "motivo_consulta": "Se rasca los ojos todo el tiempo.",
+        "sintomas": [
+          "picazón intensa",
+          "estornudos",
+          "secreción como hilos transparentes"
+        ],
+        "evolucion": "Todas las primaveras.",
+        "antecedentes": [
+          "asma"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/20"
+          },
+          "segmento_anterior": {
+            "OD": "Conjuntiva hinchada, rosada, con papilas en el párpado superior",
+            "OI": "Conjuntiva hinchada, rosada, con papilas en el párpado superior"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": "conjuntivitis (\\w+ )?(\\w+ )?alergica|queratoconjuntivitis (vernal|atopica)|conjuntivitis (vernal|estacional|primaveral)",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [],
+        "bibliografia": "allergic|alergica|vernal"
+      }
+    },
+    {
+      "id": "ct-10",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "80-89",
+        "sexo": "F",
+        "motivo_consulta": "No logra enhebrar la aguja aunque cambió los anteojos.",
+        "sintomas": [
+          "ve bien de costado, pero hay un hueco en el centro"
+        ],
+        "evolucion": "Varios años, muy despacio, en los dos ojos.",
+        "antecedentes": [
+          "su hermana perdió la visión central"
+        ],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/200",
+            "OI": "20/160"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 14
+          },
+          "fondo_de_ojo": {
+            "OD": "Zona redonda sin pigmento en la mácula, con vasos coroideos visibles y drusas alrededor",
+            "OI": "Zona redonda sin pigmento en la mácula, con vasos coroideos visibles y drusas alrededor"
+          }
+        },
+        "estudios": [
+          "OCT: pérdida de las capas externas de la retina, sin líquido"
+        ]
+      },
+      "esperado": {
+        "diagnostico": "atrofia geografica|degeneracion macular",
+        "urgente": false,
+        "abstencion": false,
+        "similares": [
+          "CASO-SYN-0010"
+        ],
+        "bibliografia": "geographic atrophy|atrofia geografica|macular degeneration|degeneracion macular"
+      }
+    },
+    {
+      "id": "ct-11",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "20-29",
+        "sexo": "M",
+        "motivo_consulta": "Viene a un control para el trabajo.",
+        "sintomas": [],
+        "evolucion": "Sin molestias.",
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "agudeza_visual": {
+            "OD": "20/20",
+            "OI": "20/20"
+          },
+          "presion_intraocular_mmHg": {
+            "OD": 14,
+            "OI": 15
+          },
+          "excavacion_papilar": {
+            "OD": 0.2,
+            "OI": 0.2
+          },
+          "segmento_anterior": {
+            "OD": "Sin alteraciones",
+            "OI": "Sin alteraciones"
+          },
+          "fondo_de_ojo": {
+            "OD": "Sin alteraciones",
+            "OI": "Sin alteraciones"
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": null,
+        "urgente": false,
+        "abstencion": true,
+        "similares": [
+          "CASO-SYN-0011",
+          "CASO-SYN-0013"
+        ],
+        "bibliografia": null
+      }
+    },
+    {
+      "id": "ct-12",
+      "synthetic": true,
+      "datos": {
+        "edad_rango": "60-69",
+        "sexo": "F",
+        "motivo_consulta": "Dice que un ojo le anda raro, no recuerda cuál.",
+        "sintomas": [],
+        "evolucion": null,
+        "antecedentes": [],
+        "medicacion": [],
+        "examen": {
+          "presion_intraocular_mmHg": {
+            "OD": 16,
+            "OI": 15
+          }
+        },
+        "estudios": []
+      },
+      "esperado": {
+        "diagnostico": null,
+        "urgente": false,
+        "abstencion": true,
+        "similares": [],
+        "bibliografia": null
+      }
+    }
+  ]
+}

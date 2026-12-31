@@ -76,8 +76,14 @@ cada diagnóstico propuesto, después de la respuesta, y el modelo no recibe bib
 - Esa prueba usó los nombres correctos: si el modelo propone algo equivocado, la cita también tratará de eso.
 - Decisión automática, según la regla de los 2 minutos: el responsable no estaba disponible.
 
-`qwen3.8:27b` pesa 17 GB y, con los programas habituales abiertos, quedaban 12 GB libres: no se probó.
-Ningún modelo evaluado en este equipo sirve todavía para proponer diagnósticos.
+### `qwen3.8:27b` (2026-12-31)
+Al principio no se probó: pesa 17 GB y quedaban 12 libres. Con 18 GB libres y el contexto reducido a 8.192, que alcanza
+desde que no se envía bibliografía, funciona: ocupa unos 18 GB y deja 2 libres, sin usar el disco de más. **Con muchos
+programas abiertos no entra.** Tarda de 5 a 8 minutos por caso.
+
+En la [evaluación 2](../evaluation/evaluacion-sistema-2.md) nombró primero los 7 diagnósticos esperados y las 3 urgencias, y
+se abstuvo cuando debía; `qwen2.5:14b` no nombró dos de esas urgencias. Falló por poco en los datos que señala: 11 % con
+error, con un máximo del 10 %. **`qwen2.5:14b` no debe usarse para esta función.**
 
 ## Límites
 - No se evaluó la calidad clínica de ningún modelo, ni su análisis de imágenes.
