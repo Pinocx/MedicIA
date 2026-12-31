@@ -56,9 +56,12 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 **Se completa cuando:** hay una decisión documentada sobre si puede usarse con casos reales y en qué condiciones.
 
-## Revisión en línea por un oftalmólogo (prevista, sin hacer)
+## Revisión en línea por un oftalmólogo (lista en este equipo, sin publicar)
+Está programada como una aplicación aparte ([ADR-0011](../adr/0011-revision-en-linea.md), propuesto;
+[cómo usarla](../operations/revision-en-linea.md)). Falta que el usuario decida publicarla.
+
 Decisión del usuario del 2026-12-30: al llegar a los pasos 2.4 y 3.2 se publicará una versión en línea para que un
-oftalmólogo valide los signos de alarma, los casos y los criterios. Antes hacen falta:
+oftalmólogo valide los signos de alarma, los casos y los criterios. Condiciones que se fijaron:
 - Un ADR: hoy el sistema solo escucha en este equipo, sin usuarios ni contraseñas (ADR-0010).
 - Acceso con contraseña, conexión cifrada y registro de quién respondió.
 - **Dejar afuera la bibliografía.** Es de uso personal y no puede salir del equipo (ADR-0002); mostrarla en línea sería

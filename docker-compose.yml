@@ -112,6 +112,26 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 4g
 
+  # Revision por un oftalmologo (ADR-0011): solo en este equipo. Sin .env ni acceso a la base, los archivos o Ollama.
+  #   docker compose --profile revision up -d --build revision
+  revision:
+    profiles: ["revision"]
+    build:
+      context: ./services/api
+      target: revision
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks: [revision]
+    volumes:
+      - ./reports/revision:/contenido:ro
+      - revisiondata:/datos
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+
   # Pesos al azar, sin red. docker compose --profile test run --rm --build vision-test
   vision-test:
     profiles: ["test"]
@@ -229,7 +249,9 @@ services:
 networks:
   vision:
     internal: true  # sin salida a internet
+  revision:
 
 volumes:
   pgdata:
   miniodata:
+  revisiondata:

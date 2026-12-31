@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Medic IA: revisión</title>
+<link rel="stylesheet" href="/estilo.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div><h1>Medic IA: revisión de un oftalmólogo</h1><p id="quien"></p></div>
+  <button id="salir" class="secundario" hidden>Salir</button>
+</header>
+<p class="aviso"><strong>Programa en desarrollo. No usar para atender pacientes.</strong> Todos los casos son inventados. No escriba datos de pacientes reales.</p>
+<main>
+  <form id="entrada" hidden>
+    <label for="clave">Clave de acceso</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+  <div id="contenido"></div>
+</main>
+<p id="estado" role="status"></p>
+</body>
+</html>

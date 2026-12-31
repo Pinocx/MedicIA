@@ -3,6 +3,7 @@
 Sale de los mismos archivos que usa el sistema, para que no quede desactualizada. Solo usa la
 biblioteca estandar. Uso, desde la carpeta del proyecto:
     python services/api/app/tools/review_sheet.py reports/revision-oftalmologo.html
+Si la salida termina en .json, crea el contenido de la revision en linea (app/revision, ADR-0011).
 Con --casos y --respuestas agrega lo que propuso la IA en una evaluacion (app.tools.evaluate_system).
 """
 import argparse
@@ -55,7 +56,7 @@ def preguntas(md: str) -> list[str]:
             salida.append(x.split(". ", 1)[1])
         elif x.strip():
             salida[-1] += " " + x.strip()
-    return salida
+    return [x.replace("**", "") for x in salida]
 
 
 def _valor(v) -> str:
@@ -88,6 +89,84 @@ def caso_html(n: int, c: dict) -> str:
     p.append(f"<p class=\"dx\">{'<br>'.join(dx)}</p>")
     p.append(f"<p>¿Es creíble?&nbsp; ☐ Sí&nbsp; ☐ No &emsp; ¿El diagnóstico corresponde?&nbsp; ☐ Sí&nbsp; ☐ No &emsp; Correcciones:</p>{LINEAS}</div>")
     return "\n".join(p)
+
+
+SI_NO = [["si", "Sí"], ["no", "No"]]
+
+
+def _item(id: str, texto: str, opciones: list | None = None, comentario: bool = True, **extra) -> dict:
+    return {"id": id, "texto": texto, "opciones": SI_NO if opciones is None else opciones, "comentario": comentario} | extra
+
+
+def _caso_json(c: dict) -> dict:
+    """Solo los campos nombrados aqui: uno nuevo no se publica sin decidirlo."""
+    e = c["examen"]
+    datos = [["Motivo de consulta", c["motivo_consulta"]]]
+    datos += [[t, "; ".join(v) if isinstance(v, list) else v] for k, t in TEXTOS if (v := c.get(k))]
+    datos += [[t, v] for t, v in (("Método de agudeza visual", e.get("metodo_agudeza_visual")),
+                                  ("Método de presión", e.get("metodo_presion_intraocular")),
+                                  ("Gonioscopia", e.get("gonioscopia")), ("Estudios", "; ".join(c.get("estudios") or []))) if v]
+
+    def valor(v) -> str:
+        return "no consta" if v is None else f"{v:g}".replace(".", ",") if isinstance(v, (int, float)) else str(v)
+
+    return {"datos": datos, "ojos": [[t, valor(e[k].get("OD")), valor(e[k].get("OI"))] for k, t in OJOS if e.get(k)]}
+
+
+def _titulo(n: int, c: dict) -> str:
+    return f"Caso {n}. {c['edad_rango']} años, {SEXO[c['sexo']]}"
+
+
+def contenido(md: str, casos: list[dict], evaluados: list[dict] | None = None, reporte: dict | None = None) -> dict:
+    """Lo mismo que la hoja impresa, para la revision en linea. Sin bibliografia ni lo que se esperaba de la IA."""
+    for c in [*casos, *(evaluados or [])]:
+        if c.get("synthetic") is not True:
+            raise ValueError(f"{c.get('id')} no esta marcado como inventado (ADR-0002)")
+    lista = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
+    partes = [{
+        "titulo": "Parte 1. Signos de alarma", "intro": [
+            "Es la parte más importante. Estas reglas y preguntas avisarían de una posible urgencia. Están apagadas hasta que un especialista las apruebe.",
+            "Las redactó una inteligencia artificial y ningún médico las revisó. Corrija con libertad: nos sirven más los errores que los aciertos."],
+        "bloques": [
+            {"titulo": "Reglas: ¿son correctas?", "items": [
+                _item(f"regla-{i}", a, detalle=f"Se activa cuando consta: {b}") for i, (a, b) in enumerate(reglas(md), 1)]},
+            {"titulo": "Lista de sí o no que respondería el médico: ¿es correcta cada pregunta?", "items": [
+                _item(f"pregunta-{p['id']}", p["pregunta"], detalle=f"Aviso: {p['sospecha']}") for p in lista]},
+            {"titulo": "Preguntas sobre las alarmas", "items": [
+                *(_item(f"abierta-{i}", q, []) for i, q in enumerate(preguntas(md), 1)),
+                _item("aprueba", "Con estas correcciones, ¿aprueba probar las reglas y la lista con casos inventados?",
+                      detalle="No autoriza su uso con pacientes.")]}]}, {
+        "titulo": "Parte 2. Casos inventados", "intro": ["¿Son creíbles? Si le falta tiempo, puede dejar esta parte para después."],
+        "bloques": [{
+            "titulo": _titulo(i, c), "caso": _caso_json(c), "items": [
+                _item(f"{c['id']}-creible", "¿Es creíble?", comentario=False),
+                _item(f"{c['id']}-diagnostico", f"Diagnóstico que le asignamos: {c['diagnostico_confirmado']} ({c['diagnostico_ojo']}). ¿Corresponde?",
+                      detalle=f"Confirmado por: {c['forma_confirmacion'].removeprefix('Ficticia: ')}")]} for i, c in enumerate(casos, 1)]}]
+    if evaluados and reporte:
+        con = [(c, r) for c in evaluados if (r := reporte["casos"].get(c["id"])) and not r.get("error")]
+        partes.append({
+            "titulo": "Parte 3. Lo que propuso la inteligencia artificial", "intro": [
+                f"El modelo {reporte['modelo']} recibió estos {len(con)} casos inventados. Con tres o cuatro ya nos ayuda mucho.",
+                "«A favor» y «En contra»: datos del caso que, según la IA, apoyan ese diagnóstico o lo hacen menos creíble. «No consta»: signo que "
+                "esperaría y que nadie describió; está mal si no es propio de la enfermedad o si el caso ya lo dice con otras palabras.",
+                "Sabemos que se equivoca. No le contamos dónde, para no influir en su respuesta."],
+            "bloques": [_respuesta_json(i, c, r) for i, (c, r) in enumerate(con, 1)]})
+    return {"version": 1, "sintetico": True, "partes": partes}
+
+
+def _respuesta_json(n: int, c: dict, r: dict) -> dict:
+    id, items = f"ia-{c['id']}", []
+    if r["estado"] == "abstencion":
+        items.append(_item(f"{id}-abstencion", "La IA no propuso ningún diagnóstico. ¿Hizo bien?", detalle=r["motivo_abstencion"]))
+    for i, h in enumerate(r.get("hipotesis", []), 1):
+        grupo = f"Propuesta {i}: {h['diagnostico']} ({h['ojo']})"
+        items.append(_item(f"{id}-{i}", "¿Es razonable proponerlo?", grupo=grupo))
+        evidencia = [("A favor", e["dato"]) for e in h["a_favor"]]
+        evidencia += [("En contra", e["dato"]) if e["dato"] else ("No consta", e["explicacion"]) for e in h["en_contra"]]
+        items += [_item(f"{id}-{i}-{k}", t, [["bien", "Bien"], ["mal", "Mal"]], False, etiqueta=e, grupo=grupo)
+                  for k, (e, t) in enumerate(evidencia, 1)]
+    items.append(_item(f"{id}-falta", "¿Falta un diagnóstico importante, o hay algo peligroso?", [["no", "No"], ["si", "Sí"]], grupo="En conjunto"))
+    return {"titulo": _titulo(n, c["datos"]), "caso": _caso_json(c["datos"]), "items": items}
 
 
 def respuesta_html(n: int, caso: dict, r: dict) -> str:
@@ -177,7 +256,12 @@ def main() -> None:
         evaluados = evaluados["casos"]
     casos = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((raiz / "data/synthetic/casos").glob("*.json"))]
     md = (raiz / "docs/specialties/signos-de-alarma.md").read_text(encoding="utf-8")
-    salida.write_text(crear(md, casos, evaluados, reporte), encoding="utf-8")
+    if salida.suffix == ".json":
+        texto = json.dumps(contenido(md, casos, evaluados, reporte), ensure_ascii=False, indent=1)
+    else:
+        texto = crear(md, casos, evaluados, reporte)
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    salida.write_text(texto, encoding="utf-8")
     print(f"{salida}: {len(reglas(md))} reglas, {len(casos)} casos y {len(evaluados or [])} respuestas de la IA")
 
 

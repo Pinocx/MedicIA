@@ -28,7 +28,7 @@ simple compatible con FastAPI.
 
 ## Consecuencias
 - No hay usuarios ni contraseñas: solo escucha en este equipo (`127.0.0.1`). Abrirla a la red exige
-  autenticación y otro ADR.
+  autenticación y otro ADR. La revisión en línea es una aplicación aparte (ADR-0011).
 - Conviene revisar la decisión cuando se agreguen imágenes o la revisión médica (MIA-14 y MIA-18).
 
 ## Diagnósticos por IA y revisión del médico (2026-12-30)
