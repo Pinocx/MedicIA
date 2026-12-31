@@ -94,6 +94,8 @@ Sin ningún hallazgo del examen, se abstiene sin preguntar al modelo.
 
 Con un proveedor externo, el contexto no puede incluir fragmentos de bibliografía real. Los diagnósticos diferenciales ya no los envían a ningún modelo.
 
+ChatGPT y Claude están programados y **apagados** ([ADR-0012](../adr/0012-proveedores-externos.md)). Antes de cada envío se reserva su costo máximo; si supera el tope mensual, no se envía.
+
 Lo que no figura en la tabla se bloquea. Cada envío se registra antes de hacerse, en `ai.runs` y `ai.run_sources`; de lo bloqueado se guardan el motivo y los tipos de dato, no el contenido.
 
 El texto de documentos y casos se trata como datos, nunca como instrucciones para el modelo.

@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 from typing import Annotated, Literal
 
 import urllib3
@@ -12,8 +13,10 @@ from ..cases.router import servir_original
 from ..cases.schema import DatosClinicos, Ojo
 from ..config import get_settings
 from ..db import Conexion
+from ..gateway.budget import gasto_del_mes
+from ..gateway.external import EXTERNOS
 from ..gateway.providers import ErrorProveedor, crear_proveedor
-from ..gateway.service import EnvioBloqueado, RespuestaNoValida
+from ..gateway.service import EnvioBloqueado, RespuestaNoValida, TopeDeGasto
 from ..privacy.pii import detectar_en_datos
 from ..storage import get_client
 from .alarms import AVISO, PREGUNTAS, VERSION, Alarma, con_respuestas, detectar
@@ -58,6 +61,17 @@ class ConsultaDiferenciales(_Consulta):
     # SHA-256 del dibujo de cada ojo, ya comprobado con /cases/image. Se guarda con el caso; la IA no lo recibe.
     imagenes: dict[Ojo, Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]] = {}
     excluir_caso: Annotated[str, StringConstraints(pattern=r"^CASO-SYN-\d{4,}$")] | None = None
+
+
+class EstadoDiferenciales(BaseModel):
+    en_pantalla: bool
+    modelo: str
+    externo: str | None  # proveedor al que saldria el caso; None si el modelo esta en este equipo
+
+
+class Gasto(BaseModel):
+    mes_usd: Decimal
+    limite_usd: Decimal
 
 
 class RespuestaAlarmas(BaseModel):
@@ -122,12 +136,14 @@ def differentials(consulta: ConsultaDiferenciales, conn: Conexion) -> Propuesta:
     try:
         return proponer(conn, s.ollama_url, crear_proveedor(s), consulta.datos, s.bibliography_processing,
                         consulta.excluir_caso, imagenes)
+    except TopeDeGasto as exc:
+        raise HTTPException(403, f"No se envió: {exc}") from None
     except EnvioBloqueado as exc:
         raise HTTPException(403, f"La política de datos bloqueó la consulta: {exc}") from None
     except RespuestaNoValida:
         raise HTTPException(502, "El modelo dio una respuesta que no cumple las reglas y se descartó") from None
     except ErrorProveedor as exc:  # su mensaje nunca incluye contenido enviado ni recibido
-        raise HTTPException(503, f"El modelo local no pudo responder: {exc}") from None
+        raise HTTPException(503, f"El modelo no pudo responder: {exc}") from None
     except (OSError, RuntimeError):
         raise HTTPException(503, "El modelo local no está disponible; comprueba Ollama") from None
 
@@ -139,9 +155,17 @@ def differentials_history(conn: Conexion, limite: Annotated[int, Query(ge=1, le=
 
 
 @router.get("/differentials/status")
-def differentials_status() -> dict[str, bool]:
+def differentials_status() -> EstadoDiferenciales:
     """Si la pantalla puede ofrecerlos. Están en borrador: ningún modelo evaluado es confiable."""
-    return {"en_pantalla": get_settings().differentials_draft}
+    s = get_settings()
+    return EstadoDiferenciales(en_pantalla=s.differentials_draft, modelo=s.ai_model,
+                               externo=s.ai_provider if s.ai_provider in EXTERNOS else None)
+
+
+@router.get("/spending")
+def spending(conn: Conexion) -> Gasto:
+    """Gasto del mes en proveedores externos, según el cálculo propio, y su tope."""
+    return Gasto(mes_usd=gasto_del_mes(conn), limite_usd=get_settings().ai_monthly_limit_usd)
 
 
 @router.get("/differentials/{run_id}")

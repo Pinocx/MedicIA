@@ -12,7 +12,8 @@ la bibliografía real, que no puede salir del equipo (ADR-0002). El equipo no ti
 1. El primer proveedor es Ollama, en el mismo equipo. Se rechazan sus modelos remotos.
 2. El modelo se elige con `AI_MODEL`. El valor provisional es `qwen3.8:27b`, que admite imágenes.
 3. Todo envío pasa por `app.gateway.service.ejecutar`: política, registro, envío y validación.
-4. No se implementa ningún proveedor externo todavía.
+4. No se implementa ningún proveedor externo todavía. Modificado por el [ADR-0012](0012-proveedores-externos.md): ChatGPT y
+   Claude están programados, apagados.
 
 ## Mediciones
 Una sola ejecución de cada una, con tareas distintas: no sirven para comparar la calidad.

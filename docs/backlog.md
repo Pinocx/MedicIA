@@ -29,7 +29,7 @@ Cada historia corresponde a un paso de la hoja de ruta y a requisitos del PRD. N
 
 | ID | Historia | Paso | Requisitos | Se acepta cuando |
 |---|---|---|---|---|
-| MIA-12 | **Hecha, con modelo provisional** (ADR-0007 sin aceptar). Contrato del gateway y un primer proveedor | 2.1 | RF-21, RF-23 | Cambiar de proveedor no afecta al resto |
+| MIA-12 | **Hecha, con modelo provisional** (ADR-0007 sin aceptar). ChatGPT y Claude, programados y apagados, sin probar con los servicios reales (ADR-0012). Contrato del gateway y un primer proveedor | 2.1 | RF-21, RF-23 | Cambiar de proveedor no afecta al resto |
 | MIA-13 | **Hecha.** Política de datos del gateway | 2.1 | RF-22 | Lo no permitido se bloquea y se registra |
 | MIA-14 | **Hecha para casos anteriores**, solo dibujos de la lista `SHA256SUMS`. El control de calidad frena fotos oscuras, sin color o chicas, no las borrosas (ADR-0009). Desde la pantalla se carga, se muestra y se guarda con el caso consultado, sin usarla en los resultados. Carga y control de imágenes | 2.2 | RF-02 a RF-05, RF-07 | Conserva original, modalidad y ojo; rechaza lo no admitido |
 | MIA-15 | **Medido y no apto:** FLAIR deja pasar 11 de 64 enfermos con retinopatía diabética (ADR-0009); no se muestra. Falta un clasificador entrenado con imágenes autorizadas. Hallazgos descriptivos de imágenes | 2.3 | RF-06, RF-07 | Se abstiene con imágenes no aptas |

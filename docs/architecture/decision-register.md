@@ -6,7 +6,7 @@ Cada una se resuelve con un ADR antes de programar lo que dependa de ella.
 |---|---|---|---|
 | D-02 | Origen de las imágenes de los casos | MIA-14 | Resuelta solo para evaluar modelos (ADR-0009). Falta decidir las de los casos, que siguen siendo sintéticas |
 | D-03 | Peso de datos clínicos y texto en la similitud | MIA-11 | ADR-0006 propuesto, con valores provisionales; falta el criterio de un oftalmólogo |
-| D-04 | Primer modelo multimodal | MIA-15 | ADR-0007 propone Ollama con un modelo provisional; ADR-0008 propone FLAIR para fondo de ojo. Falta evaluar la calidad (ADR-0009) |
+| D-04 | Primer modelo multimodal | MIA-15 | ADR-0007 propone Ollama con un modelo provisional; ADR-0012 prepara ChatGPT y Claude, de pago y sin evaluar; ADR-0008 propone FLAIR para fondo de ojo. Falta evaluar la calidad (ADR-0009) |
 | D-08 | Licencia comercial de FLAIR y sus datos | MIA-24 | Revisión legal de pesos, datos de entrenamiento y codificador de texto |
 | D-09 | Modelo para OCT | MIA-25 | Licencia de RETFound o VisionFM, o entrenar un clasificador sobre DINOv2 |
 | D-10 | Bibliografía `personal_use` en el producto comercial | Salida comercial | Licencia de cada fuente, o excluirla del producto |

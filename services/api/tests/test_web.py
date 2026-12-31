@@ -52,9 +52,9 @@ def test_dice_sus_limites():
 
 
 def test_los_diagnosticos_por_ia_estan_apagados_por_defecto():
-    assert cliente.get("/assistant/differentials/status").json() == {"en_pantalla": False}
+    assert cliente.get("/assistant/differentials/status").json() ["en_pantalla"] is False
     assert re.search(r'<div id="ia-panel" hidden>', HTML) and 'id="historial-seccion" hidden' in HTML and "ningún modelo evaluado es confiable" in JS
-    assert re.search(r"if \(.*!\(await r\.json\(\)\)\.en_pantalla\) return;", JS)
+    assert "if (!ia || !ia.en_pantalla) return;" in JS
 
 
 def test_la_revision_no_trae_ninguna_decision_elegida():

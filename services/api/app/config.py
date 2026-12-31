@@ -1,7 +1,8 @@
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .embeddings import es_url_local
@@ -29,8 +30,13 @@ class Settings(BaseSettings):
     minio_bucket_normalized: str = "normalized"
 
     ollama_url: str = "http://host.docker.internal:11434"
-    ai_provider: str = "ollama"
+    ai_provider: str = "ollama"  # ollama, anthropic u openai
     ai_model: str = "qwen3.8:27b"  # provisional (ADR-0007, D-04)
+    # Proveedores externos, de pago (ADR-0012). Hacen falta las tres cosas: encenderlos, una clave y un tope mayor que 0.
+    ai_external_enabled: bool = False
+    ai_monthly_limit_usd: Decimal = Field(default=Decimal(0), ge=0)
+    anthropic_api_key: SecretStr = SecretStr("")
+    openai_api_key: SecretStr = SecretStr("")
     # Signos de alarma: borrador sin aprobar (docs/specialties/signos-de-alarma.md).
     alarms_draft: bool = False
     # Diagnosticos por IA en la pantalla: apagados mientras ningun modelo sea apto (ADR-0007, ADR-0010).
@@ -45,13 +51,18 @@ class Settings(BaseSettings):
     retfound_uso_comercial: bool = False
     visionfm_uso_comercial: bool = False
 
-    @field_validator("retfound_uso_comercial", "visionfm_uso_comercial", mode="before")
+    @field_validator("retfound_uso_comercial", "visionfm_uso_comercial", "ai_external_enabled", mode="before")
     @classmethod
     def si_o_no(cls, v: object) -> object:
         if isinstance(v, str):
             v = v.strip().lower()
             return {"si": True, "sí": True, "": False}.get(v, v)  # yes, no, true y false ya los entiende pydantic
         return v
+
+    @field_validator("ai_monthly_limit_usd", mode="before")
+    @classmethod
+    def tope_con_coma(cls, v: object) -> object:
+        return (v.strip().replace(",", ".") or "0") if isinstance(v, str) else v
 
     @field_validator("ollama_url")
     @classmethod

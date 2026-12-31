@@ -66,4 +66,11 @@ class OllamaLocal:
 def crear_proveedor(s: Settings) -> Proveedor:
     if s.ai_provider == "ollama":
         return OllamaLocal(s.ollama_url, s.ai_model)
-    raise ValueError("AI_PROVIDER no reconocido")
+    from .external import EXTERNOS  # aqui, porque ese modulo usa ErrorProveedor
+
+    if s.ai_provider not in EXTERNOS:
+        raise ValueError("AI_PROVIDER no reconocido")
+    if not s.ai_external_enabled:
+        raise ErrorProveedor("los proveedores externos están apagados (AI_EXTERNAL_ENABLED)")
+    clave = {"anthropic": s.anthropic_api_key, "openai": s.openai_api_key}[s.ai_provider]
+    return EXTERNOS[s.ai_provider](clave.get_secret_value(), s.ai_model, s.ai_monthly_limit_usd)

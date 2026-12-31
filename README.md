@@ -120,13 +120,26 @@ docker compose exec api python -m app.cases.similar
 Para medirla: `docker compose exec api python -m app.tools.evaluate_cases`.
 
 ## Gateway de IA
-Todo uso de un modelo pasa por `app/gateway/`, que aplica la política de datos y lo registra en `ai.runs`. Por ahora solo admite Ollama en el mismo equipo. El modelo se elige con `AI_MODEL` en `.env`; el provisional es `qwen3.8:27b` ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)).
+Todo uso de un modelo pasa por `app/gateway/`, que aplica la política de datos y lo registra en `ai.runs`. Usa Ollama en el mismo equipo. El modelo se elige con `AI_MODEL` en `.env`; el provisional es `qwen3.8:27b` ([ADR-0007](docs/adr/0007-primer-proveedor-de-ia.md)).
 
 Para comprobarlo con un caso sintético y un modelo instalado:
 
 ```powershell
 docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 ```
+
+### ChatGPT o Claude (de pago, apagados)
+Los conectores están programados, pero **no se probaron con los servicios reales** ([ADR-0012](docs/adr/0012-proveedores-externos.md)). El caso inventado sale de este equipo; los libros, no. Para encenderlos, creá una clave en la página de la empresa y completá `.env`:
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `AI_EXTERNAL_ENABLED` | `no` | `si` permite usar proveedores externos |
+| `AI_MONTHLY_LIMIT_USD` | `0` | Tope de gasto por mes, en dólares. Con 0 no se envía nada |
+| `AI_PROVIDER` | `ollama` | `openai` o `anthropic` |
+| `AI_MODEL` | `qwen3.8:27b` | Uno de los modelos con precio del ADR-0012, por ejemplo `gpt-6.2-sol` o `claude-sonnet-5-6` |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | vacías | Solo hace falta la del proveedor elegido |
+
+Después, `docker compose up -d api`. Para ver el gasto del mes: `docker compose exec api python -m app.tools.ai_spend`.
 
 ## Diagnósticos diferenciales
 `POST /assistant/differentials` recibe un caso **sintético**, sin imágenes, y propone de 2 a 4 diagnósticos para que el médico los revise, cada uno con datos a favor y en contra, casos similares y citas; o se abstiene. Tarda varios minutos sin GPU.

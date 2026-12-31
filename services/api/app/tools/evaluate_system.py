@@ -23,7 +23,7 @@ from ..config import get_settings
 from ..db import get_conn
 from ..embeddings import comprobar_modelo, embed_fragmentos
 from ..gateway.providers import ErrorProveedor, crear_proveedor
-from ..gateway.service import RespuestaNoValida
+from ..gateway.service import EnvioBloqueado, RespuestaNoValida
 from ..search.bibliography import buscar
 
 VISIBLES_EN_PANTALLA = 8
@@ -117,6 +117,8 @@ def main() -> None:
                     r = dataclasses.asdict(proponer(conn, s.ollama_url, proveedor, DatosClinicos(**c["datos"]),
                                                     s.bibliography_processing))
                 r = {k: r[k] for k in ("estado", "motivo_abstencion", "hipotesis", "datos_faltantes", "limitaciones")}
+            except EnvioBloqueado as exc:  # por ejemplo, el tope de gasto: no es una respuesta del modelo
+                raise SystemExit(f"Detenido en {c['id']}: {exc}") from None
             except (RespuestaNoValida, ErrorProveedor) as exc:
                 r = {"error": str(exc)}
             hechos[c["id"]] = r | {"segundos": round(time.perf_counter() - inicio)}

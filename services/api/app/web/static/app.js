@@ -483,8 +483,17 @@ function pintarHistorial(lista) {
 
 async function prepararIA() {
   const r = await fetch("/assistant/differentials/status").catch(() => null);
-  if (!r || !r.ok || !(await r.json()).en_pantalla) return;
+  const ia = r && r.ok ? await r.json() : null;
+  if (!ia || !ia.en_pantalla) return;
   $("ia-aviso").textContent = "Borrador para pruebas: ningún modelo evaluado es confiable. Uno omitió una urgencia en un caso de prueba.";
+  const mostrarGasto = async () => {
+    if (!ia.externo) return;
+    const g = await pedir("/assistant/spending").catch(() => null);
+    $("ia-externo").textContent = `El caso inventado sale de este equipo hacia ${ia.externo} (${ia.modelo}) y tiene costo. `
+      + (g ? `Gasto del mes: USD ${Number(g.mes_usd).toFixed(2)} de ${Number(g.limite_usd).toFixed(2)}.` : "No se pudo consultar el gasto.");
+    $("ia-externo").hidden = false;
+  };
+  await mostrarGasto();
   $("ia-panel").hidden = false;
   $("historial-seccion").hidden = false;
   $("ver-historial").addEventListener("click", () => mostrar(() => true, "historial", pedir("/assistant/differentials"), pintarHistorial));
@@ -495,7 +504,8 @@ async function prepararIA() {
     const pedida = version;
     const enviadas = { ...imagenes };
     $("proponer").disabled = true;
-    $("ia").replaceChildren(crear("p", "El modelo local está trabajando. Suele tardar entre 7 y 13 minutos en este equipo, según el caso. "
+    $("ia").replaceChildren(crear("p", (ia.externo ? `Esperando la respuesta de ${ia.externo}. `
+      : "El modelo local está trabajando. Suele tardar entre 7 y 13 minutos en este equipo, según el caso. ")
       + "Si cambiás un dato o cerrás la página, la propuesta terminada queda en «Casos guardados»."));
     // El tiempo va en el boton: sigue a la vista si se cambia un dato, y no interrumpe a un lector de pantalla.
     const inicio = Date.now();
@@ -507,6 +517,7 @@ async function prepararIA() {
     const reloj = setInterval(contar, 1000);
     await mostrar(() => pedida === version, "ia", pedir("/assistant/differentials", { synthetic: true, datos, imagenes: enviadas }), (r) => pintarPropuesta(r));
     clearInterval(reloj);
+    await mostrarGasto();
     $("proponer").textContent = "Proponer diagnósticos";
     $("proponer").disabled = false;
   });
