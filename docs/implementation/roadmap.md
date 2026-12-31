@@ -49,7 +49,7 @@ Todas las etapas llevan al objetivo de `docs/OBJETIVO.md`. Esta es la única num
 
 | Paso | Entrega | Estado |
 |---|---|---|
-| 3.1 | Evaluación con casos sintéticos no incluidos en la base | En curso: las búsquedas cumplen el criterio; los diagnósticos no, por errores en un tercio de los argumentos ([resultados](../evaluation/evaluacion-sistema-1.md)) |
+| 3.1 | Evaluación con casos sintéticos no incluidos en la base | En curso: con `qwen3.8:27b`, los diagnósticos cumplen todo salvo los datos que señalan, 12,7 % con error y máximo 10 % ([resultados](../evaluation/evaluacion-sistema-3.md)). Las búsquedas de casos similares y de bibliografía por síntomas tampoco cumplieron en la evaluación 2 |
 | 3.2 | Revisión de resultados por un oftalmólogo | Pendiente. El usuario prevé dársela en un servidor en línea (abajo) |
 | 3.3 | ADR y revisión de privacidad para casos reales anonimizados | Pendiente |
 | 3.4 | Validación clínica y evaluación regulatoria | Pendiente |

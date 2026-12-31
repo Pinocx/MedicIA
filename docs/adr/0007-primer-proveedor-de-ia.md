@@ -85,9 +85,12 @@ En la [evaluación 2](../evaluation/evaluacion-sistema-2.md) nombró primero los
 se abstuvo cuando debía; `qwen2.5:14b` no nombró dos de esas urgencias. Falló por poco en los datos que señala: 11 % con
 error, con un máximo del 10 %. **`qwen2.5:14b` no debe usarse para esta función.**
 
+En la [evaluación 3](../evaluation/evaluacion-sistema-3.md), con 12 casos nuevos y la versión 5, volvió a cumplir todo salvo
+eso: 32 de 252 datos y signos con error, el 12,7 %. Se equivoca poco en los datos a favor (4 %) y mucho en los que pone en
+contra (30 %) y en los signos que dice que no constan (22 %).
+
 ## Límites
 - No se evaluó la calidad clínica de ningún modelo, ni su análisis de imágenes.
-- `qwen3.8:27b` no se probó a través del gateway: no hay memoria suficiente con otros programas abiertos.
 - La política confía en el tipo de dato que declara el código que llama. Además se buscan datos
   personales en los casos, pero ese detector no reconoce nombres sueltos.
 

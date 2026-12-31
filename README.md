@@ -137,12 +137,12 @@ docker compose exec api python -m app.tools.try_gateway --modelo qwen2.5:7b
 
 `POST /cases/image?ojo=OD` comprueba una imagen de fondo de ojo. Solo admite los dibujos de `data/synthetic/casos/imagenes/`; no la guarda ni la usa en los resultados. Si después se pide una propuesta a la IA, la imagen se guarda con el caso y se ve en «Casos guardados»; la IA no la recibe.
 
-> **No es fiable todavía.** En las pruebas, `qwen2.5:7b` atribuyó al paciente hallazgos que no constaban. Sirve solo para desarrollo.
+> **No es fiable todavía.** El mejor modelo probado, `qwen3.8:27b`, nombró los diagnósticos esperados en los casos inventados, pero se equivoca en uno de cada ocho datos que señala ([evaluación 3](docs/evaluation/evaluacion-sistema-3.md)). Necesita unos 18 GB de memoria libres. `qwen2.5:7b` y `qwen2.5:14b` solo sirven para probar el circuito.
 
 Para probarlo con consultas de `data/eval/consultas-casos.json`:
 
 ```powershell
-docker compose exec api python -m app.tools.try_assistant --modelo qwen2.5:7b si-02
+docker compose exec api python -m app.tools.try_assistant --modelo qwen3.8:27b si-02
 ```
 
 ## Interfaz
