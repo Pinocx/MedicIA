@@ -91,3 +91,18 @@ Si cumple las dos cosas, se incorpora y se mide con casos nuevos. Si no, se desc
 la de los datos en contra detectó sus 4 errores sin quitar ninguno de los 8 correctos. Se evalúa también usar la segunda pasada
 **solo en los datos en contra**: tiene que detectar al menos 7 de los 13 errores y quitar como mucho 3 de los 31 correctos. Al
 haber visto parte de las respuestas, esta variante solo se puede aprobar con casos nuevos.
+
+### Resultado de la segunda pasada: se descarta
+| Qué se revisa | Errores detectados | Correctos quitados | |
+|---|---|---|---|
+| Las dos listas | 21 de 26 (mínimo 13) | **23 de 78** (máximo 7) | **No cumple** |
+| Solo los datos en contra | 10 de 13 (mínimo 7) | **10 de 31** (máximo 3) | **No cumple** |
+
+- Quita dudas razonables: la presión normal en contra de un glaucoma, la edad joven en contra de un tumor. Sin ellas, un
+  diagnóstico parecería más firme de lo que es.
+- Suma de 4 a 5 minutos por caso. No se incorporó nada al programa.
+- ct-05 figura con ocho horas porque el equipo estuvo suspendido; no afecta a la respuesta.
+
+**Conclusión.** Ni pedir más cuidado ni hacer que el modelo se corrija alcanza. Seguir ajustando con casos y correcciones de una
+IA ya aporta poco: parte de lo que aquí se cuenta como error es discutible. El paso útil es que un oftalmólogo lea estas
+respuestas y diga cuántos de esos errores importan. Mientras tanto, los diagnósticos siguen apagados por defecto.
