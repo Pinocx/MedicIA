@@ -59,3 +59,9 @@ def test_los_diagnosticos_por_ia_estan_apagados_por_defecto():
 
 def test_la_revision_no_trae_ninguna_decision_elegida():
     assert "let elegida = null" in JS and "Falta tu decisión" in JS
+
+
+def test_primero_el_diagnostico_despues_los_casos_y_al_final_la_bibliografia():
+    orden = [HTML.index(x) for x in ('id="alarmas"', 'id="ia-panel"', 'id="casos"', 'id="biblio"')]
+    assert orden == sorted(orden)
+    assert JS.index('"Casos que señaló la IA"') < JS.index('"Bibliografía sobre cada diagnóstico"')

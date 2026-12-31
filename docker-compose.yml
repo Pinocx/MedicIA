@@ -132,6 +132,30 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
 
+  # Lleva a la IA las hojas inventadas que carga el oftalmologo y devuelve la respuesta (ADR-0011).
+  # Es el unico que ve la cola de la revision y la base; no escucha en ningun puerto ni esta en la red de la revision.
+  puente:
+    profiles: ["revision"]
+    build:
+      context: ./services/api
+      target: runtime
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      MINIO_ENDPOINT: minio:9000
+      REVISION_MODELO: ${REVISION_MODELO:-qwen3.8:27b}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      revision:
+        condition: service_started
+    volumes:
+      - ./services/api/app:/srv/app:ro
+      - revisiondata:/revision
+    command: python -m app.tools.responder_hojas
+
   # Pesos al azar, sin red. docker compose --profile test run --rm --build vision-test
   vision-test:
     profiles: ["test"]

@@ -333,7 +333,7 @@ function decisionDe(h, numero, grupo) {
   return { zona, leer };
 }
 
-function pintarHipotesis(h, numero, r) {
+function pintarHipotesis(h) {
   const a = crear("article");
   a.append(crear("h3", `${h.diagnostico} (${h.ojo})`));
   for (const [titulo, lista] of [["En contra", h.en_contra], ["A favor", h.a_favor]]) {
@@ -341,15 +341,26 @@ function pintarHipotesis(h, numero, r) {
     ul.append(...lista.map((e) => crear("li", [(e.dato ?? "No consta en el caso").replace(/\.$/, ""), e.explicacion && `La IA dice: ${e.explicacion}`].filter(Boolean).join(". "))));
     a.append(crear("h4", titulo), ul);
   }
-  if (h.casos_similares.length) {
-    const nombre = (id) => r.casos_consultados.find((c) => c.caso_id === id)?.diagnostico_confirmado ?? "";
-    a.append(crear("h4", "Casos que señala"), crear("p", h.casos_similares.map((id) => `${id}: ${nombre(id)}`).join("; ")));
-  }
-  a.append(crear("h4", "Bibliografía sobre este diagnóstico"));
-  const fuentes = r.bibliografia.filter((f) => h.citas.includes(f.chunk_id));
-  if (!fuentes.length) a.append(crear("p", "No se encontró."));
-  for (const f of fuentes) a.append(crear("p", f.documento), botonesDePagina(f));
   return a;
+}
+
+// Van despues de todos los diagnosticos: primero los casos comparados y al final la bibliografia.
+function pintarReferencias(r) {
+  if (!r.hipotesis.length) return [];
+  const nombre = (id) => r.casos_consultados.find((c) => c.caso_id === id)?.diagnostico_confirmado ?? "";
+  const nodos = [crear("h3", "Casos que señaló la IA")];
+  for (const h of r.hipotesis) {
+    nodos.push(crear("h4", `${h.diagnostico} (${h.ojo})`),
+      crear("p", h.casos_similares.map((id) => `${id}: ${nombre(id)}`).join("; ") || "Ninguno."));
+  }
+  nodos.push(crear("h3", "Bibliografía sobre cada diagnóstico"));
+  for (const h of r.hipotesis) {
+    const fuentes = r.bibliografia.filter((f) => h.citas.includes(f.chunk_id));
+    nodos.push(crear("h4", `${h.diagnostico} (${h.ojo})`));
+    if (!fuentes.length) nodos.push(crear("p", "No se encontró."));
+    for (const f of fuentes) nodos.push(crear("p", f.documento), botonesDePagina(f));
+  }
+  return nodos;
 }
 
 function pintarPropuesta(r, alGuardar = () => {}) {
@@ -359,7 +370,7 @@ function pintarPropuesta(r, alGuardar = () => {}) {
   if (r.estado === "abstencion") nodos.push(crear("p", `La IA no propone ningún diagnóstico: ${r.motivo_abstencion}`));
   const decisiones = r.hipotesis.map((h, i) => {
     const d = decisionDe(h, i + 1, r.trazabilidad?.run_id);
-    const a = pintarHipotesis(h, i + 1, r);
+    const a = pintarHipotesis(h);
     a.append(d.zona);
     nodos.push(a);
     return d;
@@ -398,7 +409,7 @@ function pintarPropuesta(r, alGuardar = () => {}) {
   const cierre = crear("div", null, "revision");
   cierre.append(final.zona, campo("Comentario (opcional)", comentario), revisor.zona,
     crear("p", "No escribas datos de una persona real, tampoco tu nombre: usá siempre el mismo rol y número.", "meta"), guardar, estado);
-  nodos.push(crear("h3", "Tu revisión"), cierre,
+  nodos.push(crear("h3", "Tu revisión"), cierre, ...pintarReferencias(r),
     crear("p", `Modelo: ${r.trazabilidad.modelo}. Propuesta ${r.trazabilidad.run_id}.`, "meta"));
   return nodos;
 }

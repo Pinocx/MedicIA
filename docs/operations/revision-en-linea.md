@@ -11,7 +11,7 @@ python services/api/app/tools/review_sheet.py reports/revision/contenido.json --
 2. Encenderla y abrir <http://localhost:8090>:
 
 ```powershell
-docker compose --profile revision up -d --build revision
+docker compose --profile revision up -d --build revision puente
 ```
 
 3. Crear una clave. Se muestra una sola vez:
@@ -27,6 +27,13 @@ Los roles son `oftalmologo`, `residente` y `pruebas`; para probar, usar `pruebas
 ```powershell
 docker compose exec -T revision python -m app.revision.exportar > reports/revision/respuestas.json
 ```
+
+## Hojas clínicas que carga el médico
+Arriba de todo puede cargar en PDF la hoja de un caso **inventado**; hay una de ejemplo para descargar. El servicio `puente` la pasa
+a la IA de este equipo, así que Ollama debe estar abierto. Tarda varios minutos (7 en la primera prueba) y atiende de a una; el médico puede cerrar la página y
+volver. Para ver si está trabajando: `docker compose logs --tail 20 puente`.
+
+Decirle antes, con estas palabras: «no cargue la hoja de un paciente real, aunque le quite el nombre».
 
 ## Abrirla al oftalmólogo por internet
 Preparado, **sin usar todavía**. Se elige el túnel temporal de Cloudflare, gratis y sin cuenta: la PC tiene que quedar encendida.
@@ -54,9 +61,8 @@ tapa ni la del botón. Si se corta, lo respondido no se pierde, pero la direcci�
 
 ## Apagarla
 
-
 ```powershell
-docker compose stop revision
+docker compose stop revision puente
 ```
 
 Si se vuelve a crear el contenido con cambios, hay que reiniciar el servicio, y las respuestas anteriores no se mezclan con las

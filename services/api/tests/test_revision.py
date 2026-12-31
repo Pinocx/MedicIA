@@ -166,7 +166,7 @@ def test_exporta_cada_respuesta_con_el_texto_corregido(base, carpeta):
     responder(c, "regla-1", None, "")  # borrada: no cuenta
     r = exportar(base, leer(carpeta / "contenido.json"))
     assert r["revisores"] == {"oftalmologo 1 (#1)": [
-        {"item": "ia-a-1-1-1", "texto": "Síntoma: rojo", "valor": "mal", "comentario": ""}]}
+        {"item": "ia-a-1-1-1", "texto": "Síntoma: rojo", "grupo": "Propuesta 1: Uveítis (OD)", "valor": "mal", "comentario": ""}]}
 
 
 def test_cabeceras_de_seguridad_tambien_en_los_errores(base):
@@ -184,3 +184,66 @@ def test_no_arranca_con_un_contenido_dudoso(tmp_path, texto):
         leer(ruta)
     with pytest.raises(RuntimeError, match="falta"):
         leer(tmp_path / "otro.json")
+
+
+# --- Hojas clinicas inventadas ---
+
+PDF = {"content-type": "application/pdf"}
+
+
+def cargar(c, pdf=b"%PDF-1.4 x", consulta="?inventado=true", tipo=PDF):
+    return c.post("/api/hojas" + consulta, content=pdf, headers=tipo)
+
+
+def bloque(id):
+    return {"titulo": "T", "modelo": "m", "caso": {"datos": [], "ojos": []}, "items": [
+        {"id": f"ia-{id}-1", "texto": "¿Es razonable?", "opciones": [["si", "Sí"], ["no", "No"]], "comentario": True, "grupo": "Uveítis"}]}
+
+
+def test_la_hoja_espera_y_su_respuesta_solo_la_ve_quien_la_cargo(base, carpeta):
+    c, otro = dentro(base, "oftalmologo", 1), dentro(base, numero=2)
+    id = cargar(c).json()["id"]
+    assert c.get("/api/hojas").json()[0]["estado"] == "en_cola" and otro.get("/api/hojas").json() == []
+    assert base.tomar_hoja() == (id, b"%PDF-1.4 x") and base.tomar_hoja() is None
+    base.terminar_hoja(id, "lista", bloque=bloque(id))
+    assert responder(otro, f"ia-{id}-1").status_code == 422 and responder(c, f"ia-{id}-1", "quizas").status_code == 422
+    assert responder(c, f"ia-{id}-1", "no", "Falta queratitis").status_code == 204
+    assert c.get("/api/hojas").json()[0]["respuestas"] == {f"ia-{id}-1": {"valor": "no", "comentario": "Falta queratitis"}}
+    r = exportar(base, leer(carpeta / "contenido.json"))
+    assert r["revisores"]["oftalmologo 1 (#1)"][0]["grupo"] == "Uveítis" and r["hojas"][0]["id"] == id
+
+
+def test_el_pdf_se_borra_al_terminar(base):
+    c = dentro(base)
+    id = cargar(c, b"%PDF-1.4 dato-de-prueba").json()["id"]
+    assert b"dato-de-prueba" in base.ruta.read_bytes()
+    base.terminar_hoja(id, "rechazada", "No.")
+    assert b"dato-de-prueba" not in base.ruta.read_bytes()
+
+
+@pytest.mark.parametrize(("args", "estado"), [
+    ({"consulta": ""}, 422), ({"pdf": b"hola"}, 415), ({"tipo": {"content-type": "text/plain"}}, 415), ({"pdf": b"%PDF-" + b"x" * 2_000_000}, 413)])
+def test_no_admite_otra_cosa_que_un_pdf_inventado(base, args, estado):
+    c = dentro(base)
+    assert cargar(c, **args).status_code == estado and c.get("/api/hojas").json() == []
+
+
+def test_sin_clave_no_se_cargan_hojas_y_hay_un_limite(base):
+    assert cargar(cliente()).status_code == 401 and cliente().get("/hoja-de-ejemplo.pdf").status_code == 401
+    c = dentro(base)
+    assert c.get("/hoja-de-ejemplo.pdf").content.startswith(b"%PDF-")
+    assert [cargar(c).status_code for _ in range(4)] == [201, 201, 201, 429]
+
+
+def test_una_hoja_que_hace_caer_el_proceso_no_se_reintenta_sin_fin(base):
+    c = dentro(base)
+    cargar(c)
+    for _ in range(modulo.MAX_INTENTOS):
+        assert base.tomar_hoja()
+        base.retomar_hojas()
+    assert base.tomar_hoja() is None and c.get("/api/hojas").json()[0]["estado"] == "fallo"
+
+
+def test_los_diagnosticos_van_antes_que_los_casos():
+    titulos = [p["titulo"] for p in contenido(MD, [], EVALUADOS, REPORTE)["partes"]]
+    assert titulos == ["Lo que propuso la inteligencia artificial", "Signos de alarma", "Casos anteriores inventados"]

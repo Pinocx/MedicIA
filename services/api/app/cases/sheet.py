@@ -7,10 +7,11 @@ import re
 import unicodedata
 
 import pypdfium2 as pdfium
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from ..privacy.pii import detectar
 from ..search.pages import _turno
+from .schema import DatosClinicos
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PAGINAS = 5
@@ -285,3 +286,22 @@ def leer_hoja(pdf: bytes) -> Hoja:
     if not hoja.campos:
         hoja.avisos.append("No se reconoció ningún dato: revisá que la hoja use rótulos como «Motivo de consulta:».")
     return hoja
+
+
+def datos_de_hoja(hoja: Hoja) -> DatosClinicos:
+    """Para usar la hoja sin pasar por el formulario. No completa lo que falta."""
+    if faltan := [n for c, n in (("edad_rango", "la edad"), ("motivo_consulta", "el motivo de consulta")) if c not in hoja.campos]:
+        raise HojaNoLegible(f"No se encontró en la hoja: {' ni '.join(faltan)}")
+    datos: dict = {"sexo": "desconocido", "examen": {}}
+    for campo, v in hoja.campos.items():
+        base, _, ojo = campo.partition(".")
+        if ojo:
+            datos["examen"].setdefault(base, {})[ojo] = float(v) if base in MAXIMO else v
+        elif base == "gonioscopia":
+            datos["examen"][base] = v
+        else:
+            datos[base] = v.split("\n") if base in LISTAS else v
+    try:
+        return DatosClinicos(**datos)
+    except ValidationError:
+        raise HojaNoLegible("La hoja tiene un dato fuera de los límites admitidos") from None

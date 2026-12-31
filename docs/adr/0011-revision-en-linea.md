@@ -1,6 +1,6 @@
 # ADR-0011: Aplicación aparte para la revisión de un oftalmólogo
 
-- Estado: Propuesto. **Funciona solo en este equipo; no se publicó.**
+- Estado: Propuesto. **Funciona solo en este equipo; no se publicó.** Ampliado el mismo día: hojas clínicas (abajo).
 - Fecha: 2026-12-31
 
 ## Contexto
@@ -22,6 +22,24 @@ no puede salir de aquí (ADR-0002).
 6. Los comentarios pasan por el detector de datos personales, que **no reconoce un nombre suelto**. La pantalla lo advierte.
 
 La clave prueba que respondió quien la recibió, no que sea oftalmólogo: eso lo sabe el usuario, que la entrega.
+
+## Ampliación: el médico carga una hoja y la IA responde (2026-12-31)
+Pedido del usuario: que el oftalmólogo cargue una hoja clínica, la IA proponga diagnósticos y él los evalúe.
+
+1. **La aplicación publicada sigue sin llegar a la IA ni a la base.** Guarda el PDF en su SQLite y no lo abre. Otro contenedor,
+   `puente` (`app/tools/responder_hojas.py`), sin puertos y fuera de la red de la revisión, lo busca, lo lee y deja la respuesta.
+2. **Solo casos inventados** (ADR-0002): el médico lo confirma en cada carga y el detector busca datos personales, pero **no reconoce
+   un nombre suelto ni un caso real sin nombre**. Hay que explicárselo antes de darle la clave.
+3. El PDF se borra al terminar, se acepte o no. Los datos leídos quedan en la revisión y, como toda propuesta, en «Casos guardados».
+4. Vuelven la propuesta y los casos comparados, todos inventados. **La bibliografía no**: ni el texto ni los títulos.
+5. Límites por persona: 2 MB por hoja, 3 en espera y 20 por día. Una hoja que hace caer el proceso se intenta dos veces.
+6. Usa `qwen3.8:27b` (`REVISION_MODELO`), el mejor medido aunque **no cumple el criterio** (12,7 % de datos con error; máximo 10 %).
+   Si `AI_PROVIDER` es externo, usa ese proveedor, con su tope de gasto (ADR-0012).
+
+**Riesgo que se acepta:** `puente` abre un archivo que viene de internet y tiene acceso a la base. Solo llega de alguien con clave.
+
+**Orden en las pantallas**, decidido por el usuario: diagnóstico, después casos comparados y al final bibliografía. En la pantalla
+principal los signos de alarma siguen arriba de todo, porque avisan de una urgencia.
 
 ## Alternativas
 | Opción | Por qué no |

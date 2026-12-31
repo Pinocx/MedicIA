@@ -1,5 +1,6 @@
 """Claves, sesiones y respuestas en un archivo SQLite propio, separado de la base de Medic IA."""
 import hashlib
+import json
 import secrets
 import sqlite3
 import time
@@ -10,6 +11,8 @@ from pathlib import Path
 DURACION_SESION = 12 * 3600
 ROLES = ("oftalmologo", "residente", "pruebas")
 LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sin I, O, 0 ni 1, que se confunden al copiar
+HOJAS_EN_ESPERA, HOJAS_POR_DIA = 3, 20  # por persona: cada una ocupa la IA varios minutos
+MAX_INTENTOS = 2  # una hoja que hace caer el proceso no se reintenta sin fin
 LARGO_CLAVE = 20  # 100 bits: no se puede adivinar probando
 
 ESQUEMA = """
@@ -23,6 +26,10 @@ CREATE TABLE IF NOT EXISTS respuestas (
     id integer PRIMARY KEY, revisor integer NOT NULL REFERENCES revisores (id), contenido_sha text NOT NULL,
     item text NOT NULL, valor text, comentario text NOT NULL, fecha real NOT NULL);
 CREATE INDEX IF NOT EXISTS por_revisor ON respuestas (revisor, contenido_sha, item, id);
+CREATE TABLE IF NOT EXISTS hojas (
+    id text PRIMARY KEY, revisor integer NOT NULL REFERENCES revisores (id), pdf blob,
+    estado text NOT NULL CHECK (estado IN ('en_cola', 'trabajando', 'lista', 'rechazada', 'fallo')),
+    intentos integer NOT NULL DEFAULT 0, mensaje text NOT NULL DEFAULT '', resultado text, creada real NOT NULL);
 CREATE TRIGGER IF NOT EXISTS sin_cambios BEFORE UPDATE ON respuestas
     BEGIN SELECT RAISE(ABORT, 'una respuesta no se modifica: se agrega otra'); END;
 CREATE TRIGGER IF NOT EXISTS sin_borrados BEFORE DELETE ON respuestas
@@ -49,6 +56,7 @@ class Almacen:
         con = sqlite3.connect(self.ruta, timeout=10)
         try:
             con.execute("PRAGMA foreign_keys = ON")
+            con.execute("PRAGMA secure_delete = ON")  # el PDF borrado no queda en el archivo
             with con:
                 yield con
         finally:
@@ -119,3 +127,43 @@ class Almacen:
     def revisores(self) -> list[tuple[int, str]]:
         with self._abrir() as con:
             return [(i, f"{r} {n}") for i, r, n in con.execute("SELECT id, rol, numero FROM revisores ORDER BY id")]
+
+    # --- Hojas clinicas inventadas: aqui solo esperan. Las lee app.tools.responder_hojas, en otro contenedor ---
+
+    def cargar_hoja(self, revisor: int, pdf: bytes) -> str:
+        id, ahora = f"hoja-{secrets.token_hex(6)}", time.time()
+        with self._abrir() as con:
+            con.execute("BEGIN IMMEDIATE")
+            esperan, hoy = con.execute(
+                "SELECT count(*) FILTER (WHERE estado IN ('en_cola', 'trabajando')), count(*) FILTER (WHERE creada > ?) "
+                "FROM hojas WHERE revisor = ?", (ahora - 86400, revisor)).fetchone()
+            if esperan >= HOJAS_EN_ESPERA:
+                raise ValueError("Ya hay tres hojas en espera. Pruebe cuando termine alguna.")
+            if hoy >= HOJAS_POR_DIA:
+                raise ValueError(f"Se admiten {HOJAS_POR_DIA} hojas por día. Siga mañana, por favor.")
+            con.execute("INSERT INTO hojas (id, revisor, pdf, estado, creada) VALUES (?, ?, ?, 'en_cola', ?)", (id, revisor, pdf, ahora))
+        return id
+
+    def hojas(self, revisor: int) -> list[dict]:
+        with self._abrir() as con:
+            filas = con.execute("SELECT id, estado, mensaje, resultado, creada FROM hojas WHERE revisor = ? ORDER BY creada, id", (revisor,)).fetchall()
+        return [{"id": i, "estado": e, "mensaje": m, "bloque": json.loads(r) if r else None, "espera": int(time.time() - c)}
+                for i, e, m, r, c in filas]
+
+    def retomar_hojas(self) -> None:
+        """Al arrancar quien las lee: lo que quedo a medias vuelve a la cola, hasta el limite de intentos."""
+        with self._abrir() as con:
+            con.execute("UPDATE hojas SET estado = 'fallo', pdf = NULL, mensaje = 'No se pudo procesar la hoja.' "
+                        "WHERE estado = 'trabajando' AND intentos >= ?", (MAX_INTENTOS,))
+            con.execute("UPDATE hojas SET estado = 'en_cola' WHERE estado = 'trabajando'")
+
+    def tomar_hoja(self) -> tuple[str, bytes] | None:
+        with self._abrir() as con:
+            return con.execute("UPDATE hojas SET estado = 'trabajando', intentos = intentos + 1 WHERE id = "
+                               "(SELECT id FROM hojas WHERE estado = 'en_cola' ORDER BY creada, id LIMIT 1) RETURNING id, pdf").fetchone()
+
+    def terminar_hoja(self, id: str, estado: str, mensaje: str = "", bloque: dict | None = None) -> None:
+        """El PDF se borra siempre: quedan solo los datos que se leyeron, si la hoja se acepto."""
+        with self._abrir() as con:
+            con.execute("UPDATE hojas SET estado = ?, mensaje = ?, resultado = ?, pdf = NULL WHERE id = ?",
+                        (estado, mensaje, json.dumps(bloque, ensure_ascii=False) if bloque else None, id))

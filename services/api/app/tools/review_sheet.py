@@ -124,7 +124,7 @@ def contenido(md: str, casos: list[dict], evaluados: list[dict] | None = None, r
             raise ValueError(f"{c.get('id')} no esta marcado como inventado (ADR-0002)")
     lista = json.loads(PREGUNTAS.read_text(encoding="utf-8"))
     partes = [{
-        "titulo": "Parte 1. Signos de alarma", "intro": [
+        "titulo": "Signos de alarma", "intro": [
             "Es la parte más importante. Estas reglas y preguntas avisarían de una posible urgencia. Están apagadas hasta que un especialista las apruebe.",
             "Las redactó una inteligencia artificial y ningún médico las revisó. Corrija con libertad: nos sirven más los errores que los aciertos."],
         "bloques": [
@@ -136,7 +136,7 @@ def contenido(md: str, casos: list[dict], evaluados: list[dict] | None = None, r
                 *(_item(f"abierta-{i}", q, []) for i, q in enumerate(preguntas(md), 1)),
                 _item("aprueba", "Con estas correcciones, ¿aprueba probar las reglas y la lista con casos inventados?",
                       detalle="No autoriza su uso con pacientes.")]}]}, {
-        "titulo": "Parte 2. Casos inventados", "intro": ["¿Son creíbles? Si le falta tiempo, puede dejar esta parte para después."],
+        "titulo": "Casos anteriores inventados", "intro": ["¿Son creíbles? Si le falta tiempo, puede dejar esta parte para después."],
         "bloques": [{
             "titulo": _titulo(i, c), "caso": _caso_json(c), "items": [
                 _item(f"{c['id']}-creible", "¿Es creíble?", comentario=False),
@@ -144,17 +144,17 @@ def contenido(md: str, casos: list[dict], evaluados: list[dict] | None = None, r
                       detalle=f"Confirmado por: {c['forma_confirmacion'].removeprefix('Ficticia: ')}")]} for i, c in enumerate(casos, 1)]}]
     if evaluados and reporte:
         con = [(c, r) for c in evaluados if (r := reporte["casos"].get(c["id"])) and not r.get("error")]
-        partes.append({
-            "titulo": "Parte 3. Lo que propuso la inteligencia artificial", "intro": [
+        partes.insert(0, {  # primero los diagnosticos; los casos con que se compara, al final
+            "titulo": "Lo que propuso la inteligencia artificial", "intro": [
                 f"El modelo {reporte['modelo']} recibió estos {len(con)} casos inventados. Con tres o cuatro ya nos ayuda mucho.",
                 "«A favor» y «En contra»: datos del caso que, según la IA, apoyan ese diagnóstico o lo hacen menos creíble. «No consta»: signo que "
                 "esperaría y que nadie describió; está mal si no es propio de la enfermedad o si el caso ya lo dice con otras palabras.",
                 "Sabemos que se equivoca. No le contamos dónde, para no influir en su respuesta."],
-            "bloques": [_respuesta_json(i, c, r) for i, (c, r) in enumerate(con, 1)]})
+            "bloques": [respuesta_json(i, c, r) for i, (c, r) in enumerate(con, 1)]})
     return {"version": 1, "sintetico": True, "partes": partes}
 
 
-def _respuesta_json(n: int, c: dict, r: dict) -> dict:
+def respuesta_json(n: int, c: dict, r: dict) -> dict:
     id, items = f"ia-{c['id']}", []
     if r["estado"] == "abstencion":
         items.append(_item(f"{id}-abstencion", "La IA no propuso ningún diagnóstico. ¿Hizo bien?", detalle=r["motivo_abstencion"]))

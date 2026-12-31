@@ -52,7 +52,7 @@ if (-not (Test-Path "reports\revision\contenido.json")) { throw "Falta reports\r
 if (-not (Test-Docker "image", "inspect", $Imagen)) { throw "Falta descargar el programa del túnel (30 MB): docker pull $Imagen" }
 if (Test-Docker "inspect", $Tunel) { throw "Ya hay un túnel abierto. Cerralo primero con -Cerrar." }
 
-if (-not (Test-Docker "compose", "--profile", "revision", "up", "-d", "revision")) { throw "No se pudo encender la aplicación de revisión." }
+if (-not (Test-Docker "compose", "--profile", "revision", "up", "-d", "revision", "puente")) { throw "No se pudo encender la aplicación de revisión." }
 $lista = $false
 foreach ($i in 1..30) {
     try { $lista = (Invoke-RestMethod "http://127.0.0.1:8090/salud" -TimeoutSec 2).ok } catch { }

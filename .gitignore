@@ -56,6 +56,7 @@ reports/*
 !reports/.gitkeep
 data/data.txt
 *.PDF
+!services/api/app/revision/static/hoja-de-ejemplo.pdf
 *.zip
 
 # --- Copias de seguridad: incluyen libros y la base; NUNCA al repo ---

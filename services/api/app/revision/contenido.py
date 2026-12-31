@@ -5,6 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def admite(items: dict[str, dict], item: str, valor: str | None) -> bool:
+    return item in items and (valor is None or valor in [v for v, _ in items[item]["opciones"]])
+
+
 @dataclass(frozen=True)
 class Contenido:
     datos: dict
@@ -12,7 +16,7 @@ class Contenido:
     items: dict[str, dict]  # id -> item
 
     def admite(self, item: str, valor: str | None) -> bool:
-        return item in self.items and (valor is None or valor in [v for v, _ in self.items[item]["opciones"]])
+        return admite(self.items, item, valor)
 
 
 def leer(ruta: Path) -> Contenido:
